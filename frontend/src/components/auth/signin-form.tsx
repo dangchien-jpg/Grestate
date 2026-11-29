@@ -166,7 +166,7 @@ export function SigninForm({
 
               <Field>
                 <FieldDescription className="text-right text-sm mb-4 mr-2">
-                  <Link to="" replace>
+                  <Link to="/forgot-password" state={location.state} replace>
                     Quên mật khẩu?
                   </Link>
                 </FieldDescription>

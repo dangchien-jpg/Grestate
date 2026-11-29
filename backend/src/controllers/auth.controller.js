@@ -5,6 +5,8 @@ import crypto from "crypto";
 import prisma from "../libs/prisma.js";
 import { verifyEmailOTP } from "../utils/verifyEmailOTP.js";
 
+import { forgotPasswordOTP } from "../utils/forgot-password-OTP.js";
+
 const otpLifetime = 10 * 60 * 1000;
 const resendDelay = 30 * 1000;
 
@@ -21,7 +23,10 @@ async function issueVerificationOTP(user) {
         { hanXacThucEmail: { lte: new Date(now + otpLifetime - resendDelay) } },
       ],
     },
-    data: { maXacThucEmail: hashedOTP, hanXacThucEmail: new Date(now + otpLifetime) },
+    data: {
+      maXacThucEmail: hashedOTP,
+      hanXacThucEmail: new Date(now + otpLifetime),
+    },
   });
   if (!count) return false;
   try {
@@ -76,7 +81,8 @@ export const signUp = async (req, res) => {
       console.error("Signup OTP delivery failed:", error.message);
       return res.status(503).json({
         code: "OTP_DELIVERY_FAILED",
-        message: "Đã tạo tài khoản nhưng chưa gửi được OTP. Vui lòng gửi lại mã.",
+        message:
+          "Đã tạo tài khoản nhưng chưa gửi được OTP. Vui lòng gửi lại mã.",
       });
     }
     return res.status(201).json({
@@ -130,7 +136,10 @@ export const signIn = async (req, res) => {
     }
 
     if (!user.emailDaXacThuc) {
-      return res.status(403).json({ code: "EMAIL_UNVERIFIED", message: "Email chưa được xác thực" });
+      return res.status(403).json({
+        code: "EMAIL_UNVERIFIED",
+        message: "Email chưa được xác thực",
+      });
     }
 
     const token = jwt.sign(
@@ -252,7 +261,10 @@ export const sendVerificationOTP = async (req, res) => {
 
     const sent = await issueVerificationOTP(user);
     if (!sent) {
-      return res.status(429).json({ message: "Chưa thể gửi mã mới. Vui lòng chờ 30 giây hoặc kiểm tra trạng thái xác thực." });
+      return res.status(429).json({
+        message:
+          "Chưa thể gửi mã mới. Vui lòng chờ 30 giây hoặc kiểm tra trạng thái xác thực.",
+      });
     }
     return res.status(200).json({
       message: "Gửi OTP xác thực thành công",
@@ -269,8 +281,14 @@ export const sendVerificationOTP = async (req, res) => {
 export const verifyEmail = async (req, res) => {
   try {
     const { email, otp } = req.body;
-    if (typeof email !== "string" || typeof otp !== "string" || !/^\d{6}$/.test(otp)) {
-      return res.status(400).json({ message: "Vui lòng nhập email và mã OTP 6 chữ số" });
+    if (
+      typeof email !== "string" ||
+      typeof otp !== "string" ||
+      !/^\d{6}$/.test(otp)
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Vui lòng nhập email và mã OTP 6 chữ số" });
     }
 
     const user = await prisma.nguoiDung.findUnique({
@@ -281,6 +299,10 @@ export const verifyEmail = async (req, res) => {
 
     if (!user) {
       return res.status(400).json({ message: "Email không tồn tại" });
+    }
+
+    if (user.emailDaXacThuc) {
+      return res.status(400).json({ message: "Email đã được xác thực" });
     }
 
     const { maXacThucEmail, hanXacThucEmail } = user;
@@ -324,5 +346,142 @@ export const verifyEmail = async (req, res) => {
   } catch (error) {
     console.error("verify email error: ", error);
     return res.status(500).json({ message: "Xác thực email thất bại" });
+  }
+};
+
+const resetEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const resetEligibility = {
+  emailDaXacThuc: true,
+  deletedAt: null,
+  trangThai: "HOAT_DONG",
+};
+const maxResetAttempts = 5;
+
+export const sendForgotPassswordOTP = async (req, res) => {
+  try {
+    const email = req.body?.email;
+    if (typeof email !== "string" || !resetEmailPattern.test(email.trim())) {
+      return res.status(400).json({ message: "Email không hợp lệ" });
+    }
+    const message =
+      "Nếu email thuộc tài khoản đã xác minh, bạn sẽ nhận được mã đặt lại mật khẩu.";
+    const user = await prisma.nguoiDung.findFirst({
+      where: { email: email.trim().toLowerCase(), ...resetEligibility },
+      select: { maNguoiDung: true, email: true },
+    });
+    if (!user) return res.status(200).json({ message });
+
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    const hash = await bcrypt.hash(otp, 10);
+    const challenge = `reset:0:${hash}`;
+    const now = Date.now();
+    const { count } = await prisma.nguoiDung.updateMany({
+      where: {
+        maNguoiDung: user.maNguoiDung,
+        email: user.email,
+        ...resetEligibility,
+        OR: [
+          { hanXacThucEmail: null },
+          {
+            hanXacThucEmail: { lte: new Date(now + otpLifetime - resendDelay) },
+          },
+        ],
+      },
+      data: {
+        maXacThucEmail: challenge,
+        hanXacThucEmail: new Date(now + otpLifetime),
+      },
+    });
+    if (count) {
+      try {
+        await forgotPasswordOTP(user.email, otp);
+      } catch {
+        await prisma.nguoiDung.updateMany({
+          where: { maNguoiDung: user.maNguoiDung, maXacThucEmail: challenge },
+          data: { maXacThucEmail: null, hanXacThucEmail: null },
+        });
+        console.error("Không gửi được email đặt lại mật khẩu");
+      }
+    }
+    return res.status(200).json({ message });
+  } catch (error) {
+    console.error("sendForgotPassswordOTP error:", error.message);
+    return res.status(500).json({ message: "Không thể xử lý yêu cầu gửi OTP" });
+  }
+};
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email, otp, newPassword } = req.body ?? {};
+    if (
+      typeof email !== "string" ||
+      !resetEmailPattern.test(email.trim()) ||
+      typeof otp !== "string" ||
+      !/^\d{6}$/.test(otp)
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Vui lòng nhập email và mã OTP 6 chữ số" });
+    }
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < 6 ||
+      Buffer.byteLength(newPassword) > 72
+    ) {
+      return res.status(400).json({
+        message: "Mật khẩu mới cần ít nhất 6 ký tự và tối đa 72 byte",
+      });
+    }
+
+    const invalid = { message: "Mã OTP không đúng hoặc đã hết hiệu lực" };
+    const eligible = { email: email.trim().toLowerCase(), ...resetEligibility };
+    const user = await prisma.nguoiDung.findFirst({
+      where: { ...eligible, hanXacThucEmail: { gt: new Date() } },
+      select: { maNguoiDung: true, maXacThucEmail: true },
+    });
+    const parts = user?.maXacThucEmail?.match(/^reset:([0-9]):(.+)$/);
+    if (!parts || Number(parts[1]) >= maxResetAttempts)
+      return res.status(400).json(invalid);
+
+    const attempts = Number(parts[1]) + 1;
+    const hash = parts[2];
+    const account = { ...eligible, maNguoiDung: user.maNguoiDung };
+    const reserved = await prisma.nguoiDung.updateMany({
+      where: {
+        ...account,
+        maXacThucEmail: user.maXacThucEmail,
+        hanXacThucEmail: { gt: new Date() },
+      },
+      data: { maXacThucEmail: `reset:${attempts}:${hash}` },
+    });
+    if (!reserved.count || !(await bcrypt.compare(otp, hash))) {
+      return res.status(400).json(invalid);
+    }
+
+    const matKhauHash = await bcrypt.hash(newPassword, 10);
+    const validStates = Array.from(
+      { length: maxResetAttempts - attempts + 1 },
+      (_, index) => `reset:${attempts + index}:${hash}`,
+    );
+    const changed = await prisma.$transaction(async (tx) => {
+      const { count } = await tx.nguoiDung.updateMany({
+        where: {
+          ...account,
+          maXacThucEmail: { in: validStates },
+          hanXacThucEmail: { gt: new Date() },
+        },
+        data: { matKhauHash, maXacThucEmail: null, hanXacThucEmail: null },
+      });
+      if (count)
+        await tx.phienDangNhap.deleteMany({
+          where: { maNguoiDung: user.maNguoiDung },
+        });
+      return count;
+    });
+    if (!changed) return res.status(400).json(invalid);
+    return res.status(200).json({ message: "Đặt lại mật khẩu thành công" });
+  } catch (error) {
+    console.error("forgotPassword error:", error.message);
+    return res.status(500).json({ message: "Đặt lại mật khẩu thất bại" });
   }
 };

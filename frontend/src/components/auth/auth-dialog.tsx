@@ -3,12 +3,14 @@ import { useLocation, useNavigate, type Location } from "react-router";
 import { X } from "lucide-react";
 import Backdrop from "@/components/backdrop/backdrop";
 import { SigninForm } from "./signin-form";
+import ForgotPasswordForm from "./forgot-password-form";
 import { SignupForm } from "./signup-form";
 
 export default function AuthDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const resetting = location.pathname === "/forgot-password";
   const signup = location.pathname === "/signup";
   const backgroundLocation = (location.state as { backgroundLocation?: Location } | null)?.backgroundLocation;
   const close = () => navigate(backgroundLocation
@@ -29,7 +31,7 @@ export default function AuthDialog() {
   return (
     <dialog
       ref={dialog}
-      aria-label={signup ? "Đăng ký tài khoản" : "Đăng nhập"}
+      aria-label={resetting ? "Đặt lại mật khẩu" : signup ? "Đăng ký tài khoản" : "Đăng nhập"}
       onCancel={(event) => {
         event.preventDefault();
         close();
@@ -38,7 +40,7 @@ export default function AuthDialog() {
     >
       <Backdrop onClick={close} aria-hidden="true" />
       <div className="pointer-events-none relative z-[60] flex min-h-full items-center justify-center px-4 py-8">
-        <div className="pointer-events-auto relative w-full max-w-3xl">
+        <div className={`pointer-events-auto relative w-full ${resetting ? "max-w-md" : "max-w-3xl"}`}>
           <button
             type="button"
             onClick={close}
@@ -47,7 +49,7 @@ export default function AuthDialog() {
           >
             <X className="size-5" />
           </button>
-          {signup ? <SignupForm key="signup" /> : <SigninForm key="signin" />}
+          {resetting ? <ForgotPasswordForm /> : signup ? <SignupForm key="signup" /> : <SigninForm key="signin" />}
         </div>
       </div>
     </dialog>

@@ -27,6 +27,12 @@ export const authService = {
     return res.data;
   },
 
+  sendForgotPasswordOTP: (email: string) =>
+    api.post<{ message: string }>("/auth/send-forgot-password-otp", { email }),
+
+  forgotPassword: (email: string, otp: string, newPassword: string) =>
+    api.post<{ message: string }>("/auth/forgot-password", { email, otp, newPassword }),
+
   verifyEmail: (email: string, otp: string) =>
     api.post("/auth/verify-email", { email, otp }),
 

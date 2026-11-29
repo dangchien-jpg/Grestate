@@ -40,7 +40,7 @@ function AppRoutes() {
     location.state as { backgroundLocation?: Location } | null
   )?.backgroundLocation;
   const authOpen =
-    location.pathname === "/signin" || location.pathname === "/signup";
+    ["/signin", "/signup", "/forgot-password"].includes(location.pathname);
   return (
     <>
       <Toaster richColors />
