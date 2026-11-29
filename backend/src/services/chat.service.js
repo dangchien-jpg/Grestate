@@ -1,3 +1,4 @@
+import { publicPostWhere } from "../utils/post-visibility.js";
 import { verificationFields, withVerification } from "../utils/post-verification.js";
 const properties = {
   province: {
@@ -89,7 +90,7 @@ export function buildPropertyWhere(filters) {
     )
       throw new Error("Giá trị tối thiểu vượt giá trị tối đa.");
   }
-  const where = { deletedAt: null, trangThai: "DA_DUYET" };
+  const where = publicPostWhere();
   const {
     province,
     ward,

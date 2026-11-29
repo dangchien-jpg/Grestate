@@ -160,7 +160,7 @@ export default function PropertyListPage() {
   return (
     <div className="min-h-screen bg-[#FAFAFA]">
       <Header />
-      <main className="mx-auto max-w-[1360px] px-4 py-5 sm:px-8">
+      <main className="mx-auto max-w-[1360px] px-4 py-5 sm:px-15">
         <nav
           aria-label="Đường dẫn"
           className="mb-4 flex items-center gap-2 text-sm "

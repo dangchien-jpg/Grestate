@@ -22,10 +22,20 @@ export const acceptPost = async (req, res) => {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      const updated = await tx.tinDang.updateMany({
-        where: { maTinDang: id, deletedAt: null, trangThai: "CHO_KIEM_DUYET" },
-        data: { trangThai: "DA_DUYET", ngayDang: new Date() },
+      const pending = { maTinDang: id, deletedAt: null, trangThai: "CHO_KIEM_DUYET" };
+      const ngayDang = new Date();
+      const approval = { trangThai: "DA_DUYET", ngayDang };
+      const ngayHetHan = new Date(ngayDang.getTime() + 15 * 24 * 60 * 60 * 1000);
+      let updated = await tx.tinDang.updateMany({
+        where: { ...pending, ngayHetHan: null },
+        data: { ...approval, ngayHetHan },
       });
+      if (updated.count === 0) {
+        updated = await tx.tinDang.updateMany({
+          where: { ...pending, ngayHetHan: { not: null } },
+          data: { trangThai: "DA_DUYET" },
+        });
+      }
       if (updated.count === 0) {
         const existing = await tx.tinDang.findFirst({
           where: { maTinDang: id, deletedAt: null },
@@ -44,7 +54,7 @@ export const acceptPost = async (req, res) => {
       });
       const post = await tx.tinDang.findUnique({
         where: { maTinDang: id },
-        select: { maTinDang: true, trangThai: true, ngayDang: true },
+        select: { maTinDang: true, trangThai: true, ngayDang: true, ngayHetHan: true },
       });
       return { status: 200, post, history };
     });
@@ -100,7 +110,7 @@ export const rejectPost = async (req, res) => {
     const result = await prisma.$transaction(async (tx) => {
       const updated = await tx.tinDang.updateMany({
         where: { maTinDang: id, deletedAt: null, trangThai: "CHO_KIEM_DUYET" },
-        data: { trangThai: "TU_CHOI", ngayDang: null },
+        data: { trangThai: "TU_CHOI" },
       });
       if (updated.count === 0) {
         const existing = await tx.tinDang.findFirst({

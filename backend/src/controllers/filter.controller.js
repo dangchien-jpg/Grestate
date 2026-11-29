@@ -1,3 +1,4 @@
+import { publicPostWhere } from "../utils/post-visibility.js";
 import { latestVerification, isVerifiedPost } from "../utils/post-verification.js";
 import prisma from "../libs/prisma.js";
 
@@ -33,7 +34,7 @@ const fetchFilteredPosts = async (req, res, condition) => {
   ) {
     return res.status(400).json({ message: "Phân trang không hợp lệ" });
   }
-  const where = { deletedAt: null, trangThai: "DA_DUYET", ...condition };
+  const where = { ...condition, ...publicPostWhere() };
   const [total, records] = await prisma.$transaction([
     prisma.tinDang.count({ where }),
     prisma.tinDang.findMany({

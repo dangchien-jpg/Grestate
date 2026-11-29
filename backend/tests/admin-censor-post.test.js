@@ -10,7 +10,7 @@ test("post moderation validates access, transitions and atomic history", async (
   const oldError = console.error;
   let post, history, failHistory, transactions;
   function reset() {
-    post = { maTinDang: 7, trangThai: "CHO_KIEM_DUYET", ngayDang: null, deletedAt: null };
+    post = { maTinDang: 7, trangThai: "CHO_KIEM_DUYET", ngayDang: null, ngayHetHan: null, deletedAt: null };
     history = [];
     failHistory = false;
     transactions = 0;
@@ -35,13 +35,16 @@ test("post moderation validates access, transitions and atomic history", async (
       return await callback({
         tinDang: {
           updateMany: async ({ where, data }) => {
-            assert.deepEqual(where, { maTinDang: 7, deletedAt: null, trangThai: "CHO_KIEM_DUYET" });
+            const { ngayHetHan, ...statusFilter } = where;
+            assert.deepEqual(statusFilter, { maTinDang: 7, deletedAt: null, trangThai: "CHO_KIEM_DUYET" });
             if (!post || post.deletedAt || post.trangThai !== where.trangThai) return { count: 0 };
+            if (ngayHetHan === null && post.ngayHetHan !== null) return { count: 0 };
+            if (ngayHetHan?.not === null && post.ngayHetHan === null) return { count: 0 };
             Object.assign(post, data);
             return { count: 1 };
           },
           findFirst: async () => post && !post.deletedAt ? { maTinDang: 7 } : null,
-          findUnique: async () => ({ maTinDang: 7, trangThai: post.trangThai, ngayDang: post.ngayDang }),
+          findUnique: async () => ({ maTinDang: 7, trangThai: post.trangThai, ngayDang: post.ngayDang, ngayHetHan: post.ngayHetHan }),
         },
         lichSuKiemDuyet: {
           create: async ({ data }) => {
@@ -74,14 +77,26 @@ test("post moderation validates access, transitions and atomic history", async (
     assert.equal((await call(acceptPost)).code, 200);
     assert.equal(post.trangThai, "DA_DUYET");
     assert.ok(post.ngayDang instanceof Date);
+    assert.equal(post.ngayHetHan - post.ngayDang, 15 * 86400000);
     assert.deepEqual(history, [{ maTinDang: 7, maNguoiDung: 42, ketQua: "DA_DUYET", lyDoTuChoi: null }]);
     assert.equal((await call(rejectPost)).code, 409);
     assert.equal(history.length, 1);
+
+    const originalExpiry = new Date("2026-12-15T03:00:00Z");
+    reset();
+    const originalPublication = new Date(originalExpiry.getTime() - 15 * 86400000);
+    post.ngayDang = originalPublication;
+    post.ngayHetHan = originalExpiry;
+    const reapproved = await call(acceptPost);
+    assert.equal(reapproved.code, 200);
+    assert.deepEqual(reapproved.body.post.ngayHetHan, originalExpiry);
+    assert.deepEqual(reapproved.body.post.ngayDang, originalPublication);
 
     reset();
     assert.equal((await call(rejectPost)).code, 200);
     assert.equal(post.trangThai, "TU_CHOI");
     assert.equal(post.ngayDang, null);
+    assert.equal(post.ngayHetHan, null);
     assert.equal(history[0].lyDoTuChoi, "Invalid listing");
     assert.equal(history[0].ketQua, "TU_CHOI");
 

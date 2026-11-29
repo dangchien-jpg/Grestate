@@ -25,6 +25,7 @@ export interface TinDang {
   nguoiLienHe: string | null;
   soDienThoaiLienHe: string | null;
   ngayDang: string | null;
+  ngayHetHan: string | null;
   trangThai: string;
   createdAt: string;
   updatedAt: string;

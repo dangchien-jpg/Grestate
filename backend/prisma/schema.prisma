@@ -146,6 +146,7 @@ model TinDang {
   videoUrl         String?   @db.VarChar(500)
   videoId          String?   @db.VarChar(255)
   ngayDang         DateTime? @db.DateTime(0)
+  ngayHetHan       DateTime? @db.DateTime(0)
   trangThai        String    @default("CHO_KIEM_DUYET") @db.VarChar(30)
   createdAt        DateTime  @default(now()) @db.DateTime(0)
   updatedAt        DateTime  @updatedAt @db.DateTime(0)

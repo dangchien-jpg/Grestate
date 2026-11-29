@@ -1,3 +1,4 @@
+import { publicPostWhere } from "../utils/post-visibility.js";
 import { latestVerification, isVerifiedPost } from "../utils/post-verification.js";
 import prisma from "../libs/prisma.js";
 
@@ -6,7 +7,7 @@ export const fetchAllFavoritePosts = async (req, res) => {
     const records = await prisma.tinDangYeuThich.findMany({
       where: {
         maNguoiDung: req.user.maNguoiDung,
-        tinDang: { deletedAt: null, trangThai: { not: "DA_AN" } },
+        tinDang: publicPostWhere(),
       },
       orderBy: [{ ngayLuu: "desc" }, { maTinDang: "desc" }],
       select: {
@@ -80,6 +81,7 @@ export const addFavoritePost = async (req, res) => {
     const post = await prisma.tinDang.findUnique({
       where: {
         maTinDang: postId,
+        ...publicPostWhere(),
       },
     });
     if (!post) {

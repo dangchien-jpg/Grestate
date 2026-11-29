@@ -128,7 +128,8 @@ test("owner can edit data without replacing images and moderation is reset", asy
   assert.equal(response.status, 200);
   assert.equal(updateData.tieuDe, data().title);
   assert.equal(updateData.trangThai, "CHO_KIEM_DUYET");
-  assert.equal(updateData.ngayDang, null);
+  assert.equal(Object.hasOwn(updateData, "ngayDang"), false);
+  assert.equal(Object.hasOwn(updateData, "ngayHetHan"), false);
   assert.equal("maNguoiDung" in updateData, false);
   assert.equal("deletedAt" in updateData, false);
   assert.equal("hinhAnhTinDangs" in updateData, false);

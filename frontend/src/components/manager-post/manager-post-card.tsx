@@ -16,8 +16,7 @@ import {
   Pencil,
   Trash2,
   ExternalLink,
-  CalendarDays,
-  Hash,
+  CalendarX,
   MapPin,
   Ellipsis,
   Globe,
@@ -41,6 +40,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const statuses: Record<string, { label: string; className: string }> = {
+  HET_HAN: {
+    label: "Hết hạn",
+    className: "border-orange-200 bg-orange-50 text-orange-800",
+  },
   DA_AN: {
     label: "Đã ẩn",
     className: "border-slate-200 bg-slate-50 text-slate-700",
@@ -70,14 +73,24 @@ const filters = [
     matches: (post: TinDangDanhSach) => Boolean(post.daXacThuc || post.xacThuc),
   },
   {
+    key: "PENDING",
+    label: "Chờ duyệt",
+    matches: (post: TinDangDanhSach) => post.trangThai === "CHO_KIEM_DUYET",
+  },
+  {
     key: "LIVE",
     label: "Đang hiển thị",
     matches: (post: TinDangDanhSach) => post.trangThai === "DA_DUYET",
   },
   {
-    key: "PENDING",
-    label: "Chờ duyệt",
-    matches: (post: TinDangDanhSach) => post.trangThai === "CHO_KIEM_DUYET",
+    key: "HIDDEN",
+    label: statuses.DA_AN.label,
+    matches: (post: TinDangDanhSach) => post.trangThai === "DA_AN",
+  },
+  {
+    key: "EXPIRED",
+    label: statuses.HET_HAN.label,
+    matches: (post: TinDangDanhSach) => post.trangThai === "HET_HAN",
   },
   {
     key: "REJECTED",
@@ -89,21 +102,15 @@ const filters = [
     label: statuses.BI_GO.label,
     matches: (post: TinDangDanhSach) => post.trangThai === "BI_GO",
   },
-  {
-    key: "HIDDEN",
-    label: statuses.DA_AN.label,
-    matches: (post: TinDangDanhSach) => post.trangThai === "DA_AN",
-  },
 ] as const;
 
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
 const date = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 
-function createdDate(value: string) {
+function formatPostDate(value: string | null) {
+  if (!value) return "—";
   const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime())
-    ? "Ngày tạo đang cập nhật"
-    : `Ngày tạo: ${date.format(parsed)}`;
+  return Number.isNaN(parsed.getTime()) ? "—" : date.format(parsed);
 }
 
 function message(error: unknown, fallback: string) {
@@ -232,7 +239,6 @@ function PostCard({
             "line-clamp-2 text-left wrap-break-word rounded-sm focus-visible:ring-2 focus-visible:ring-primary",
           )}
         </h2>
-
         <div className="mt-1.5 flex flex-wrap items-center gap-3">
           <span className="text-xl leading-tight font-bold tracking-tight text-red-600">
             {formatPrice(post.giaNiemYet)}
@@ -241,23 +247,25 @@ function PostCard({
             {number.format(post.dienTich)} m²
           </span>
         </div>
-
         <div className="mt-2 flex items-start gap-1.5">
           <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-
           <p className="line-clamp-2 text-[14px] leading-relaxed">{address}</p>
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-          <span className="inline-flex items-center gap-1.5">
-            <CalendarDays aria-hidden="true" className="size-3.5" />
-            {createdDate(post.createdAt)}
-          </span>
-
-          <span className="inline-flex items-center gap-1.5">
-            <Hash aria-hidden="true" className="size-3.5" />
-            Mã tin: {post.maTinDang}
-          </span>
-        </div>
+        <dl className="flex flex-wrap gap-x-5 gap-y-2   text-sm">
+          {[
+            ["Mã tin", post.maTinDang],
+            ["Ngày tạo", formatPostDate(post.createdAt)],
+            ["Ngày đăng tin", formatPostDate(post.ngayDang)],
+            ["Ngày hết hạn", formatPostDate(post.ngayHetHan)],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="mt-2">{label}</dt>
+              <dd className="mt-1 font-semibold tabular-nums text-[#aaa]">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       <div
@@ -399,7 +407,6 @@ export default function ManagerPostCard() {
   } | null>(null);
   const [retry, setRetry] = useState(0);
   const [status, setStatus] = useState<(typeof filters)[number]["key"]>("ALL");
-  const [order, setOrder] = useState("newest");
   const [editing, setEditing] = useState<TinDangDanhSach | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TinDangDanhSach | null>(
     null,
@@ -417,10 +424,10 @@ export default function ManagerPostCard() {
   const visiblePosts = (
     groups.find((group) => group.key === status)?.posts ?? []
   ).sort((a, b) => {
-    const byDate =
+    return (
       Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
-      b.maTinDang - a.maTinDang;
-    return order === "newest" ? byDate : -byDate;
+      b.maTinDang - a.maTinDang
+    );
   });
   const summary = [
     {
@@ -451,6 +458,13 @@ export default function ManagerPostCard() {
       color: "bg-violet-50 text-violet-700",
       count: posts.filter((post) => post.xacThuc?.trangThai === "CHO_XU_LY")
         .length,
+    },
+    {
+      label: "Tin hết hạn",
+      count: groups.find((group) => group.key === "EXPIRED")?.posts.length ?? 0,
+      icon: CalendarX,
+      description: "Đã hết thời hạn hiển thị",
+      color: "bg-orange-50 text-orange-700",
     },
   ];
   const hasCounts = !loading && !current?.error;
@@ -589,7 +603,7 @@ export default function ManagerPostCard() {
       aria-label="Danh sách tin đăng của bạn"
       className="mx-auto max-w-6xl p-4 font-sans sm: lg:"
     >
-      <dl className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {summary.map(({ label, count, icon: Icon, description, color }) => (
           <div
             key={label}

@@ -1,3 +1,4 @@
+import { startPostExpiration } from "./services/post-expiration.service.js";
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -62,7 +63,8 @@ async function startServer() {
 
     await prisma.$queryRaw`SELECT 1`;
     console.log("MySQL connected successfully");
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
+      startPostExpiration(server);
       console.log(`Server running at http://localhost:${PORT}`);
     });
   } catch (error) {

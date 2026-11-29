@@ -42,6 +42,7 @@ export const createContactRequest = async (req, res) => {
       const [post] = await tx.$queryRaw`
         SELECT maNguoiDung, tieuDe FROM TINDANG
         WHERE maTinDang = ${maTinDang} AND deletedAt IS NULL AND trangThai = 'DA_DUYET'
+          AND ngayHetHan > UTC_TIMESTAMP()
         FOR UPDATE
       `;
       if (!post) return { status: 404, message: "Tin đăng không còn hiển thị" };

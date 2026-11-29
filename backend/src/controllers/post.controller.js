@@ -1,3 +1,4 @@
+import { publicPostWhere } from "../utils/post-visibility.js";
 import {
   latestVerification,
   isVerifiedPost,
@@ -7,7 +8,6 @@ import prisma from "../libs/prisma.js";
 import { v2 as cloudinary } from "cloudinary";
 import { uploadPostFromBuffer } from "../middlewares/uploadPost.middleware.js";
 
-const visiblePosts = { deletedAt: null, trangThai: "DA_DUYET" };
 const publicAuthor = {
   maNguoiDung: true,
   hoTen: true,
@@ -144,7 +144,7 @@ const fetchPostList = async (
 };
 
 export const fetchPost = (req, res) =>
-  fetchPostList(res, { deletedAt: null, trangThai: "DA_DUYET" });
+  fetchPostList(res, publicPostWhere());
 
 export const fetchPostsByUser = (req, res) =>
   fetchPostList(
@@ -198,7 +198,7 @@ export const fetchPostsByUserPublic = async (req, res) => {
       return res.status(404).json({ message: "Không tìm thấy người đăng" });
     return fetchPostList(
       res,
-      { ...visiblePosts, maNguoiDung: author.maNguoiDung },
+      { ...publicPostWhere(), maNguoiDung: author.maNguoiDung },
       false,
       await withProfilePath(author),
     );
@@ -215,8 +215,9 @@ export const fetchDetailPost = async (req, res) => {
   }
 
   try {
+    const visiblePosts = publicPostWhere();
     const record = await prisma.tinDang.findFirst({
-      where: { maTinDang: id, deletedAt: null, trangThai: "DA_DUYET" },
+      where: { maTinDang: id, ...visiblePosts },
       include: {
         yeuCauXacThucs: latestVerification,
         nguoiDang: {
@@ -384,7 +385,6 @@ export const updatePost = async (req, res) => {
         ...req.postData,
         phienBanXacThuc: { increment: 1 },
         trangThai: "CHO_KIEM_DUYET",
-        ngayDang: null,
         ...(uploadedImages.length > 0 && {
           hinhAnhTinDangs: {
             deleteMany: {},

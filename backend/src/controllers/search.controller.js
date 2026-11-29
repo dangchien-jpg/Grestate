@@ -1,3 +1,4 @@
+import { publicPostWhere } from "../utils/post-visibility.js";
 import { latestVerification, isVerifiedPost } from "../utils/post-verification.js";
 import prisma from "../libs/prisma.js";
 
@@ -33,8 +34,7 @@ export const searchPost = async (req, res) => {
     const where = {
       ...(maLoaiBatDongSan !== undefined && { maLoaiBatDongSan: Number(maLoaiBatDongSan) }),
       ...(maPhuongXa !== undefined && { maPhuongXa: Number(maPhuongXa) }),
-      deletedAt: null,
-      trangThai: "DA_DUYET",
+      ...publicPostWhere(),
       ...(search && {
         OR: [
           { tieuDe: { contains: search } },
@@ -144,8 +144,7 @@ export const suggestSearchPost = async (req, res) => {
     const groups = await prisma.tinDang.groupBy({
       by: ["maLoaiBatDongSan", "maPhuongXa"],
       where: {
-        trangThai: "DA_DUYET",
-        deletedAt: null,
+        ...publicPostWhere(),
         AND: search.split(/\s+/).map((word) => ({
           OR: [
             { loaiBatDongSan: { tenLoai: { contains: word } } },

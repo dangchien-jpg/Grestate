@@ -1,3 +1,4 @@
+import { publicPostWhere } from "../utils/post-visibility.js";
 import { verificationFields, withVerification } from "../utils/post-verification.js";
 import prisma from "../libs/prisma.js";
 
@@ -27,7 +28,7 @@ export const reportPost = async (req, res) => {
     }
 
     const post = await prisma.tinDang.findFirst({
-      where: { maTinDang, trangThai: "DA_DUYET", deletedAt: null },
+      where: { maTinDang, ...publicPostWhere() },
       select: { maTinDang: true, maNguoiDung: true },
     });
     if (!post) {

@@ -1,9 +1,4 @@
-import {
-  Heart,
-  Menu,
-  Plus,
-  UserRound,
-} from "lucide-react";
+import { Heart, Menu, Plus, UserRound } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import AccountMenu from "@/components/layout/account-menu";
 import Notification from "@/components/notification/notification";
@@ -31,7 +26,7 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 border-b bg-white shadow-sm">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-5 px-5 ">
         <Link to="/">
           <img
             src="/Grestate_Logo_Vector.svg"

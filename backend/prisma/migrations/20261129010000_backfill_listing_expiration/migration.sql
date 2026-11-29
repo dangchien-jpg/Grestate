@@ -1,0 +1,5 @@
+UPDATE `TINDANG`
+SET `ngayHetHan` = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 15 DAY)
+WHERE `trangThai` IN ('DA_DUYET', 'DA_AN')
+  AND `deletedAt` IS NULL
+  AND `ngayHetHan` IS NULL;

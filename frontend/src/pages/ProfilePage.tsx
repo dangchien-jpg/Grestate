@@ -10,11 +10,14 @@ export const ProfilePage = () => {
     <div className="flex min-h-screen flex-col md:flex-row">
       <UserSidebar key={user?.maNguoiDung} />
 
-      <main className="min-w-0 flex-1 ">
-        <header className="flex justify-between items-center w-full min-h-20 b bg-white  border border-slate-200 p-6">
-          <h1 className="text-2xl font-bold">Trang cá nhân</h1>
+      <main className="min-w-0 flex-1 bg-[#dedede] ">
+        <header className="flex items-center justify-between border-b bg-card px-4 py-4 sm:px-8">
+          <div className="flex items-center gap-2 text-sm font-semibold sm:text-sm">
+            <p className="text-[#aaa]">Trang quản lý /</p>
+            <p>Trang cá nhân</p>
+          </div>
           <div className="flex items-center gap-3">
-            <h2 className="text-sm font-bold">{user?.hoTen}</h2>
+            <h2 className="text-sm font-medium">{user?.hoTen}</h2>
             <AccountMenu />
           </div>
         </header>
