@@ -146,7 +146,8 @@ const AdminLayout = ({ title, children }: AdminLayoutProps) => {
             </DropdownMenu>
           </div>
         </header>
-        {children}
+
+        <div className="">{children}</div>
       </main>
     </div>
   );

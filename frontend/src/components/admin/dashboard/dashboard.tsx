@@ -452,7 +452,7 @@ export default function Dashboard() {
     refresh();
   }
   return (
-    <div className="space-y-5 bg-slate-50/60 p-4 sm:p-6">
+    <div className="space-y-5 bg-[#dedede] p-4 sm:p-6">
       <div className="rounded-sm border border-slate-200 bg-white p-4">
         <form onSubmit={applyRange} className="flex flex-wrap items-end gap-3">
           <div className="flex gap-2 self-end">

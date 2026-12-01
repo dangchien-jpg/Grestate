@@ -3,7 +3,7 @@ import ContactRequestForm from "./contact-request-form";
 import { useState } from "react";
 import { useAuthStore } from "@/stores/authStore";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Phone, MessageCircle, X } from "lucide-react";
+import { Phone, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PublicAuthor } from "@/types/post";
 
@@ -105,7 +105,7 @@ export default function AuthorContact({
             else if (phone) setShown({ phone, userId });
           }}
         >
-          <Phone className="size-4" />
+          <Phone className="size-5" />
           {phone
             ? shown?.phone === phone &&
               (!requireLogin || (!needsLogin && shown.userId === userId))
@@ -120,7 +120,7 @@ export default function AuthorContact({
             className="h-12 w-full gap-2"
             onClick={openLogin}
           >
-            <MessageCircle className="size-4" />
+            <img src="/zalo.png" alt="Nhắn tin qua Zalo" className="" />
             Liên hệ qua Zalo
           </Button>
         ) : zaloUrl ? (
@@ -128,21 +128,13 @@ export default function AuthorContact({
             href={zaloUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm border border-primary bg-white px-3 text-sm font-semibold text-primary transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-sm border border-primary bg-white px-3 text-sm font-semibold text-primary transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            <MessageCircle className="size-4" />
+            <img src="/zalo.png" alt="Nhắn tin qua Zalo" className="w-10" />
             Liên hệ qua Zalo
           </a>
         ) : (
-          <Button
-            type="button"
-            variant="outline"
-            disabled
-            className="h-11 w-full gap-2 rounded-lg"
-          >
-            <MessageCircle className="size-4" />
-            Chưa có liên kết Zalo
-          </Button>
+          <span></span>
         )}
         {postId &&
           userId !== author.maNguoiDung &&
@@ -176,7 +168,11 @@ export default function AuthorContact({
               </Dialog.Portal>
             </Dialog.Root>
           ) : (
-            <Button variant="outline" className="w-full" onClick={openLogin}>
+            <Button
+              variant="outline"
+              className="w-full h-11"
+              onClick={openLogin}
+            >
               Nhờ chủ tin liên hệ
             </Button>
           ))}

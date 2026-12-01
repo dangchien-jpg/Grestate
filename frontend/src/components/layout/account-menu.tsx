@@ -39,12 +39,15 @@ export default function AccountMenu() {
           <DropdownMenuLabel>{user.hoTen}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem>
-            <Link to="/me/profile" className="flex gap-2 text-sm">
+            <Link to="/me/profile" className="flex items-center gap-2 text-sm">
               <Settings /> Cài đặt tài khoản
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <Link to="/me/manager-post" className="flex gap-2 text-sm">
+            <Link
+              to="/me/manager-post"
+              className="flex items-center  gap-2 text-sm"
+            >
               <ListCheck /> Quản lý đăng tin
             </Link>
           </DropdownMenuItem>

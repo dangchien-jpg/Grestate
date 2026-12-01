@@ -247,19 +247,19 @@ const DetailPage = () => {
                       </li>
                     ))}
                   </ul>
-                  <details className="group mt-5">
-                    <summary className="inline-flex cursor-pointer items-center gap-1 hover:underline">
+                  <div className="group mt-5">
+                    <a
+                      href="https://sites.google.com/view/trung-tam-tro-giup-grestate/quy-%C4%91%E1%BB%8Bnh-x%C3%A1c-th%E1%BB%B1c-tin"
+                      className="inline-flex cursor-pointer items-center gap-1 hover:underline"
+                      target="_blank"
+                    >
                       Tìm hiểu thêm về Tin xác thực
                       <ChevronRight
                         aria-hidden="true"
                         className="size-4 group-open:rotate-90"
                       />
-                    </summary>
-                    <p className="mt-2 text-sm leading-6">
-                      Tin được gắn dấu xác thực khi yêu cầu xác thực đã được
-                      duyệt cho phiên bản hiện tại của tin đăng.
-                    </p>
-                  </details>
+                    </a>
+                  </div>
                 </div>
               </section>
             )}

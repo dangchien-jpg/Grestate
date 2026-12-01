@@ -8,4 +8,3 @@ const AdminManagerUser = () => (
 );
 
 export default AdminManagerUser;
-
