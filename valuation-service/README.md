@@ -86,9 +86,7 @@ API inference chạy ở threadpool, tối đa 2 dự đoán đồng thời, mod
 ## Kiểm tra
 
 ```powershell
-python -B -m unittest discover -s valuation-service/tests -v
 npm --prefix frontend run build
-node --test backend/tests/valuation.route.test.js
 ```
 
 Kiểm tra UI: chọn quận/phường, nhập đường, bấm tìm vị trí hoặc ghim, nhập diện tích
