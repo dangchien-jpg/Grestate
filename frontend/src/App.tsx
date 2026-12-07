@@ -20,6 +20,8 @@ import PredictPage from "@/pages/PredictPage";
 import FavoritePostPage from "@/pages/FavoritePostPage";
 import CustomerPage from "@/pages/CustomerPage";
 import ManagerPostPage from "@/pages/ManagerPostPage";
+import AdminLayout from "@/components/admin/admin-layout";
+import ProfileForm from "@/components/user/profile-form";
 import AdminDashboardPage from "@/pages/AdminDashboardPage";
 import AdminProtectedRoute from "@/components/auth/admin-protected-route";
 import AdminVerifyPostPage from "@/pages/AdminVerifyPostPage";
@@ -31,16 +33,18 @@ import AdminManagerCategoryPage from "@/pages/AdminManagerCategoryPage";
 import AdminManagerLegalDocumentPage from "@/pages/AdminManagerLegalDocumentPage";
 import ChatWidget from "@/components/chat/chat-widget";
 import NewsPage from "@/pages/NewsPage";
-import Contact from "@/pages/Contact";
+
 import ProjectPage from "@/pages/ProjectPage";
+import ContactPage from "@/pages/ContactPage";
 
 function AppRoutes() {
   const location = useLocation();
   const backgroundLocation = (
     location.state as { backgroundLocation?: Location } | null
   )?.backgroundLocation;
-  const authOpen =
-    ["/signin", "/signup", "/forgot-password"].includes(location.pathname);
+  const authOpen = ["/signin", "/signup", "/forgot-password"].includes(
+    location.pathname,
+  );
   return (
     <>
       <Toaster richColors />
@@ -48,12 +52,18 @@ function AppRoutes() {
       <Routes location={authOpen ? (backgroundLocation ?? "/") : location}>
         {/* Public routes */}
         <Route path="/" element={<HomePage />} />
-        <Route path="/nha-dat-ban" element={<PropertyListPage key={location.key} />} />
-        <Route path="/nguoi-dang/:profilePath" element={<ListPostByUserPage />} />
+        <Route
+          path="/nha-dat-ban"
+          element={<PropertyListPage key={location.key} />}
+        />
+        <Route
+          path="/nguoi-dang/:profilePath"
+          element={<ListPostByUserPage />}
+        />
         <Route path="/detail/:maTinDang" element={<DetailPage />} />
         <Route path="/projects" element={<ProjectPage />} />
         <Route path="/news" element={<NewsPage />} />
-        <Route path="/contact" element={<Contact />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/disabled-account" element={<DisabledAccount />} />
 
         <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -68,8 +78,19 @@ function AppRoutes() {
           <Route path="/me/manager-post" element={<ManagerPostPage />} />
 
           <Route element={<AdminProtectedRoute />}>
+            <Route
+              path="/admin/profile"
+              element={
+                <AdminLayout title="Cài đặt tài khoản">
+                  <ProfileForm />
+                </AdminLayout>
+              }
+            />
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-            <Route path="/admin/verify-post/:maYeuCau?" element={<AdminVerifyPostPage />} />
+            <Route
+              path="/admin/verify-post/:maYeuCau?"
+              element={<AdminVerifyPostPage />}
+            />
             <Route path="/admin/censor" element={<AdminCensorPage />} />
             <Route path="/admin/reports" element={<AdminReportPage />} />
             <Route path="/admin/users" element={<AdminManagerUser />} />

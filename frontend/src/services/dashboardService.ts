@@ -1,4 +1,4 @@
-﻿import api from "@/lib/axios";
+import api from "@/lib/axios";
 import { isAxiosError } from "axios";
 
 export type DashboardDateRange = { startDate: string; endDate: string };
@@ -25,7 +25,34 @@ export function dashboardError(error: unknown) {
     : "Không thể tải dashboard. Vui lòng thử lại.";
 }
 
+type QueueKind = "post" | "verification" | "report";
+type Snapshot = {
+  pendingPosts:number; pendingChecks:number; pendingReports:number; live:number; activeUsers:number; updatedAt:string;
+  oldest: Partial<Record<QueueKind,string>>;
+  queue: {kind:QueueKind; id:number; postId:number; title:string; at:string}[];
+};
+export type PeriodStats = {users:number; previousPosts:number; previousUsers:number; reviewed:number; approvalRate:number|null; approved:number; previousApproved:number; previousApprovalRate:number|null};
+
 export const dashboardService = {
+  current: async (signal: AbortSignal) => {
+    const [queue, activity] = await Promise.all([
+      api.get<Snapshot>("/admin/dashboard/queue",{signal}),
+      api.get<{data:{at:string;text:string}[]}>("/admin/dashboard/activity",{signal}),
+    ]);
+    const snapshot = queue.data;
+    if (!Number.isSafeInteger(snapshot.activeUsers) || snapshot.activeUsers < 0) {
+      const { data } = await api.get<{ total: number }>("/admin/users/active", { signal });
+      if (!Number.isSafeInteger(data.total) || data.total < 0) {
+        throw new Error("Invalid active user count");
+      }
+      return { snapshot: { ...snapshot, activeUsers: data.total }, activity: activity.data.data };
+    }
+    return { snapshot, activity: activity.data.data };
+  },
+  period: async (params: DashboardDateRange, signal: AbortSignal) =>
+    (await api.get<PeriodStats>("/admin/dashboard/period",{params,signal})).data,
+  reasons: async (params: DashboardDateRange, signal: AbortSignal) =>
+    (await api.get<{data:{reason:string;count:number}[]}>("/admin/dashboard/rejections",{params,signal})).data.data,
   overview: async (params: DashboardDateRange, signal?: AbortSignal) =>
     (
       await api.get<DateMetadata & { overview: DashboardOverview }>(
@@ -40,18 +67,18 @@ export const dashboardService = {
         { params, signal },
       )
     ).data,
-  postStatuses: async (signal?: AbortSignal) =>
+  postStatuses: async (signal?: AbortSignal, params?: DashboardDateRange) =>
     (
       await api.get<{ data: DashboardStatus[]; total: number }>(
         "/admin/dashboard/post-statuses",
-        { signal },
+        { signal, params },
       )
     ).data,
-  topLocations: async (signal?: AbortSignal) =>
+  topLocations: async (signal?: AbortSignal, params?: DashboardDateRange) =>
     (
       await api.get<{ data: DashboardLocation[] }>(
         "/admin/dashboard/top-locations",
-        { signal },
+        { signal, params },
       )
     ).data,
 

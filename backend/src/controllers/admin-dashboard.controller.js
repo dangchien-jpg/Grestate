@@ -1,4 +1,5 @@
-﻿import prisma from "../libs/prisma.js";
+import { publicPostWhere } from "../utils/post-visibility.js";
+import prisma from "../libs/prisma.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -66,7 +67,7 @@ export const fetchDashboardOverview = async (req, res) => {
       newUsers,
     ] = await prisma.$transaction([
       prisma.tinDang.count({
-        where: { deletedAt: null, trangThai: "DA_DUYET" },
+        where: publicPostWhere(),
       }),
       prisma.tinDang.count({
         where: { deletedAt: null, trangThai: "CHO_KIEM_DUYET" },
@@ -172,9 +173,19 @@ export const fetchDashboardPostStatuses = async (req, res) => {
         .status(403)
         .json({ message: "Bạn không có quyền xem dashboard" });
     }
+    const filtered =
+      req.query.startDate !== undefined || req.query.endDate !== undefined;
+    const range = filtered ? getDashboardDateRange(req.query) : null;
+    if (filtered && !range)
+      return res.status(400).json({ message: "Khoảng ngày không hợp lệ" });
     const groups = await prisma.tinDang.groupBy({
       by: ["trangThai"],
-      where: { deletedAt: null },
+      where: range
+        ? {
+            deletedAt: null,
+            createdAt: { gte: range.start, lt: range.endExclusive },
+          }
+        : { deletedAt: null },
       _count: { _all: true },
       orderBy: { trangThai: "asc" },
     });
@@ -186,6 +197,8 @@ export const fetchDashboardPostStatuses = async (req, res) => {
       "DA_DUYET",
       "TU_CHOI",
       "BI_GO",
+      "HET_HAN",
+      "DA_AN",
       ...counts.keys(),
     ]);
     const data = [...statuses].map((status) => ({
@@ -218,9 +231,19 @@ export const fetchDashboardTopLocations = async (req, res) => {
         .status(403)
         .json({ message: "Bạn không có quyền xem dashboard" });
     }
+    const filtered =
+      req.query.startDate !== undefined || req.query.endDate !== undefined;
+    const range = filtered ? getDashboardDateRange(req.query) : null;
+    if (filtered && !range)
+      return res.status(400).json({ message: "Khoảng ngày không hợp lệ" });
     const groups = await prisma.tinDang.groupBy({
       by: ["maPhuongXa"],
-      where: { deletedAt: null, trangThai: "DA_DUYET" },
+      where: range
+        ? {
+            deletedAt: null,
+            createdAt: { gte: range.start, lt: range.endExclusive },
+          }
+        : publicPostWhere(),
       _count: { _all: true },
     });
     if (groups.length === 0) {
@@ -259,5 +282,240 @@ export const fetchDashboardTopLocations = async (req, res) => {
     return res
       .status(500)
       .json({ message: "Lấy thống kê tỉnh thành thất bại" });
+  }
+};
+
+const authorizeDashboard = (req, res) => {
+  if (!req.user) {
+    res.status(401).json({ message: "Vui lòng đăng nhập" });
+    return false;
+  }
+  if (
+    req.user.maVaiTro !== 2 ||
+    req.user.deletedAt ||
+    req.user.trangThai !== "HOAT_DONG"
+  ) {
+    res.status(403).json({ message: "Bạn không có quyền xem dashboard" });
+    return false;
+  }
+  return true;
+};
+
+export const fetchDashboardQueue = async (req, res) => {
+  if (!authorizeDashboard(req, res)) return;
+  try {
+    const pending = { deletedAt: null, trangThai: "CHO_KIEM_DUYET" };
+    const verification = { trangThai: "CHO_XU_LY" };
+    const reports = { trangThai: { in: ["CHO_XU_LY", "DANG_XU_LY"] } };
+    const title = { select: { tieuDe: true } };
+    const [
+      posts,
+      checks,
+      flags,
+      pendingPosts,
+      pendingChecks,
+      pendingReports,
+      live,
+      activeUsers,
+    ] = await prisma.$transaction([
+      prisma.tinDang.findMany({
+        where: pending,
+        orderBy: [{ updatedAt: "asc" }, { maTinDang: "asc" }],
+        take: 5,
+        select: { maTinDang: true, tieuDe: true, updatedAt: true },
+      }),
+      prisma.yeuCauXacThucTinDang.findMany({
+        where: verification,
+        orderBy: [{ ngayGui: "asc" }, { maYeuCau: "asc" }],
+        take: 5,
+        select: {
+          maYeuCau: true,
+          maTinDang: true,
+          ngayGui: true,
+          tinDang: title,
+        },
+      }),
+      prisma.phanAnhTinDang.findMany({
+        where: reports,
+        orderBy: [{ ngayBaoCao: "asc" }, { maBaoCao: "asc" }],
+        take: 5,
+        select: {
+          maBaoCao: true,
+          maTinDang: true,
+          ngayBaoCao: true,
+          tinDang: title,
+        },
+      }),
+      prisma.tinDang.count({ where: pending }),
+      prisma.yeuCauXacThucTinDang.count({ where: verification }),
+      prisma.phanAnhTinDang.count({ where: reports }),
+      prisma.tinDang.count({ where: publicPostWhere() }),
+      prisma.nguoiDung.count({ where: { trangThai: "HOAT_DONG", deletedAt: null } }),
+    ]);
+    const queue = [
+      ...posts.map((p) => ({
+        kind: "post",
+        id: p.maTinDang,
+        postId: p.maTinDang,
+        title: p.tieuDe,
+        at: p.updatedAt,
+      })),
+      ...checks.map((p) => ({
+        kind: "verification",
+        id: p.maYeuCau,
+        postId: p.maTinDang,
+        title: p.tinDang.tieuDe,
+        at: p.ngayGui,
+      })),
+      ...flags.map((p) => ({
+        kind: "report",
+        id: p.maBaoCao,
+        postId: p.maTinDang,
+        title: p.tinDang.tieuDe,
+        at: p.ngayBaoCao,
+      })),
+    ]
+      .sort((a, b) => a.at - b.at || a.id - b.id)
+      .slice(0, 5);
+    return res.json({
+      pendingPosts,
+      pendingChecks,
+      pendingReports,
+      live,
+      activeUsers,
+      queue,
+      oldest: {
+        post: posts[0]?.updatedAt,
+        verification: checks[0]?.ngayGui,
+        report: flags[0]?.ngayBaoCao,
+      },
+      updatedAt: new Date(),
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Không thể tải hàng đợi xử lý" });
+  }
+};
+
+export const fetchDashboardActivity = async (req, res) => {
+  if (!authorizeDashboard(req, res)) return;
+  try {
+    const [decisions, submissions] = await prisma.$transaction([
+      prisma.lichSuKiemDuyet.findMany({
+        orderBy: [{ ngayKiemDuyet: "desc" }, { maKiemDuyet: "desc" }],
+        take: 6,
+        select: {
+          ngayKiemDuyet: true,
+          ketQua: true,
+          maTinDang: true,
+          nguoiDung: { select: { hoTen: true } },
+        },
+      }),
+      prisma.yeuCauXacThucTinDang.findMany({
+        orderBy: [{ ngayGui: "desc" }, { maYeuCau: "desc" }],
+        take: 6,
+        select: {
+          ngayGui: true,
+          maTinDang: true,
+          nguoiYeuCau: { select: { hoTen: true } },
+        },
+      }),
+    ]);
+    const actions = { DA_DUYET: "duyệt", TU_CHOI: "từ chối", BI_GO: "gỡ" };
+    const data = [
+      ...decisions.map((d) => ({
+        at: d.ngayKiemDuyet,
+        text: `${d.nguoiDung.hoTen} ${actions[d.ketQua] ?? "xử lý"} tin #${d.maTinDang}`,
+      })),
+      ...submissions.map((s) => ({
+        at: s.ngayGui,
+        text: `${s.nguoiYeuCau.hoTen} gửi hồ sơ xác thực tin #${s.maTinDang}`,
+      })),
+    ]
+      .sort((a, b) => b.at - a.at)
+      .slice(0, 6);
+    return res.json({ data });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Không thể tải hoạt động gần đây" });
+  }
+};
+
+export const fetchDashboardPeriod = async (req, res) => {
+  if (!authorizeDashboard(req, res)) return;
+  const range = getDashboardDateRange(req.query);
+  if (!range)
+    return res
+      .status(400)
+      .json({ message: "Khoảng ngày không hợp lệ (tối đa 90 ngày)" });
+  try {
+    const current = { gte: range.start, lt: range.endExclusive };
+    const previous = {
+      gte: new Date(range.start.getTime() - range.days * DAY_MS),
+      lt: range.start,
+    };
+    const countDecisions = (interval) => prisma.lichSuKiemDuyet.groupBy({
+          by: ["ketQua"],
+          where: {
+            ngayKiemDuyet: interval,
+            ketQua: { in: ["DA_DUYET", "TU_CHOI"] },
+          },
+          _count: { _all: true },
+        });
+    const [users, previousUsers, previousPosts, decisions, priorDecisions] =
+      await prisma.$transaction([
+        prisma.nguoiDung.count({
+          where: { deletedAt: null, createdAt: current },
+        }),
+        prisma.nguoiDung.count({
+          where: { deletedAt: null, createdAt: previous },
+        }),
+        prisma.tinDang.count({
+          where: { deletedAt: null, createdAt: previous },
+        }),
+        countDecisions(current),
+        countDecisions(previous),
+      ]);
+    const reviewed = decisions.reduce((sum, d) => sum + d._count._all, 0);
+    const approved =
+      decisions.find((d) => d.ketQua === "DA_DUYET")?._count._all ?? 0;
+    const previousReviewed = priorDecisions.reduce((sum, d) => sum + d._count._all, 0);
+    const previousApproved = priorDecisions.find(d => d.ketQua === "DA_DUYET")?._count._all ?? 0;
+    return res.json({
+      users,
+      previousUsers,
+      previousPosts,
+      reviewed,
+      approvalRate: reviewed ? (100 * approved) / reviewed : null,
+      approved,
+      previousApproved,
+      previousApprovalRate: previousReviewed ? 100 * previousApproved / previousReviewed : null,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Không thể tải chỉ số theo kỳ" });
+  }
+};
+
+export const fetchDashboardRejections = async (req, res) => {
+  if (!authorizeDashboard(req, res)) return;
+  const range = getDashboardDateRange(req.query);
+  if (!range)
+    return res.status(400).json({ message: "Khoảng ngày không hợp lệ" });
+  try {
+    const rows =
+      await prisma.$queryRaw`SELECT TRIM(lyDoTuChoi) AS reason, COUNT(*) AS total
+      FROM LICHSUKIEMDUYET WHERE ketQua='TU_CHOI' AND TRIM(lyDoTuChoi)<>''
+      AND ngayKiemDuyet >= ${range.start} AND ngayKiemDuyet < ${range.endExclusive}
+      GROUP BY TRIM(lyDoTuChoi) ORDER BY total DESC, reason ASC LIMIT 5`;
+    return res.json({
+      data: rows.map((row) => ({
+        reason: row.reason,
+        count: Number(row.total),
+      })),
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Không thể tải lý do từ chối" });
   }
 };

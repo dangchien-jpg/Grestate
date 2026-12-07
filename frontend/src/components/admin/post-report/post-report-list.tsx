@@ -15,7 +15,10 @@ export default function PostReportList() {
   const [status, setStatus] = useState("CHO_XU_LY");
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(() => {
+    const id = Number(new URLSearchParams(window.location.search).get("item"));
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+  });
   const key = JSON.stringify([status, page, revision]);
   const [result, setResult] = useState<{
     key: string;

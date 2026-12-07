@@ -7,6 +7,7 @@ import {
 } from "../controllers/admin-censor-post.controller.js";
 
 import {
+  fetchDashboardQueue, fetchDashboardActivity, fetchDashboardPeriod, fetchDashboardRejections,
   fetchDashboardOverview,
   fetchDashboardPostTrend,
   fetchDashboardPostStatuses,
@@ -25,6 +26,10 @@ import { fetchLegalDocuments, createLegalDocument, updateLegalDocument, deleteLe
 
 const route = express.Router();
 
+route.get("/dashboard/queue", fetchDashboardQueue);
+route.get("/dashboard/activity", fetchDashboardActivity);
+route.get("/dashboard/period", fetchDashboardPeriod);
+route.get("/dashboard/rejections", fetchDashboardRejections);
 route.get("/dashboard/overview", fetchDashboardOverview);
 route.get("/dashboard/post-trend", fetchDashboardPostTrend);
 route.get("/dashboard/post-statuses", fetchDashboardPostStatuses);

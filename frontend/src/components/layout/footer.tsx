@@ -72,7 +72,7 @@ const Footer = () => {
                 className="flex items-center gap-3 text-white"
               >
                 <Phone className="size-4 text-emerald-400" />
-                0123 456 789
+                0377027742
               </a>
               <a
                 href="mailto:support@grestate.vn"

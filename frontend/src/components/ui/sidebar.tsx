@@ -35,7 +35,7 @@ export function Sidebar({
     <aside
       {...props}
       className={cn(
-        "sticky top-0 flex h-dvh w-28 scrollbar-none shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white font-sans text-[#15191c]",
+        "sticky top-0 flex h-dvh w-28 scrollbar-none shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-primary font-sans text-white",
         className,
       )}
     >
@@ -61,16 +61,15 @@ export function Sidebar({
             return (
               <li
                 key={item.link}
-                className={cn(primary && "mb-3 border-b border-slate-200 pb-4")}
+                className={cn(primary && " border-b border-slate-200")}
               >
                 <NavLink
                   to={item.link}
                   end={item.end ?? item.link === "/"}
                   className={({ isActive }) =>
                     cn(
-                      "flex min-h-25 flex-col items-center justify-center gap-2 rounded-none  px-1 py-3 text-center text-[15px] leading-5 transition-colors hover:bg-gray-100 ",
-                      isActive &&
-                        "font-bold border-r-2  border-primary text-primary",
+                      "flex min-h-25 flex-col items-center justify-center gap-2 rounded-none  py-3 text-center text-[15px] leading-5 transition-colors ",
+                      isActive && "font-bold text-primary bg-white",
                     )
                   }
                 >
@@ -86,7 +85,12 @@ export function Sidebar({
                       {item.icon}
                     </span>
                     {item.badge != null && (
-                      <span className={cn("absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#c90000] px-1.5 py-0.5 text-xs font-bold leading-4 text-white", item.badgeClassName)}>
+                      <span
+                        className={cn(
+                          "absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#c90000] px-1.5 py-0.5 text-xs font-bold leading-4 text-white",
+                          item.badgeClassName,
+                        )}
+                      >
                         {item.badge}
                       </span>
                     )}

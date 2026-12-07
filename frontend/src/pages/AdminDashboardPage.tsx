@@ -2,10 +2,9 @@
 import Dashboard from "@/components/admin/dashboard/dashboard";
 
 const AdminDashboardPage = () => (
-  <AdminLayout title="Dashboard">
+  <AdminLayout title="Tổng quan">
     <Dashboard />
   </AdminLayout>
 );
 
 export default AdminDashboardPage;
-

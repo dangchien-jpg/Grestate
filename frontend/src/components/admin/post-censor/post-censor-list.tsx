@@ -16,7 +16,10 @@ export default function PostCensorList() {
   const [status, setStatus] = useState("CHO_KIEM_DUYET");
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(() => {
+    const id = Number(new URLSearchParams(window.location.search).get("item"));
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+  });
   const [result, setResult] = useState<{
     key: string;
     posts: TinDangDanhSach[];

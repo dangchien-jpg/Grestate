@@ -15,8 +15,8 @@ const Header = () => {
   const location = useLocation();
   const menuItems = [
     { to: "/nha-dat-ban", label: "Nhà đất bán" },
-    { to: "/projects", label: "Dự án" },
     { to: "/predict", label: "Định giá AI" },
+    { to: "/projects", label: "Dự án" },
     { to: "/news", label: "Tin tức" },
     { to: "/contact", label: "Liên hệ" },
   ];
@@ -43,8 +43,13 @@ const Header = () => {
               key={to}
               to={to}
               aria-current={isMenuActive(to) ? "page" : undefined}
-              className={`border-b-2 py-7 transition-colors hover:text-primary ${isMenuActive(to) ? "border-primary text-primary" : "border-transparent"}`}
+              className={`relative border-b-2  transition-colors hover:text-primary ${isMenuActive(to) ? "border-primary " : "border-transparent"}`}
             >
+              {to === "/predict" && (
+                <span className="absolute bottom-4 left-16 text-[10px] font-bold leading-none text-primary">
+                  Mới
+                </span>
+              )}
               {label}
             </Link>
           ))}
@@ -103,8 +108,13 @@ const Header = () => {
               key={to}
               to={to}
               aria-current={isMenuActive(to) ? "page" : undefined}
-              className={`justify-self-start border-b-2 pb-1 hover:text-primary ${isMenuActive(to) ? "border-primary text-primary" : "border-transparent"}`}
+              className={`relative justify-self-start border-b-2 pb-1 hover:text-primary ${isMenuActive(to) ? "border-primary text-primary" : "border-transparent"}`}
             >
+              {to === "/predict" && (
+                <span className="absolute bottom-full right-0 text-[10px] font-semibold leading-none text-emerald-700">
+                  Mới
+                </span>
+              )}
               {label}
             </Link>
           ))}
