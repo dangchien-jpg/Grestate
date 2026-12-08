@@ -116,7 +116,7 @@ export default function SearchBar({
       id="search"
       role="search"
       onSubmit={submit}
-      className="flex items-center gap-1 rounded-sm border border-[#ccc] bg-white p-1 shadow-sm focus-within:border-primary"
+      className="flex items-center gap-1 rounded-[4px] border border-[#aaa] bg-white p-1 focus-within:border-primary"
     >
       <div
         className="relative min-w-0 flex-1"
@@ -137,7 +137,7 @@ export default function SearchBar({
           value={value}
           maxLength={200}
           placeholder={placeholder}
-          className="h-11 border-0 bg-transparent pr-10 text-sm shadow-none focus-visible:ring-0 placeholder:font-semibold placeholder:text-sm"
+          className="h-11 border-0 bg-transparent pr-10 text-base shadow-none focus-visible:ring-0 placeholder:font-semibold md:text-base"
           onFocus={() => setOpen(true)}
           onChange={(event) => {
             setValue(event.target.value);
@@ -208,7 +208,10 @@ export default function SearchBar({
           </ul>
         )}
       </div>
-      <Button type="submit" className="h-11 shrink-0 gap-2 rounded-sm px-3 text-sm sm:px-5">
+      <Button
+        type="submit"
+        className="h-11 shrink-0 gap-2 rounded-sm px-3 text-sm sm:px-5"
+      >
         <Search className="size-5" />
         Tìm kiếm
       </Button>

@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/select";
 
 export type RangeSelectProps = {
+  hideEmpty?: boolean;
   min: string;
   max: string;
   count: (min: string, max: string) => number;
@@ -16,6 +17,7 @@ export type RangeSelectProps = {
 export default function RangeSelect({
   title,
   ranges,
+  hideEmpty = false,
   min,
   max,
   count,
@@ -38,18 +40,25 @@ export default function RangeSelect({
     >
       <SelectTrigger
         aria-label={title}
-        className="h-11 rounded-sm shadow-sm px-3"
+        className="h-8 border border-[#aaa] px-3 rounded-[4px] font-medium"
       >
         <SelectValue>
           {selected.label} ({count(selected.min, selected.max)} tin)
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.label} value={option.label}>
-            {option.label} ({count(option.min, option.max)} tin)
-          </SelectItem>
-        ))}
+        {options
+          .filter(
+            (option) =>
+              !hideEmpty ||
+              option === options[0] ||
+              count(option.min, option.max) > 0,
+          )
+          .map((option) => (
+            <SelectItem key={option.label} value={option.label}>
+              {option.label} ({count(option.min, option.max)} tin)
+            </SelectItem>
+          ))}
       </SelectContent>
     </Select>
   );

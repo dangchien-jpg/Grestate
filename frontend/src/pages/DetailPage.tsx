@@ -138,7 +138,7 @@ const DetailPage = () => {
   const mapUrl = `https://maps.google.com/maps?q=${mapQuery}&output=embed&hl=vi&z=17`;
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
   return (
-    <div className="min-h-screen bg-white font-sans ">
+    <div className="min-h-screen bg-[#FAFAFA] font-sans ">
       <Header />
       <main className="mx-auto max-w-7xl px-5 py-6 sm:px-20 sm:py-8">
         <div className="grid items-start gap-6 lg:justify-center lg:grid-cols-[minmax(0,640px)_320px] lg:gap-x-3 xl:grid-cols-[minmax(0,640px)_350px]">

@@ -2,7 +2,7 @@ import PostForm from "@/components/create-post/post-form";
 
 const CreatePostPage = () => {
   return (
-    <div>
+    <div className="bg-[#dedede]">
       <PostForm />
     </div>
   );

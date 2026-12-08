@@ -70,9 +70,15 @@ export default function PropertyListPage() {
   const [searchKey, setSearchKey] = useState(0);
   const [sort, setSort] = useState("new");
   const [page, setPage] = useState(1);
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const eligible = useMemo(
+    () =>
+      verifiedOnly ? posts.filter((post) => post.daXacThuc === true) : posts,
+    [posts, verifiedOnly],
+  );
   const searched = useMemo(
-    () => posts.filter((p) => searchMatches(p, query)),
-    [posts, query],
+    () => eligible.filter((p) => searchMatches(p, query)),
+    [eligible, query],
   );
   const results = useMemo(
     () =>
@@ -110,6 +116,7 @@ export default function PropertyListPage() {
     setSearchKey((k) => k + 1);
   }
   function reset() {
+    setVerifiedOnly(false);
     restore(emptyFilters, {}, "");
   }
   const city =
@@ -130,6 +137,7 @@ export default function PropertyListPage() {
   }, [heading]);
   const filterLabels = [
     label,
+    verifiedOnly && "Tin xác thực",
     ...filters.category,
     ...filters.direction,
     ...filters.legal,
@@ -174,7 +182,7 @@ export default function PropertyListPage() {
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,27%)_minmax(0,1fr)]">
           <aside className="hidden space-y-2 lg:block">
             <ListingFilters
-              posts={posts}
+              posts={eligible}
               value={draft}
               change={setDraft}
               resultCount={draftCount}
@@ -192,7 +200,12 @@ export default function PropertyListPage() {
               }}
             />
             <FilterBox
-              posts={posts}
+              verifiedOnly={verifiedOnly}
+              onToggleVerified={() => {
+                setVerifiedOnly(!verifiedOnly);
+                setPage(1);
+              }}
+              posts={verifiedOnly ? searched : posts}
               selected={quick}
               countMatches={countMatches}
               onSelect={selectQuick}
@@ -223,7 +236,7 @@ export default function PropertyListPage() {
                   </header>
                   <div className="min-h-0 flex-1 overflow-y-auto">
                     <ListingFilters
-                      posts={posts}
+                      posts={eligible}
                       value={draft}
                       change={setDraft}
                       resultCount={draftCount}
@@ -268,7 +281,7 @@ export default function PropertyListPage() {
               >
                 <SelectTrigger
                   aria-label="Sắp xếp"
-                  className="h-11 w-36 rounded-sm pl-3"
+                  className="h-8 w-36 rounded-[4px] border border-[#aaa] pl-3"
                 >
                   <SelectValue />
                 </SelectTrigger>

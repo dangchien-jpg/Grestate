@@ -293,7 +293,11 @@ function PostCard({
               onSubmitted={onVerification}
               onRefresh={refresh}
             />
-            <a href="" className="underline text-xs">
+            <a
+              href="https://sites.google.com/view/trung-tam-tro-giup-grestate/quy-%C4%91%E1%BB%8Bnh-x%C3%A1c-th%E1%BB%B1c-tin"
+              className="underline text-xs"
+              target="_blank"
+            >
               Tìm hiểu về Tin xác thực
             </a>
           </div>
