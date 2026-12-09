@@ -3,7 +3,6 @@ import { Router } from "express";
 const router = Router();
 const requests = new Map();
 
-// This router is mounted after protectedRoute; req.user is already authenticated.
 function rateLimit(req, res, next) {
   const now = Date.now();
   for (const [key, entry] of requests)
