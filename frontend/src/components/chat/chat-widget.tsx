@@ -140,7 +140,7 @@ function ChatPanel() {
   }
 
   return (
-    <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[1000] flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
+    <div className={`fixed right-4 z-[1000] flex flex-col items-end gap-3 sm:right-6 ${open ? "bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6" : "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] sm:bottom-[3.75rem]"}`}>
       {open && (
         <section
           id="grestate-chat"
@@ -299,7 +299,7 @@ function ChatPanel() {
         aria-expanded={open}
         aria-controls="grestate-chat"
         onClick={() => setOpen((value) => !value)}
-        className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        className="chat-launcher relative isolate flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
       >
         {open ? (
           <X className="size-6" />

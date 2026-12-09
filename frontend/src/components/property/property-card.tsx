@@ -22,14 +22,14 @@ export default function PropertyCard({
   return (
     <Card className="group relative min-w-0 w-full gap-0 rounded-sm py-0 shadow-md transition-shadow hover:shadow-lg">
       <Link
-        className={compact ? "grid grid-cols-[35%_minmax(0,1fr)]" : undefined}
+        className={compact ? "grid grid-cols-[35%_minmax(0,1fr)]" : "grid grid-cols-[32%_minmax(0,1fr)] gap-x-3 gap-y-2 p-3 sm:block sm:p-0"}
         to={getPostUrl(property)}
       >
         <div
           className={
             compact
               ? "relative overflow-hidden"
-              : `relative overflow-hidden ${featured ? "aspect-video" : "aspect-[2.6]"}`
+              : `relative row-start-2 aspect-[4/3] self-start overflow-hidden rounded-sm ${featured ? "sm:aspect-video" : "sm:aspect-[2.6]"}`
           }
         >
           <SafeImage
@@ -38,14 +38,15 @@ export default function PropertyCard({
             className="transition-transform duration-500 motion-safe:group-hover:scale-105"
           />
         </div>
-        <CardContent className={featured ? "space-y-3.5 p-4" : "space-y-2 p-3"}>
+        <CardContent className={!compact ? `contents sm:block ${featured ? "sm:space-y-3.5 sm:p-4" : "sm:space-y-2 sm:p-3"}` : featured ? "space-y-3.5 p-4" : "space-y-2 p-3"}>
           <h3
             title={property.tieuDe}
-            className={`line-clamp-2 wrap-break-word text-sm font-bold tracking-tight transition-colors ${featured ? "min-h-12 leading-6" : "min-h-10 leading-5"}`}
+            className={`col-span-2 row-start-1 line-clamp-2 wrap-break-word text-sm font-bold tracking-tight transition-colors ${featured ? "sm:min-h-12 leading-6" : "sm:min-h-10 leading-5"}`}
           >
             <VerifiedBadge verified={property.daXacThuc} />
             {property.tieuDe}
           </h3>
+          <div className={!compact ? "col-start-2 row-start-2 flex min-w-0 flex-col gap-1 sm:contents" : "contents"}>
           <p className="flex items-center gap-1 text-xs ">
             <MapPin className="size-3.5 shrink-0" />
             <span className="truncate">
@@ -58,7 +59,7 @@ export default function PropertyCard({
                 .join(", ")}
             </span>
           </p>
-          <div className="flex flex-wrap gap-3 text-xs">
+          <div className={compact ? "flex flex-wrap gap-3 text-xs" : "hidden flex-wrap gap-3 text-xs sm:flex"}>
             <span className="flex items-center gap-1">
               <LandPlot className="size-3.5" />
               {numberFormat.format(property.dienTich)} m²
@@ -76,10 +77,11 @@ export default function PropertyCard({
               </span>
             )}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div className="flex flex-wrap items-baseline gap-x-2">
+          <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:pt-1">
+            <div className="-order-1 flex flex-wrap items-baseline gap-x-2">
               <span className="text-base font-bold text-red-600">
                 {formatPrice(property.giaNiemYet)}
+                {!compact && <span className="sm:hidden"> · {numberFormat.format(property.dienTich)} m²</span>}
               </span>
               {Number.isFinite(unitPrice) && unitPrice > 0 && (
                 <span className="text-xs text-red-600">
@@ -91,16 +93,17 @@ export default function PropertyCard({
                 </span>
               )}
             </div>
-            <span className="flex items-center gap-1 text-[10px] text-[#AAA] font-semibold">
+            <span className="flex items-center gap-1 pr-8 sm:pr-0 text-[10px] text-[#666] font-semibold">
               <Clock3 className="size-3" />
               {formatDate(property.ngayDang)}
             </span>
+          </div>
           </div>
         </CardContent>
       </Link>
       <FavoriteButton
         post={property}
-        className="absolute top-3 right-3 size-8 rounded-sm bg-white/95 shadow-sm hover:bg-white"
+        className={`absolute right-3 size-8 rounded-sm bg-white/95 shadow-sm hover:bg-white ${compact ? "top-3" : "bottom-2 sm:top-3 sm:bottom-auto"}`}
       />
     </Card>
   );

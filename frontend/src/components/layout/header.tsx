@@ -1,5 +1,7 @@
-import { Heart, Menu, Plus, UserRound } from "lucide-react";
+import { Heart, Menu, Plus, UserRound, X } from "lucide-react";
 import { Link, useLocation } from "react-router";
+import { Dialog } from "@base-ui/react/dialog";
+import { useState } from "react";
 import AccountMenu from "@/components/layout/account-menu";
 import Notification from "@/components/notification/notification";
 
@@ -8,6 +10,7 @@ import { useFavoriteStore } from "@/stores/favoriteStore";
 import { useFavorites } from "@/hooks/use-favorites";
 
 const Header = () => {
+  const [open, setOpen] = useState(false);
   useFavorites();
   const { user } = useAuthStore();
   const savedCount = useFavoriteStore((state) => state.posts.length);
@@ -26,12 +29,12 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 border-b bg-white shadow-sm">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-5 px-5 ">
-        <Link to="/">
+      <div className="mx-auto relative flex h-14 lg:h-20 max-w-7xl items-center justify-between gap-5 px-5 ">
+        <Link to="/" className="mx-auto lg:mx-0">
           <img
             src="/Grestate_Logo_Vector.svg"
             alt="Grestate Logo"
-            className="w-44 h-auto"
+            className="w-28 lg:w-44 h-auto"
           />
         </Link>
         <nav
@@ -54,7 +57,7 @@ const Header = () => {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="absolute right-3 flex items-center gap-1 lg:static lg:gap-2">
           <Link
             to="/me/favorite-post"
             aria-label={`Tin đăng đã lưu: ${favoriteCount} tin`}
@@ -71,6 +74,7 @@ const Header = () => {
               </span>
             )}
           </Link>
+          <div className="hidden items-center gap-2 lg:flex">
           {user && <Notification key={user.maNguoiDung} />}
           {user ? (
             <AccountMenu />
@@ -91,36 +95,37 @@ const Header = () => {
             <Plus className="size-4" />
             Đăng tin
           </Link>
+          </div>
+          <Dialog.Root open={open} onOpenChange={setOpen}>
+            <Dialog.Trigger aria-label="Mở điều hướng" className="grid size-10 place-items-center lg:hidden"><Menu /></Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/45" />
+              <Dialog.Popup className="fixed inset-y-0 right-0 z-50 w-[min(84vw,22rem)] overflow-y-auto bg-white p-4 shadow-xl">
+                <div className="mb-4 flex items-center justify-between">
+                  <Dialog.Title className="font-semibold">Điều hướng</Dialog.Title>
+                  <Dialog.Close aria-label="Đóng điều hướng" className="grid size-10 place-items-center"><X /></Dialog.Close>
+                </div>
+                <div className="grid gap-3 border-b pb-4">
+                  {user ? (
+                    <div className="flex items-center gap-3">
+                      <AccountMenu /><strong className="min-w-0 flex-1 truncate">{user.hoTen}</strong>
+                      <Notification key={user.maNguoiDung} />
+                    </div>
+                  ) : (
+                    <Link to="/signin" state={{ backgroundLocation: location }} onClick={() => setOpen(false)} className="rounded-md border py-3 text-center font-semibold">Đăng nhập</Link>
+                  )}
+                  <Link to="/me/create-post" onClick={() => setOpen(false)} className="rounded-md bg-primary py-3 text-center font-semibold text-white">Đăng tin</Link>
+                </div>
+                <nav aria-label="Điều hướng di động" className="grid divide-y">
+                  {[{ to: "/me/favorite-post", label: "Tin đăng đã lưu" }, ...menuItems].map(({ to, label }) => (
+                    <Link key={to} to={to} onClick={() => setOpen(false)} aria-current={isMenuActive(to) ? "page" : undefined} className="py-3 font-medium aria-[current=page]:text-primary">{label}</Link>
+                  ))}
+                </nav>
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
         </div>
       </div>
-      <details className="border-t px-5 py-3 lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium">
-          <Menu className="size-4" />
-          Điều hướng
-        </summary>
-        <nav
-          id="mobile-nav"
-          aria-label="Điều hướng trên điện thoại"
-          className="grid grid-cols-2 gap-4 border-t px-5 py-5 text-sm lg:hidden"
-        >
-          {menuItems.map(({ to, label }) => (
-            <Link
-              key={to}
-              to={to}
-              aria-current={isMenuActive(to) ? "page" : undefined}
-              className={`relative justify-self-start border-b-2 pb-1 hover:text-primary ${isMenuActive(to) ? "border-primary text-primary" : "border-transparent"}`}
-            >
-              {to === "/predict" && (
-                <span className="absolute bottom-full right-0 text-[10px] font-semibold leading-none text-emerald-700">
-                  Mới
-                </span>
-              )}
-              {label}
-            </Link>
-          ))}
-          {!user && <Link to="/signin">Đăng nhập</Link>}
-        </nav>
-      </details>
     </header>
   );
 };

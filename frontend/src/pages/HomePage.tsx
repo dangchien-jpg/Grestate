@@ -46,7 +46,7 @@ const cities = [
   { name: "Bình Dương", id: "74", photo: "binh-duong" },
   { name: "Đồng Nai", id: "75", photo: "dong-nai" },
 ];
-const wrap = "mx-auto w-full max-w-[1400px] px-4 sm:px-20 ";
+const wrap = "mx-auto w-full max-w-[1400px] px-4 sm:px-6 xl:px-20 ";
 function Heading({ title, more }: { title: string; more?: boolean }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
@@ -90,11 +90,44 @@ export default function HomePage() {
     ...featured,
     ...posts.filter((p) => !featured.includes(p)),
   ].slice(0, 8);
+  const searchForm = (
+    <form
+      className="flex items-center gap-2 rounded-sm bg-white p-1 pl-4 shadow"
+      onSubmit={(e) => {
+        e.preventDefault();
+        navigate(
+          keyword.trim()
+            ? listing + "?q=" + encodeURIComponent(keyword.trim())
+            : listing,
+        );
+      }}
+    >
+      <Search size={20} />
+      <Input
+        aria-label="Từ khóa tìm kiếm"
+        value={keyword}
+        onChange={(e) => setKeyword(e.target.value)}
+        placeholder="Tìm theo khu vực, dự án hoặc tên đường..."
+        className="h-12 flex-1 border-0 px-1 text-sm text-slate-900 placeholder:text-slate-600 placeholder:opacity-100 shadow-none focus-visible:border-transparent focus-visible:ring-0 md:text-sm"
+      />
+      <Button
+        type="submit"
+        size="lg"
+        className="h-12 px-3 sm:px-6 text-sm font-semibold"
+      >
+        <Search className="sm:hidden" aria-hidden="true" />
+        <span className="sr-only sm:not-sr-only">Tìm kiếm</span>
+      </Button>
+    </form>
+  );
   return (
     <>
       <Header />
       <main className="bg-[#FAFAFA] text-slate-900">
-        <section className="relative isolate flex min-h-[400px] items-center bg-slate-950 py-10 sm:py-12 lg:py-[60px]">
+        <div className="border-b bg-white px-4 py-2 lg:hidden">
+          {searchForm}
+        </div>
+        <section className="relative isolate flex min-h-40 sm:min-h-48 lg:min-h-[400px] items-center bg-slate-950 py-5 sm:py-6 lg:py-[60px]">
           <HeroBackgroundSlider />
           <div
             className={
@@ -103,42 +136,16 @@ export default function HomePage() {
             }
           >
             <div className="flex min-w-0 flex-col">
-              <h1 className="max-w-[32ch] text-balance text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.18]">
+              <h1 className="max-w-[32ch] text-balance text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl lg:text-[42px] lg:leading-[1.18]">
                 Tìm được ngôi nhà ưng ý với mức giá bạn hoàn toàn yên tâm
               </h1>
-              <p className="mt-3 max-w-[64ch] text-pretty text-base leading-relaxed font-normal text-slate-100 sm:text-lg">
+              <p className="mt-2 max-w-[64ch] text-pretty text-sm leading-relaxed font-normal text-slate-100 sm:text-lg">
                 Từ căn hộ nhỏ đến đất nền lớn, mọi tin đăng đều có giá rõ ràng
                 và được kiểm duyệt
               </p>
-              <form
-                className="mt-5 flex items-center gap-2 rounded-sm bg-white p-1 pl-4 shadow"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  navigate(
-                    keyword.trim()
-                      ? listing + "?q=" + encodeURIComponent(keyword.trim())
-                      : listing,
-                  );
-                }}
-              >
-                <Search size={20} />
-                <Input
-                  aria-label="Từ khóa tìm kiếm"
-                  value={keyword}
-                  onChange={(e) => setKeyword(e.target.value)}
-                  placeholder="Tìm theo khu vực, dự án hoặc tên đường..."
-                  className="h-12 flex-1 border-0 px-1 text-sm text-slate-900 placeholder:text-slate-600 placeholder:opacity-100 shadow-none focus-visible:border-transparent focus-visible:ring-0 md:text-sm"
-                />
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="h-12 px-6 text-sm font-semibold"
-                >
-                  Tìm kiếm
-                </Button>
-              </form>
+              <div className="mt-5 hidden lg:block">{searchForm}</div>
             </div>
-            <aside className="flex flex-col rounded-sm bg-white p-4 shadow-md sm:p-5">
+            <aside className="hidden lg:flex flex-col rounded-sm bg-white p-4 shadow-md sm:p-5">
               <h2 className="text-xl font-bold leading-tight text-slate-900">
                 Định giá AI{" "}
               </h2>
@@ -257,11 +264,11 @@ export default function HomePage() {
           </section>
           <section>
             <Heading title="Dự án mới nhất" />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex snap-x snap-proximity gap-3 overflow-x-auto scrollbar-none overscroll-x-contain pb-2 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:pb-0">
               {sampleProjects.map((project) => (
                 <Card
                   key={project.name}
-                  className="gap-0 overflow-hidden rounded-sm py-0 shadow-md"
+                  className="w-[min(72%,16rem)] shrink-0 snap-start gap-0 overflow-hidden lg:w-auto rounded-sm py-0 shadow-md"
                 >
                   <img
                     src={`https://images.unsplash.com/${project.photo}?auto=format&fit=crop&w=800&q=85`}
@@ -269,9 +276,11 @@ export default function HomePage() {
                     loading="lazy"
                     className="aspect-[2/1] w-full object-cover"
                   />
-                  <CardContent className="space-y-1 p-4">
-                    <h3 className="text-lg font-semibold">{project.name}</h3>
-                    <p className="text-sm ">
+                  <CardContent className="space-y-1 p-3 lg:p-4">
+                    <h3 className="text-base font-semibold lg:text-lg">
+                      {project.name}
+                    </h3>
+                    <p className="text-xs lg:text-sm">
                       {project.type} · {project.location}
                     </p>
                   </CardContent>

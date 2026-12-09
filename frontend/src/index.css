@@ -733,3 +733,33 @@
     transform: translateX(4px);
   }
 }
+
+.chat-launcher[aria-expanded="false"]::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-primary);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-launcher[aria-expanded="false"] {
+    animation: chat-float 2.6s ease-in-out infinite;
+  }
+
+  .chat-launcher[aria-expanded="false"]::before {
+    animation: chat-glow 2.6s ease-out infinite;
+  }
+}
+
+@keyframes chat-float {
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes chat-glow {
+  from { transform: scale(0.9); opacity: 0.24; }
+  to { transform: scale(1.5); opacity: 0; }
+}

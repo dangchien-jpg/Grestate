@@ -164,7 +164,7 @@ export default function ProjectPage() {
                 key={project.name}
                 className="overflow-hidden rounded-lg border bg-white shadow-sm sm:grid sm:grid-cols-[32%_1fr]"
               >
-                <div className="relative min-h-48 bg-slate-100">
+                <div className="relative aspect-[2.3] bg-slate-100 sm:aspect-auto sm:min-h-48">
                   <img
                     loading="lazy"
                     src={`/regions/${project.image}.jpg`}
