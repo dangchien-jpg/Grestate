@@ -5,7 +5,7 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 export const verifyEmailOTP = async (email, otp) => {
   try {
     const { data, error } = await resend.emails.send({
-      from: "Grestate <onboarding@resend.dev>",
+      from: process.env.RESEND_FROM_EMAIL,
       to: email,
       subject: "Mã OTP xác thực tài khoản",
       html: `
