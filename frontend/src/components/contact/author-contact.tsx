@@ -120,7 +120,7 @@ export default function AuthorContact({
             className="h-12 w-full gap-2"
             onClick={openLogin}
           >
-            <img src="/zalo.png" alt="Nhắn tin qua Zalo" className="" />
+            <img src="/zalo.png" alt="" width={24} height={24} className="size-6 shrink-0 object-contain" />
             Liên hệ qua Zalo
           </Button>
         ) : zaloUrl ? (
@@ -130,7 +130,7 @@ export default function AuthorContact({
             rel="noopener noreferrer"
             className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-sm border border-primary bg-white px-3 text-sm font-semibold text-primary transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            <img src="/zalo.png" alt="Nhắn tin qua Zalo" className="w-10" />
+            <img src="/zalo.png" alt="" width={24} height={24} className="size-6 shrink-0 object-contain" />
             Liên hệ qua Zalo
           </a>
         ) : (
