@@ -74,12 +74,12 @@ const ProfileForm = () => {
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-3xl mt-10 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8",
+        "mx-auto w-full max-w-3xl sm:mt-6 rounded-lg border border-slate-200 bg-white p-3 shadow-sm sm:p-8",
       )}
     >
-      <fieldset className=" space-y-7 disabled:opacity-70">
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-          <Avatar className="size-24">
+      <fieldset className="space-y-4 sm:space-y-7 disabled:opacity-70">
+        <div className="relative flex flex-wrap items-center gap-3 sm:gap-6">
+          <Avatar className="size-14 shrink-0 sm:size-24">
             {user?.anhDaiDienUrl ? (
               <AvatarImage src={user.anhDaiDienUrl} />
             ) : (
@@ -92,7 +92,7 @@ const ProfileForm = () => {
           <AvatarUploader />
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
           {PERSONAL_FIELDS.map(({ key, label, type }) => (
             <div key={key}>
               <Label className="font-bold" htmlFor={key}>
@@ -103,7 +103,7 @@ const ProfileForm = () => {
                 type={type || "text"}
                 value={formData[key] ?? ""}
                 onChange={(e) => handleChange(key, e.target.value)}
-                className="mt-2 h-12 rounded-full shadow-sm border-[#ccc]"
+                className="mt-1.5 h-11 rounded-lg sm:mt-2 sm:h-12 sm:rounded-full shadow-sm border-[#ccc]"
               />
             </div>
           ))}
@@ -113,7 +113,7 @@ const ProfileForm = () => {
       <Button
         onClick={handleSubmit}
         disabled={!isChanged}
-        className="h-10 gap-2 px-5 text-sm mt-4"
+        className="mt-4 h-11 w-full gap-2 px-5 text-sm sm:w-auto"
       >
         <Save />
         Lưu thay đổi

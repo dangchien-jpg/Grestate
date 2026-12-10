@@ -169,16 +169,16 @@ function PostCard({
   return (
     <article
       className="
-        group flex flex-col gap-4 rounded-sm border border-[#dedede] bg-card p-3.5
+        group grid grid-cols-[clamp(4.75rem,23vw,8rem)_minmax(0,1fr)] items-start gap-x-3 gap-y-2 sm:gap-4 rounded-sm border border-[#dedede] bg-card p-3
         text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors
-        duration-200 hover:border-[#ccc] sm:grid sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-4
+        duration-200 hover:border-[#ccc] xl:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-4
       "
     >
-      <div className="w-full min-w-0 shrink-0 sm:w-48 lg:w-56">
+      <div className="col-start-1 row-start-1 w-full min-w-0 shrink-0 sm:w-full xl:w-56">
         <div
           aria-label={`Xem tin: ${post.tieuDe}`}
           className="
-            relative block aspect-video overflow-hidden rounded-md
+            relative block aspect-square overflow-hidden rounded-md
             bg-slate-100 w-full sm:aspect-[4/3]
           "
         >
@@ -195,7 +195,7 @@ function PostCard({
           />
           <span
             className="
-              absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 rounded
+              absolute right-1 bottom-1 sm:right-2.5 sm:bottom-2.5 inline-flex items-center gap-1.5 rounded
               bg-slate-950/70 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm
             "
           >
@@ -205,7 +205,7 @@ function PostCard({
         </div>
       </div>
       {showReason && (
-        <p className="w-full sm:col-span-2 sm:row-start-2 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p className="col-span-2 w-full xl:row-start-2 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           <strong>
             {post.trangThai === "BI_GO"
               ? "Lý do gỡ tin"
@@ -218,8 +218,9 @@ function PostCard({
         </p>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col sm:col-start-2 sm:row-start-1">
-        <div className="mb-2 flex flex-wrap items-center gap-2">
+      <div className="contents sm:col-start-2 sm:row-start-1 sm:flex sm:min-w-0 sm:flex-col">
+        <div className="col-start-2 row-start-1 min-w-0 space-y-1 sm:space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span
             className={`
               inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px]
@@ -233,25 +234,26 @@ function PostCard({
             {status.label}
           </span>
         </div>
-        <h2 className="text-lg leading-snug font-semibold tracking-[-0.015em] sm:text-lg">
+        <h2 className="min-w-0 text-sm leading-snug font-semibold tracking-[-0.015em] sm:text-lg">
           {viewPost(
             post.tieuDe,
             "line-clamp-2 text-left wrap-break-word rounded-sm focus-visible:ring-2 focus-visible:ring-primary",
           )}
         </h2>
-        <div className="mt-1.5 flex flex-wrap items-center gap-3">
-          <span className="text-xl leading-tight font-bold tracking-tight text-red-600">
+        </div>
+        <div className="col-span-2 flex flex-wrap sm:mt-1.5 items-center gap-3">
+          <span className="text-lg sm:text-xl leading-tight font-bold tracking-tight text-red-600">
             {formatPrice(post.giaNiemYet)}
           </span>
           <span className="inline-flex items-center gap-1.5 text-[16px]">
             {number.format(post.dienTich)} m²
           </span>
         </div>
-        <div className="mt-2 flex items-start gap-1.5">
+        <div className="col-span-2 flex items-start sm:mt-2 gap-1.5">
           <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <p className="line-clamp-2 text-[14px] leading-relaxed">{address}</p>
         </div>
-        <dl className="flex flex-wrap gap-x-5 gap-y-2   text-sm">
+        <dl className="col-span-2 grid grid-cols-2 gap-x-2 gap-y-1 text-xs min-[420px]:grid-cols-4 sm:flex sm:flex-wrap sm:gap-x-5 sm:text-sm">
           {[
             ["Mã tin", post.maTinDang],
             ["Ngày tạo", formatPostDate(post.createdAt)],
@@ -259,8 +261,8 @@ function PostCard({
             ["Ngày hết hạn", formatPostDate(post.ngayHetHan)],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="mt-2">{label}</dt>
-              <dd className="mt-1 font-semibold tabular-nums text-[#aaa]">
+              <dt className="text-muted-foreground sm:mt-2">{label}</dt>
+              <dd className="font-medium tabular-nums sm:mt-1">
                 {value}
               </dd>
             </div>
@@ -269,9 +271,9 @@ function PostCard({
       </div>
 
       <div
-        className={`flex flex-col justify-between gap-3 pt-3 sm:col-start-3 sm:row-start-1 md:pt-0 ${showReason ? "sm:row-end-3" : ""}`}
+        className={`col-span-2 flex flex-col justify-between gap-1 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:gap-3 ${showReason ? "xl:row-end-3" : ""}`}
       >
-        <div className="bg-[#dedede] p-2 rounded-sm">
+        <div className="bg-slate-50 p-2 rounded-sm">
           <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm ">
             <div className="flex gap-1">
               <dt>Quan tâm:</dt>
@@ -286,7 +288,7 @@ function PostCard({
               </dd>
             </div>
           </dl>
-          <div className="flex flex-col gap-2 mt-4 text-sm">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm xl:mt-4 xl:flex-col xl:items-start">
             <p className="text-sm font-semibold">Tin xác thực </p>{" "}
             <VerifyPostAction
               post={post}
@@ -302,7 +304,7 @@ function PostCard({
             </a>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2  pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 xl:pt-3">
           {viewPost(
             <>
               <ExternalLink aria-hidden="true" className="size-3.5" /> Xem tin
@@ -605,37 +607,37 @@ export default function ManagerPostCard() {
   return (
     <section
       aria-label="Danh sách tin đăng của bạn"
-      className="mx-auto max-w-6xl p-4 font-sans sm: lg:"
+      className="mx-auto max-w-6xl px-2 py-3 font-sans sm:p-4"
     >
-      <dl className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <dl className="mb-3 flex snap-x gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 xl:grid-cols-5">
         {summary.map(({ label, count, icon: Icon, description, color }) => (
           <div
             key={label}
-            className="relative rounded-sm shadow-sm bg-card p-3 sm:p-4"
+            className="relative w-36 shrink-0 snap-start rounded-sm border bg-card p-2.5 sm:w-auto sm:p-4"
           >
-            <dt className="pr-9 text-sm font-medium">
+            <dt className="pr-6 text-xs sm:pr-9 sm:text-sm font-medium">
               {label}
               <span
-                className={`absolute right-3 top-3 grid size-8 place-items-center rounded-sm sm:right-4 sm:top-4 ${color}`}
+                className={`absolute right-2 top-2 grid size-6 sm:size-8 place-items-center rounded-sm sm:right-4 sm:top-4 ${color}`}
               >
                 <Icon aria-hidden="true" className="size-4" />
               </span>
             </dt>
             <dd className="mt-1 text-xl font-semibold tabular-nums">
               {hasCounts ? count : "—"}
-              <span className="mt-2 block text-xs font-normal leading-5 ">
+              <span className="mt-1 block text-xs font-normal leading-4 ">
                 {description}
               </span>
             </dd>
           </div>
         ))}
       </dl>
-      <div className="bg-white rounded-sm px-4 space-y-2 py-4">
+      <div className="space-y-2 sm:rounded-sm sm:bg-white sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="group"
             aria-label="Lọc tin theo trạng thái"
-            className="flex max-w-full gap-1.5 overflow-x-auto py-1"
+            className="flex max-w-full gap-1 overflow-x-auto rounded-sm bg-white py-1 scrollbar-none"
           >
             {groups.map((group) => (
               <button
@@ -705,7 +707,7 @@ export default function ManagerPostCard() {
             )}
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-2 sm:space-y-4">
             {visiblePosts.map((post) => (
               <PostCard
                 key={post.maTinDang}

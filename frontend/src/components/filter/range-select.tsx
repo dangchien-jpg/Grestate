@@ -40,7 +40,7 @@ export default function RangeSelect({
     >
       <SelectTrigger
         aria-label={title}
-        className="h-8 border border-[#aaa] px-3 rounded-[4px] font-medium"
+        className={`h-8 rounded-[4px] border border-[#CCCCCC] px-3 font-medium ${selected.min || selected.max ? "" : "text-[#AAAAAA]"}`}
       >
         <SelectValue>
           {selected.label} ({count(selected.min, selected.max)} tin)

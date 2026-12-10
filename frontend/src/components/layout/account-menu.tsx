@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export default function AccountMenu() {
+export default function AccountMenu({ onDrawerClose }: { onDrawerClose?: () => void } = {}) {
   const { user, signOut } = useAuthStore();
   const navigation = useNavigate();
   if (!user) return null;
@@ -21,12 +21,29 @@ export default function AccountMenu() {
   const handleSignout = async () => {
     try {
       await signOut();
+      onDrawerClose?.();
       navigation("/");
     } catch (error) {
       console.error(error);
       toast.error("Lỗi đăng xuất");
     }
   };
+  if (onDrawerClose) {
+    const row = "flex items-center gap-3 py-3 font-medium hover:text-primary";
+    return (
+      <nav aria-label="Tài khoản" className="grid divide-y border-t">
+        <Link to="/me/manager-post" onClick={onDrawerClose} className={row}>
+          <ListCheck className="size-5" /> Quản lý tin đăng
+        </Link>
+        <Link to="/me/profile" onClick={onDrawerClose} className={row}>
+          <Settings className="size-5" /> Cài đặt tài khoản
+        </Link>
+        <button type="button" onClick={handleSignout} className="flex items-center gap-3 py-3 font-medium text-destructive">
+          <LogOut className="size-5" /> Đăng xuất
+        </button>
+      </nav>
+    );
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label="Mở menu tài khoản">

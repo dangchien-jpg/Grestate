@@ -1,6 +1,8 @@
+import { Dialog } from "@base-ui/react/dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import AccountMenu from "@/components/layout/account-menu";
-import { UserNavigation } from "@/components/layout/user-sidebar";
+import { UserNavigation, UserMenuTrigger } from "@/components/layout/user-sidebar";
 import ContactInbox from "@/components/customer/contact-inbox";
 import { useAuthStore } from "@/stores/authStore";
 import {
@@ -60,27 +62,30 @@ function CustomerWorkspace({ name }: { name: string }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#dedede] md:flex-row">
+    <Dialog.Root>
+    <div className="flex min-h-screen flex-col bg-slate-50 md:flex-row md:bg-[#dedede]">
       <UserNavigation
         pending={items?.filter((row) => row.trangThai === "CHO_LIEN_HE").length}
       />
       <main className="min-w-0 flex-1">
-        <header className="flex items-center justify-between border-b bg-card px-4 py-4 sm:px-8">
-          <p className="text-sm font-medium">
-            <span className="text-muted-foreground">Trang quản lý / </span>Khách
-            hàng
-          </p>
+        <header className="flex items-center justify-between gap-2 border-b bg-card px-3 py-2.5 sm:px-4 sm:py-5">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <Link to="/" aria-label="Grestate - Trang chủ" className="shrink-0 md:hidden"><img src="/Grestate_Icon.svg" alt="" className="size-7" /></Link>
+            <span className="hidden text-muted-foreground md:inline">Trang quản lý /</span>
+            <h1 className="sr-only md:not-sr-only">Khách hàng</h1>
+          </div>
           <div className="flex min-w-0 items-center gap-2 pl-3">
             <span
-              className="max-w-32 truncate text-sm font-medium sm:max-w-64"
+              className="hidden md:inline max-w-32 truncate text-sm font-medium sm:max-w-64"
               title={name}
             >
               {name}
             </span>
-            <AccountMenu />
+            <div className="hidden md:block"><AccountMenu /></div>
+              <UserMenuTrigger />
           </div>
         </header>
-        <section className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-8 sm:py-8">
+        <section className="mx-auto max-w-6xl px-2 py-3 sm:p-4">
           <ContactInbox
             items={items}
             error={error}
@@ -91,6 +96,7 @@ function CustomerWorkspace({ name }: { name: string }) {
         </section>
       </main>
     </div>
+    </Dialog.Root>
   );
 }
 

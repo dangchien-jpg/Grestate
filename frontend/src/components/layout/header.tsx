@@ -2,6 +2,7 @@ import { Heart, Menu, Plus, UserRound, X } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { Dialog } from "@base-ui/react/dialog";
 import { useState } from "react";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import AccountMenu from "@/components/layout/account-menu";
 import Notification from "@/components/notification/notification";
 
@@ -108,7 +109,8 @@ const Header = () => {
                 <div className="grid gap-3 border-b pb-4">
                   {user ? (
                     <div className="flex items-center gap-3">
-                      <AccountMenu /><strong className="min-w-0 flex-1 truncate">{user.hoTen}</strong>
+                      <Avatar><AvatarImage src={user.anhDaiDienUrl || "/user.png"} alt="" /></Avatar>
+                      <strong className="min-w-0 flex-1 truncate">{user.hoTen}</strong>
                       <Notification key={user.maNguoiDung} />
                     </div>
                   ) : (
@@ -121,6 +123,7 @@ const Header = () => {
                     <Link key={to} to={to} onClick={() => setOpen(false)} aria-current={isMenuActive(to) ? "page" : undefined} className="py-3 font-medium aria-[current=page]:text-primary">{label}</Link>
                   ))}
                 </nav>
+                {user && <AccountMenu onDrawerClose={() => setOpen(false)} />}
               </Dialog.Popup>
             </Dialog.Portal>
           </Dialog.Root>

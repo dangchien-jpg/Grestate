@@ -140,7 +140,7 @@ function ChatPanel() {
   }
 
   return (
-    <div className={`fixed right-4 z-[1000] flex flex-col items-end gap-3 sm:right-6 ${open ? "bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6" : "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] sm:bottom-[3.75rem]"}`}>
+    <div className={`fixed right-4 z-[1000] hidden flex-col md:flex items-end gap-3 sm:right-6 ${open ? "bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6" : "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] sm:bottom-[3.75rem]"}`}>
       {open && (
         <section
           id="grestate-chat"

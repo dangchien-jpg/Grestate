@@ -37,62 +37,64 @@ export default function FilterBox({
   return (
     <div
       aria-label="Lọc nhanh"
-      className="grid gap-2 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto] border-b border-[#aaa] pb-5"
+      className="grid min-w-0 gap-4 lg:gap-8 lg:border-b-2 lg:border-[#EBEBEB] lg:pb-5 xl:grid-cols-[auto_minmax(0,1fr)]"
     >
-      <Select
-        multiple
-        value={selected.category}
-        onValueChange={(category) => onSelect({ category })}
-      >
-        <SelectTrigger
-          aria-label="Loại bất động sản"
-          className="h-8 rounded-[4px] font-medium  px-3 border border-[#aaa]"
-        >
-          <SelectValue>
-            {selected.category.join(", ") || "Loại bất động sản"} (
-            {countMatches({ category: selected.category })} tin)
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {categories.map((name) => (
-            <SelectItem key={name} value={name}>
-              {name} ({countMatches({ category: [name] })} tin)
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <FilterPrice
-        hideEmpty={verifiedOnly}
-        min={selected.minPrice}
-        max={selected.maxPrice}
-        count={(minPrice, maxPrice) => countMatches({ minPrice, maxPrice })}
-        onSelect={(minPrice, maxPrice) => onSelect({ minPrice, maxPrice })}
-      />
-      <FilterArea
-        hideEmpty={verifiedOnly}
-        min={selected.minArea}
-        max={selected.maxArea}
-        count={(minArea, maxArea) => countMatches({ minArea, maxArea })}
-        onSelect={(minArea, maxArea) => onSelect({ minArea, maxArea })}
-      />
       <button
         type="button"
         role="switch"
         aria-checked={verifiedOnly}
         onClick={onToggleVerified}
-        className="flex h-8 items-center justify-between gap-2 rounded-[4px] border border-[#aaa] bg-white px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex h-8 items-center justify-start gap-2 rounded-[4px]  bg-white  text-sm font-medium focus-visible:ring-2 focus-visible:ring-primary"
       >
         <BadgeCheck aria-hidden="true" className="size-4 text-emerald-700" />
         Tin xác thực
         <span
           aria-hidden="true"
-          className={`flex h-5 w-9 items-center rounded-full px-0.5 ${verifiedOnly ? "bg-emerald-600" : "bg-slate-400"}`}
+          className={`flex h-5 w-9 items-center rounded-full px-0.5 ${verifiedOnly ? "bg-emerald-600" : "bg-[#AAAAAA]"}`}
         >
           <span
             className={`size-4 rounded-full bg-white transition-transform ${verifiedOnly ? "translate-x-4" : ""}`}
           />
         </span>
       </button>
+      <div className="flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain scrollbar-none p-0.5 max-lg:-m-0.5 [&>[data-slot=select-trigger]]:w-auto [&>[data-slot=select-trigger]]:shrink-0 [&>[data-slot=select-trigger]]:gap-2 [&>[data-slot=select-trigger]]:whitespace-nowrap xl:grid xl:grid-cols-3">
+        <Select
+          multiple
+          value={selected.category}
+          onValueChange={(category) => onSelect({ category })}
+        >
+          <SelectTrigger
+            aria-label="Loại bất động sản"
+            className={`h-8 rounded-[4px] border border-[#CCCCCC] px-3 font-medium ${selected.category.length ? "" : "text-[#AAAAAA]"}`}
+          >
+            <SelectValue>
+              {selected.category.join(", ") || "Loại bất động sản"} (
+              {countMatches({ category: selected.category })} tin)
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {categories.map((name) => (
+              <SelectItem key={name} value={name}>
+                {name} ({countMatches({ category: [name] })} tin)
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <FilterPrice
+          hideEmpty={verifiedOnly}
+          min={selected.minPrice}
+          max={selected.maxPrice}
+          count={(minPrice, maxPrice) => countMatches({ minPrice, maxPrice })}
+          onSelect={(minPrice, maxPrice) => onSelect({ minPrice, maxPrice })}
+        />
+        <FilterArea
+          hideEmpty={verifiedOnly}
+          min={selected.minArea}
+          max={selected.maxArea}
+          count={(minArea, maxArea) => countMatches({ minArea, maxArea })}
+          onSelect={(minArea, maxArea) => onSelect({ minArea, maxArea })}
+        />
+      </div>
     </div>
   );
 }

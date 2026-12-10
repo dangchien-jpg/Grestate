@@ -29,7 +29,7 @@ export default function PropertyCard({
           className={
             compact
               ? "relative overflow-hidden"
-              : `relative row-start-2 aspect-[4/3] self-start overflow-hidden rounded-sm ${featured ? "sm:aspect-video" : "sm:aspect-[2.6]"}`
+              : `relative row-start-2 aspect-[4/3] self-start overflow-hidden rounded-sm sm:rounded-b-none ${featured ? "sm:aspect-video" : "sm:aspect-[2.6]"}`
           }
         >
           <SafeImage
@@ -38,10 +38,10 @@ export default function PropertyCard({
             className="transition-transform duration-500 motion-safe:group-hover:scale-105"
           />
         </div>
-        <CardContent className={!compact ? `contents sm:block ${featured ? "sm:space-y-3.5 sm:p-4" : "sm:space-y-2 sm:p-3"}` : featured ? "space-y-3.5 p-4" : "space-y-2 p-3"}>
+        <CardContent className={!compact ? `contents sm:flex sm:flex-col sm:gap-3 ${featured ? "sm:p-4" : "sm:p-3"}` : featured ? "space-y-3.5 p-4 sm:space-y-0 sm:flex sm:flex-col sm:gap-3" : "space-y-2 p-3 sm:space-y-0 sm:flex sm:flex-col sm:gap-3"}>
           <h3
             title={property.tieuDe}
-            className={`col-span-2 row-start-1 line-clamp-2 wrap-break-word text-sm font-bold tracking-tight transition-colors ${featured ? "sm:min-h-12 leading-6" : "sm:min-h-10 leading-5"}`}
+            className={`col-span-2 row-start-1 line-clamp-2 wrap-break-word text-sm font-bold tracking-tight transition-colors ${featured ? "leading-6" : "leading-5"}`}
           >
             <VerifiedBadge verified={property.daXacThuc} />
             {property.tieuDe}
@@ -77,7 +77,7 @@ export default function PropertyCard({
               </span>
             )}
           </div>
-          <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:pt-1">
+          <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
             <div className="-order-1 flex flex-wrap items-baseline gap-x-2">
               <span className="text-base font-bold text-red-600">
                 {formatPrice(property.giaNiemYet)}

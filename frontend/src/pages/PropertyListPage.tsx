@@ -166,7 +166,7 @@ export default function PropertyListPage() {
   const current = Math.min(page, pages);
   const visible = results.slice((current - 1) * 12, current * 12);
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen bg-[#FFFFFF]">
       <Header />
       <main className="mx-auto max-w-[1360px] px-4 py-5 sm:px-15">
         <nav

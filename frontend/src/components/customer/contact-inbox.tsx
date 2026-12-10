@@ -82,7 +82,7 @@ function CustomerCard({
     .toUpperCase();
   return (
     <article
-      className={`min-w-0 rounded-sm border border-[#dedede] border-l-4 p-4 sm:p-5 ${pending ? "border-l-amber-500" : "border-l-emerald-500"}`}
+      className={`min-w-0 rounded-sm border border-[#dedede] border-l-4 bg-card p-3 sm:p-5 ${pending ? "border-l-amber-500" : "border-l-emerald-500"}`}
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dedede] pb-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -111,16 +111,16 @@ function CustomerCard({
           {pending ? "Chờ liên hệ" : "Đã liên hệ"}
         </span>
       </header>
-      <div className="grid gap-4 py-4 sm:grid-cols-2">
+      <div className="grid gap-2.5 py-3 sm:gap-4 sm:py-4 sm:grid-cols-2">
         <div className="flex min-w-0 flex-col">
           <h4 className="mb-2 text-xs font-semibold ">Bất động sản quan tâm</h4>
-          <div className="flex flex-1 items-center gap-3 rounded-sm bg-[#dedede] p-3">
+          <div className="flex flex-1 items-center gap-3 rounded-sm bg-slate-50 p-2 sm:p-3">
             {image ? (
               <img
                 src={image}
                 loading="lazy"
                 alt=""
-                className="size-14 shrink-0 rounded object-cover"
+                className="size-12 sm:size-14 shrink-0 rounded object-cover"
               />
             ) : (
               <House aria-hidden="true" className="size-8 shrink-0 " />
@@ -147,7 +147,7 @@ function CustomerCard({
         </div>
         <div className="flex min-w-0 flex-col">
           <h4 className="mb-2 text-xs font-semibold ">Lời nhắn của khách</h4>
-          <p className="flex-1 whitespace-pre-wrap break-words rounded-sm bg-[#dedede] p-3 text-sm">
+          <p className="flex-1 whitespace-pre-wrap break-words rounded-sm bg-slate-50 p-2 sm:p-3 text-sm">
             {row.loiNhan || "Khách chưa để lại lời nhắn."}
           </p>
         </div>
@@ -211,14 +211,14 @@ export default function ContactInbox({ items, error, busy, mark }: Props) {
   const current = Math.min(page, pages);
   const start = (current - 1) * pageSize;
   return (
-    <section className="rounded-sm  bg-card shadow-sm">
-      <header className="flex items-center justify-between gap-2 px-4 pt-4 sm:px-6">
+    <section className="min-w-0 rounded-sm sm:bg-card sm:shadow-sm">
+      <header className="flex items-center justify-between gap-2 px-1 pt-1 sm:pt-4 sm:px-6">
         <h2 className="font-semibold">Danh sách khách hàng</h2>
       </header>
       <div
         role="group"
         aria-label="Trạng thái liên hệ"
-        className="flex gap-4 overflow-x-auto border-b px-4 sm:gap-8 sm:px-6"
+        className="flex gap-4 overflow-x-auto border-b px-1 sm:gap-8 sm:px-6"
       >
         {statuses.map(([value, label]) => (
           <button
@@ -241,9 +241,9 @@ export default function ContactInbox({ items, error, busy, mark }: Props) {
           </button>
         ))}
       </div>
-      <div className="space-y-4 p-4 sm:p-6">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1.4fr_1fr_1fr]">
-          <label className="relative min-w-0">
+      <div className="space-y-3 py-3 sm:space-y-4 sm:p-6">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1.4fr_1fr_1fr]">
+          <label className="relative col-span-2 min-w-0 sm:col-span-1">
             <Search
               aria-hidden="true"
               className="absolute left-3 top-3 size-4 "

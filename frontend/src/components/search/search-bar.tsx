@@ -116,7 +116,7 @@ export default function SearchBar({
       id="search"
       role="search"
       onSubmit={submit}
-      className="flex items-center gap-1 rounded-[4px] border border-[#aaa] bg-white p-1 focus-within:border-primary"
+      className="flex items-center gap-1 rounded-sm border border-[#CCCCCC] bg-white p-1 focus-within:border-primary"
     >
       <div
         className="relative min-w-0 flex-1"
