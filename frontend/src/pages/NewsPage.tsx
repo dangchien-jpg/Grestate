@@ -7,7 +7,7 @@ const articles = [
     title: "Một buổi xem nhà nên bắt đầu từ đâu?",
     category: "Kinh nghiệm",
     date: "05/12/2026",
-    image: "ha-noi",
+    image: "/editorial/32780010.webp",
     views: 218,
     lead: "Một lộ trình từ ngoài ngõ đến từng căn phòng giúp bạn ghi nhận những chi tiết dễ bỏ sót.",
     paragraphs: [
@@ -19,7 +19,7 @@ const articles = [
     title: "Chọn ảnh đại diện cho tin đăng nhà đất",
     category: "Góc người đăng",
     date: "03/12/2026",
-    image: "da-nang",
+    image: "/editorial/32485385.webp",
     views: 315,
     lead: "Ảnh đầu tiên giúp người xem hình dung nhanh tài sản và quyết định có mở tin hay không.",
     paragraphs: [
@@ -31,7 +31,7 @@ const articles = [
     title: "So sánh hai căn hộ theo nhu cầu ở thực",
     category: "Kinh nghiệm",
     date: "01/12/2026",
-    image: "ho-chi-minh",
+    image: "/editorial/9877337.webp",
     views: 187,
     lead: "Diện tích là một điểm so sánh. Cách bố trí phòng và quãng đường đi làm cũng ảnh hưởng đến sinh hoạt hằng ngày.",
     paragraphs: [
@@ -43,7 +43,7 @@ const articles = [
     title: "Khảo sát khu dân cư trước khi chọn nơi ở",
     category: "Kinh nghiệm",
     date: "29/11/2026",
-    image: "dong-nai",
+    image: "/editorial/32601494.webp",
     views: 246,
     lead: "Một vòng đi bộ quanh khu phố có thể cho bạn biết nhiều hơn về nhịp sống hằng ngày.",
     paragraphs: ["Thử đi từ nhà đến điểm đón xe hoặc chợ gần nhất. Ghi lại những đoạn đường thiếu sáng, đường hẹp và các điểm thường đông xe.", "Quay lại vào buổi tối để so sánh tiếng ồn và hỏi người dân về việc đi lại trong mùa mưa."],
@@ -52,7 +52,7 @@ const articles = [
     title: "Chuẩn bị thông tin trước khi đăng tin cho thuê",
     category: "Góc người đăng",
     date: "26/11/2026",
-    image: "binh-duong",
+    image: "/editorial/20078063.webp",
     views: 276,
     lead: "Giá thuê, tiền cọc và thời điểm bàn giao là ba thông tin người thuê thường cần ngay từ đầu.",
     paragraphs: ["Liệt kê riêng giá thuê mỗi tháng, tiền cọc và các khoản phí dịch vụ. Ghi rõ thiết bị bàn giao kèm căn nhà.", "Chụp ảnh hiện trạng từng phòng và bổ sung ngày có thể nhận nhà để người thuê chủ động sắp xếp lịch xem."],
@@ -84,7 +84,7 @@ export default function NewsPage() {
             </p>
             <h1 className="text-3xl font-bold">{selected.title}</h1>
             <img
-              src={`/regions/${selected.image}.jpg`}
+              src={selected.image}
               alt=""
               className="aspect-[2.4] w-full rounded-xl object-cover"
             />
@@ -103,7 +103,7 @@ export default function NewsPage() {
             </header>
             <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
               <button onClick={() => setSelected(featured)} className="relative isolate flex min-h-72 items-end overflow-hidden bg-slate-900 p-6 text-left text-white sm:aspect-[2/1] sm:p-8">
-                <img src={`/regions/${featured.image}.jpg`} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
+                <img src={featured.image} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
                 <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/60 to-transparent" />
                 <span>
                   <span className="text-sm">{featured.date} · {featured.category}</span>
@@ -130,7 +130,7 @@ export default function NewsPage() {
                 {articles.filter(article => category === "Tất cả" || article.category === category).map(article => (
                   <article key={article.title} className="grid gap-4 border-b py-5 sm:grid-cols-[34%_1fr]">
                     <div className="relative">
-                      <img src={`/regions/${article.image}.jpg`} alt="" loading="lazy" className="aspect-video w-full rounded-lg object-cover" />
+                      <img src={article.image} alt="" loading="lazy" className="aspect-video w-full rounded-lg object-cover" />
                       <span className="absolute left-0 top-3 rounded-r bg-slate-900/85 px-2 py-1 text-xs font-medium text-white">{article.category}</span>
                     </div>
                     <div>

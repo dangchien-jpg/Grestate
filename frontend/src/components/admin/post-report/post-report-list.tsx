@@ -49,13 +49,9 @@ export default function PostReportList() {
   return (
     <section className="overflow-hidden rounded-sm bg-white shadow-sm">
       <QueueToolbar
-        icon={Flag}
         title="Báo cáo tin đăng"
-        summary={!current ? "Đang tải…" : current.error ? "Chưa cập nhật được danh sách" : `${current.total} báo cáo · ${reportStatuses[status] ?? "Tất cả"}`}
-        statuses={reportStatuses}
+        statuses={{ ALL: "Tất cả", ...reportStatuses }}
         status={status}
-        loading={!current}
-        onRefresh={() => setRevision(value => value + 1)}
         onStatus={value => { setStatus(value); setPage(1); }}
       />
       {!current ? (

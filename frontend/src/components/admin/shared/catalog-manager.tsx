@@ -250,7 +250,7 @@ function CatalogDeleteDialog({
           <Dialog.Title className="text-lg font-bold">
             Xóa {config.label}
           </Dialog.Title>
-          <Dialog.Description className="mt-3 text-sm leading-6 text-slate-600">
+          <Dialog.Description className="mt-3 text-sm leading-6 ">
             Bạn muốn xóa “{record.name}”? Mục này sẽ không còn xuất hiện trong
             danh sách lựa chọn khi đăng tin. Các tin đăng hiện có vẫn giữ thông
             tin đã liên kết.
@@ -316,7 +316,7 @@ export default function CatalogManager({ config }: { config: CatalogConfig }) {
     setRevision((value) => value + 1);
   }
   return (
-    <section className="m-4 rounded-sm border border-slate-200 bg-white p-4 sm:m-6 sm:p-6">
+    <section className="m-4 rounded-sm border  bg-[white] p-4 sm:m-6 sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{config.title}</h2>
@@ -328,7 +328,7 @@ export default function CatalogManager({ config }: { config: CatalogConfig }) {
         </div>
         <div className="flex gap-2">
           <Button
-            className="rounded-sm bg-white border border-emerald-700 text-emerald-700"
+            className="rounded-sm bg-emerald-700 border  text-white"
             onClick={() => setEditor({ record: null })}
           >
             <Plus className="size-4" />
@@ -399,7 +399,7 @@ export default function CatalogManager({ config }: { config: CatalogConfig }) {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="size-11 rounded-[10px] border-slate-400 bg-white text-primary shadow-none hover:border-primary hover:bg-blue-50 hover:text-primary"
+                        className="bg-white border-none hover:bg-transparent  text-primary shadow-none   hover:text-primary"
                         aria-label={"Chỉnh sửa " + record.name}
                         title="Chỉnh sửa"
                         onClick={() => setEditor({ record })}
@@ -409,7 +409,7 @@ export default function CatalogManager({ config }: { config: CatalogConfig }) {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="size-11 rounded-[10px] border-slate-400 bg-white text-red-600 shadow-none hover:border-red-600 hover:bg-red-50 hover:text-red-600"
+                        className=" bg-white border-none hover:bg-transparent text-red-600 shadow-none  hover:text-red-600 "
                         aria-label={"Xóa " + record.name}
                         title="Xóa"
                         onClick={() => setDeleting(record)}

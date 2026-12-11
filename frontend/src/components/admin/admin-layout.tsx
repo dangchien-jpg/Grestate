@@ -167,7 +167,7 @@ const AdminLayout = ({ title, children }: AdminLayoutProps) => {
           ))}
         </nav>
       </aside>
-      <main className="min-w-0 flex-1 ">
+      <main className="min-w-0 flex-1 bg-[#dedede]">
         <header className="flex justify-between items-center w-full min-h-20 bg-white  border border-slate-200 p-6">
           <h1 className="text-sm font-semibold">
             <span className="text-[#aaa]">Quản trị / </span>

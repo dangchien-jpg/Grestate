@@ -1,3 +1,4 @@
+import QueueToolbar from "../queue-toolbar";
 import VerifiedBadge from "@/components/verify-post/verified-badge";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -5,8 +6,6 @@ import {
   ArrowRight,
   CheckCheck,
   FileSearch,
-  Inbox,
-  RefreshCw,
   Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,7 +45,6 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
   const [rows, setRows] = useState<PendingVerification[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [revision, setRevision] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     verifyPostService
@@ -61,17 +59,12 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [revision, status]);
+  }, [status]);
   function update(key: string, value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: true });
-  }
-  function refresh() {
-    setError("");
-    setLoading(true);
-    setRevision((n) => n + 1);
   }
   const search = fold(query.trim()).replace(/^#/, "");
   const matches = rows.filter((item) =>
@@ -85,48 +78,12 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
   if (newest) matches.reverse();
   return (
     <section className="overflow-hidden rounded-sm bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ccc] p-4 sm:p-4">
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-sm bg-blue-50 text-primary">
-            <Inbox size={22} />
-          </span>
-          <div>
-            <h2 className="text-lg font-bold ">Hồ sơ xác thực tin đăng</h2>
-            <p role="status" className="text-sm ">
-              {loading
-                ? "Đang tải hồ sơ…"
-                : error
-                  ? "Chưa cập nhật được danh sách"
-                  : rows.length + " hồ sơ · " + verificationLabels[status]}
-            </p>
-          </div>
-        </div>
-        <Button
-          variant="outline"
-          className="h-10 bg-white border-[#ccc]"
-          disabled={loading}
-          onClick={refresh}
-        >
-          <RefreshCw className={loading ? "animate-spin" : ""} />
-          Làm mới
-        </Button>
-      </div>
-      <nav
-        aria-label="Trạng thái xác thực"
-        className="flex flex-wrap gap-2 border-b border-[#ccc] px-4 py-3 sm:px-6"
-      >
-        {Object.entries(verificationLabels).map(([key, label]) => (
-          <Button
-            key={key}
-            variant={status === key ? "default" : "outline"}
-            aria-pressed={status === key}
-            onClick={() => update("tab", key)}
-            className="rounded-sm border border-[#ccc]"
-          >
-            {label}
-          </Button>
-        ))}
-      </nav>
+      <QueueToolbar
+        title="Trạng thái xác thực"
+        statuses={verificationLabels}
+        status={status}
+        onStatus={value => update("tab", value)}
+      />
       <div className="flex flex-wrap gap-3 p-4 sm:px-6">
         <div className="relative min-w-[180px] flex-1">
           <Search

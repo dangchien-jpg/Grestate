@@ -8,7 +8,7 @@ const projects = [
     name: "An Viên Riverside",
     city: "Đà Nẵng",
     type: "Căn hộ",
-    image: "da-nang",
+    image: "/editorial/20408244.webp",
     status: "Đang mở bán",
     developer: "An Viên Land",
     date: "2026-12-05",
@@ -23,7 +23,7 @@ const projects = [
     name: "Vườn Phố Đông",
     city: "TP. Hồ Chí Minh",
     type: "Nhà phố",
-    image: "ho-chi-minh",
+    image: "/editorial/25916008.webp",
     status: "Sắp mở bán",
     developer: "Đông Thành Homes",
     date: "2026-12-03",
@@ -38,7 +38,7 @@ const projects = [
     name: "Hồ Tây Garden",
     city: "Hà Nội",
     type: "Căn hộ",
-    image: "ha-noi",
+    image: "/editorial/15596503.webp",
     status: "Đã bàn giao",
     developer: "Hồ Tây Living",
     date: "2026-11-28",
@@ -53,7 +53,7 @@ const projects = [
     name: "An Lâm Villas",
     city: "Đồng Nai",
     type: "Biệt thự",
-    image: "dong-nai",
+    image: "/editorial/36888583.webp",
     status: "Đang mở bán",
     developer: "An Lâm Homes",
     date: "2026-11-21",
@@ -69,14 +69,14 @@ const projects = [
 const news = [
   {
     title: "Một buổi xem nhà nên bắt đầu từ đâu?",
-    image: "ha-noi",
+    image: "/editorial/32780010.webp",
     date: "05/12/2026",
     summary:
       "Đi từ lối vào đến từng phòng, ghi lại ánh sáng, tiếng ồn và những điểm cần hỏi chủ nhà.",
   },
   {
     title: "Chọn ảnh đại diện cho tin đăng nhà đất",
-    image: "da-nang",
+    image: "/editorial/32485385.webp",
     date: "03/12/2026",
     summary:
       "Ưu tiên ảnh đủ sáng, thể hiện rõ mặt tiền hoặc không gian sinh hoạt chính.",
@@ -167,7 +167,7 @@ export default function ProjectPage() {
                 <div className="relative aspect-[2.3] bg-slate-100 sm:aspect-auto sm:min-h-48">
                   <img
                     loading="lazy"
-                    src={`/regions/${project.image}.jpg`}
+                    src={project.image}
                     alt={`Ảnh minh họa khu vực ${project.city}`}
                     className="absolute inset-0 size-full object-cover"
                   />
@@ -208,7 +208,7 @@ export default function ProjectPage() {
             <h2 className="mb-4 text-xl font-semibold">Đánh giá dự án</h2>
             <div className="relative isolate flex aspect-[1.5] items-end overflow-hidden rounded-lg bg-slate-900 p-5 text-white">
               <img
-                src={`/regions/${review.image}.jpg`}
+                src={review.image}
                 alt=""
                 className="absolute inset-0 -z-20 size-full object-cover"
               />
@@ -250,7 +250,7 @@ export default function ProjectPage() {
                   <summary className="flex cursor-pointer items-start gap-3">
                     <img
                       loading="lazy"
-                      src={`/regions/${item.image}.jpg`}
+                      src={item.image}
                       alt=""
                       className="aspect-[4/3] w-1/3 rounded-md object-cover"
                     />

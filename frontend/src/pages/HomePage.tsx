@@ -17,25 +17,25 @@ const sampleProjects = [
     name: "An Hòa Riverside",
     location: "Đà Nẵng",
     type: "Khu căn hộ ven sông",
-    photo: "photo-1600607687920-4e2a09cf159d",
+    photo: "/editorial/36941781.webp",
   },
   {
     name: "Minh Khôi Garden",
     location: "Hà Nội",
     type: "Nhà phố sân vườn",
-    photo: "photo-1600585154340-be6161a56a0c",
+    photo: "/editorial/30506065.webp",
   },
   {
     name: "Nam Viên Residence",
     location: "TP. Hồ Chí Minh",
     type: "Căn hộ đô thị",
-    photo: "photo-1600210492486-724fe5c67fb0",
+    photo: "/editorial/27151829.webp",
   },
   {
     name: "An Lâm Villas",
     location: "Đồng Nai",
     type: "Biệt thự vườn",
-    photo: "photo-1564013799919-ab600027ffc6",
+    photo: "/editorial/6875523.webp",
   },
 ];
 const listing = "/nha-dat-ban";
@@ -43,7 +43,7 @@ const cities = [
   { name: "TP. Hồ Chí Minh", id: "79", photo: "ho-chi-minh" },
   { name: "Hà Nội", id: "01", photo: "ha-noi" },
   { name: "Đà Nẵng", id: "48", photo: "da-nang" },
-  { name: "Bình Dương", id: "74", photo: "binh-duong" },
+  { name: "Khánh Hòa", id: "56", photo: "khanh-hoa" },
   { name: "Đồng Nai", id: "75", photo: "dong-nai" },
 ];
 const wrap = "mx-auto w-full max-w-[1400px] px-4 sm:px-6 xl:px-20 ";
@@ -271,7 +271,7 @@ export default function HomePage() {
                   className="w-[min(72%,16rem)] shrink-0 snap-start gap-0 overflow-hidden lg:w-auto rounded-sm py-0 shadow-md"
                 >
                   <img
-                    src={`https://images.unsplash.com/${project.photo}?auto=format&fit=crop&w=800&q=85`}
+                    src={project.photo}
                     alt=""
                     loading="lazy"
                     className="aspect-[2/1] w-full object-cover"
