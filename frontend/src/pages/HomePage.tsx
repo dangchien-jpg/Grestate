@@ -85,11 +85,7 @@ export default function HomePage() {
       active = false;
     };
   }, [fetchPost]);
-  const featured = posts.filter((p) => p.anhDaiDienUrl).slice(0, 8);
-  const picks = [
-    ...featured,
-    ...posts.filter((p) => !featured.includes(p)),
-  ].slice(0, 8);
+  const picks = posts.slice(0, 8);
   const searchForm = (
     <form
       className="flex items-center gap-2 rounded-sm bg-white p-1 pl-4 shadow"

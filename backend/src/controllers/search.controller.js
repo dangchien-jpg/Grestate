@@ -52,8 +52,9 @@ export const searchPost = async (req, res) => {
         where,
         skip: (pageNumber - 1) * pageSize,
         take: pageSize,
-        orderBy: [{ ngayDang: "desc" }, { maTinDang: "desc" }],
+        orderBy: [{ goiTinDang: { maGoi: "desc" } }, { ngayDang: "desc" }, { maTinDang: "desc" }],
         include: {
+          goiTinDang: { select: { maGoi: true } },
           yeuCauXacThucs: latestVerification,
           nguoiDang: {
             select: {

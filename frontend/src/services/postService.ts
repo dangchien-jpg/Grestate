@@ -1,3 +1,4 @@
+import type { Order } from "./paymentService";
 import api from "@/lib/axios";
 import type { PublicAuthorPosts, FetchPostResponse, TinDang, TinDangDanhSach } from "@/types/post";
 
@@ -34,8 +35,8 @@ export const postService = {
     return res.data;
   },
 
-  createPost: async (formData: FormData): Promise<TinDang> => {
+  createPost: async (formData: FormData): Promise<{ post: TinDang; order: Order }> => {
     const res = await api.post("/posts", formData);
-    return res.data.post;
+    return res.data;
   },
 };

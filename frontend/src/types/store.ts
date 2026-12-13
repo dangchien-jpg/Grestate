@@ -1,3 +1,4 @@
+import type { Order } from "@/services/paymentService";
 import type {
   GiayToPhapLy,
   LoaiBatDongSan,
@@ -44,7 +45,7 @@ export interface PostState {
   loading: boolean;
   fetchPost: () => Promise<void>;
   fetchDetailPost: (maTinDang: number) => Promise<void>;
-  createPost: (formData: FormData) => Promise<TinDang>;
+  createPost: (formData: FormData) => Promise<{ post: TinDang; order: Order }>;
 }
 
 export interface CategoryState {

@@ -119,6 +119,7 @@ export interface VerificationSummary {
 }
 
 export interface TinDangDanhSach extends TinDang {
+  goiTinDang?: { maGoi: string } | null;
   soLuotLuu?: number;
   soKhachHang?: number;
   lyDoKiemDuyet?: string | null;

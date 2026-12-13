@@ -1,3 +1,4 @@
+import VipBadge from "@/components/property/vip-badge";
 import VerifiedBadge from "@/components/verify-post/verified-badge";
 import { useState } from "react";
 import { Bath, BedDouble, Images, LandPlot, MapPin } from "lucide-react";
@@ -30,12 +31,12 @@ export default function DetailedCard({ post }: { post: TinDangDanhSach }) {
   const url = getPostUrl(post);
   const name = post.nguoiDang.hoTen?.trim() || "Người đăng";
   return (
-    <article className="grid overflow-hidden rounded-sm border bg-white shadow-sm md:grid-cols-[clamp(230px,25vw,320px)_minmax(0,1fr)]">
-      <div className="relative min-h-40 overflow-hidden bg-slate-100 md:min-h-full">
+    <article className="grid rounded-sm border bg-white shadow-sm md:grid-cols-[clamp(230px,25vw,320px)_minmax(0,1fr)]">
+      <div className="relative min-h-40 rounded-t-sm bg-slate-100 md:rounded-l-sm md:rounded-tr-none md:min-h-full">
         <Link
           to={url}
           aria-label={post.tieuDe}
-          className={`absolute inset-0 grid gap-0.5 bg-white hover: ${layouts[thumbnails.length - 1]}`}
+          className={`absolute inset-0 grid overflow-hidden rounded-[inherit] gap-0.5 bg-white hover: ${layouts[thumbnails.length - 1]}`}
         >
           {thumbnails.map((src, index) => (
             <div
@@ -51,6 +52,7 @@ export default function DetailedCard({ post }: { post: TinDangDanhSach }) {
             </div>
           ))}
         </Link>
+        {post.goiTinDang?.maGoi === "VIP" && <VipBadge />}
         <FavoriteButton
           post={post}
           className="absolute right-2 top-2 size-8 rounded-sm bg-white shadow"

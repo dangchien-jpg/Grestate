@@ -89,7 +89,8 @@ export default function PropertyListPage() {
             ? a.giaNiemYet - b.giaNiemYet
             : sort === "high"
               ? b.giaNiemYet - a.giaNiemYet
-              : (b.ngayDang ?? "").localeCompare(a.ngayDang ?? ""),
+              : Number(b.goiTinDang?.maGoi === "VIP") - Number(a.goiTinDang?.maGoi === "VIP") ||
+                (b.ngayDang ?? "").localeCompare(a.ngayDang ?? ""),
         ),
     [searched, filters, sort],
   );

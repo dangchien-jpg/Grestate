@@ -1,0 +1,90 @@
+-- AlterTable
+ALTER TABLE `TINDANG` ADD COLUMN `maGoiTinDang` INTEGER NULL;
+
+-- CreateTable
+CREATE TABLE `GOITINDANG` (
+    `maGoiTinDang` INTEGER NOT NULL AUTO_INCREMENT,
+    `maGoi` VARCHAR(20) NOT NULL,
+    `tenGoi` VARCHAR(60) NOT NULL,
+    `gia` INTEGER UNSIGNED NOT NULL,
+    `soNgay` SMALLINT UNSIGNED NOT NULL,
+    `dangHoatDong` BOOLEAN NOT NULL DEFAULT true,
+
+    UNIQUE INDEX `GOITINDANG_maGoi_key`(`maGoi`),
+    PRIMARY KEY (`maGoiTinDang`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `UUDAIDANGTIN` (
+    `maNguoiDung` INTEGER NOT NULL,
+    `luot` ENUM('LAN_1', 'LAN_2') NOT NULL,
+    `createdAt` DATETIME(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0),
+    `ngayHetHan` DATETIME(0) NULL,
+
+    PRIMARY KEY (`maNguoiDung`, `luot`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `DONHANG` (
+    `maDonHang` INTEGER NOT NULL AUTO_INCREMENT,
+    `maThanhToan` VARCHAR(50) NOT NULL,
+    `maNguoiDung` INTEGER NOT NULL,
+    `maTinDang` INTEGER NOT NULL,
+    `maGoiTinDang` INTEGER NOT NULL,
+    `luotMienPhi` ENUM('LAN_1', 'LAN_2') NULL,
+    `giaGoc` INTEGER UNSIGNED NOT NULL,
+    `giamGia` INTEGER UNSIGNED NOT NULL DEFAULT 0,
+    `soTienThanhToan` INTEGER UNSIGNED NOT NULL,
+    `soNgay` SMALLINT UNSIGNED NOT NULL,
+    `trangThai` ENUM('CHO_THANH_TOAN', 'DA_THANH_TOAN', 'DA_HUY', 'HET_HAN', 'DA_HOAN_TIEN') NOT NULL DEFAULT 'CHO_THANH_TOAN',
+    `hanThanhToan` DATETIME(0) NOT NULL,
+    `ngayThanhToan` DATETIME(0) NULL,
+    `createdAt` DATETIME(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0),
+    `updatedAt` DATETIME(0) NOT NULL,
+
+    UNIQUE INDEX `DONHANG_maThanhToan_key`(`maThanhToan`),
+    INDEX `DONHANG_maTinDang_createdAt_idx`(`maTinDang`, `createdAt`),
+    INDEX `DONHANG_trangThai_hanThanhToan_idx`(`trangThai`, `hanThanhToan`),
+    UNIQUE INDEX `DONHANG_maNguoiDung_luotMienPhi_key`(`maNguoiDung`, `luotMienPhi`),
+    PRIMARY KEY (`maDonHang`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `GIAODICH` (
+    `maGiaoDich` INTEGER NOT NULL AUTO_INCREMENT,
+    `maDonHang` INTEGER NULL,
+    `maGiaoDichSePay` VARCHAR(64) NOT NULL,
+    `laGiaoDichThu` BOOLEAN NOT NULL,
+    `soTien` INTEGER UNSIGNED NOT NULL,
+    `noiDung` TEXT NOT NULL,
+    `ngayGiaoDich` DATETIME(0) NOT NULL,
+    `createdAt` DATETIME(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0),
+
+    INDEX `GIAODICH_maDonHang_idx`(`maDonHang`),
+    UNIQUE INDEX `GIAODICH_laGiaoDichThu_maGiaoDichSePay_key`(`laGiaoDichThu`, `maGiaoDichSePay`),
+    PRIMARY KEY (`maGiaoDich`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `TINDANG` ADD CONSTRAINT `TINDANG_maGoiTinDang_fkey` FOREIGN KEY (`maGoiTinDang`) REFERENCES `GOITINDANG`(`maGoiTinDang`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `UUDAIDANGTIN` ADD CONSTRAINT `UUDAIDANGTIN_maNguoiDung_fkey` FOREIGN KEY (`maNguoiDung`) REFERENCES `NGUOIDUNG`(`maNguoiDung`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `DONHANG` ADD CONSTRAINT `DONHANG_maNguoiDung_fkey` FOREIGN KEY (`maNguoiDung`) REFERENCES `NGUOIDUNG`(`maNguoiDung`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `DONHANG` ADD CONSTRAINT `DONHANG_maTinDang_fkey` FOREIGN KEY (`maTinDang`) REFERENCES `TINDANG`(`maTinDang`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `DONHANG` ADD CONSTRAINT `DONHANG_maGoiTinDang_fkey` FOREIGN KEY (`maGoiTinDang`) REFERENCES `GOITINDANG`(`maGoiTinDang`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `DONHANG` ADD CONSTRAINT `DONHANG_maNguoiDung_luotMienPhi_fkey` FOREIGN KEY (`maNguoiDung`, `luotMienPhi`) REFERENCES `UUDAIDANGTIN`(`maNguoiDung`, `luot`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `GIAODICH` ADD CONSTRAINT `GIAODICH_maDonHang_fkey` FOREIGN KEY (`maDonHang`) REFERENCES `DONHANG`(`maDonHang`) ON DELETE RESTRICT ON UPDATE CASCADE;
+INSERT INTO GOITINDANG (maGoi, tenGoi, gia, soNgay) VALUES
+  ('THUONG', 'Thường', 10000, 7),
+  ('VIP', 'VIP', 25000, 15);

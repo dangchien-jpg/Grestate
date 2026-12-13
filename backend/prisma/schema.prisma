@@ -19,6 +19,8 @@ model VaiTro {
 }
 
 model NguoiDung {
+  donHangs DonHang[]
+  uuDaiDangTins UuDaiDangTin[]
   maNguoiDung     Int       @id @default(autoincrement())
   maVaiTro        Int
   hoTen           String    @db.VarChar(100)
@@ -121,6 +123,9 @@ model PhuongXa {
 }
 
 model TinDang {
+  maGoiTinDang Int?
+  goiTinDang GoiTinDang? @relation(fields: [maGoiTinDang], references: [maGoiTinDang], onDelete: Restrict)
+  donHangs DonHang[]
   maTinDang        Int       @id @default(autoincrement())
   maNguoiDung      Int
   maLoaiBatDongSan Int
@@ -349,4 +354,85 @@ model YeuCauLienHe {
   @@index([maTinDang, trangThai, ngayGui])
   @@index([maNguoiGui])
   @@map("YEUCAULIENHE")
+}
+
+
+model GoiTinDang {
+  maGoiTinDang Int       @id @default(autoincrement())
+  maGoi        String    @unique @db.VarChar(20)
+  tenGoi       String    @db.VarChar(60)
+  gia          Int       @db.UnsignedInt
+  soNgay       Int       @db.UnsignedSmallInt
+  dangHoatDong Boolean   @default(true)
+  tinDangs     TinDang[]
+  donHangs     DonHang[]
+
+  @@map("GOITINDANG")
+}
+
+enum LuotMienPhi {
+  LAN_1
+  LAN_2
+}
+
+model UuDaiDangTin {
+  maNguoiDung Int
+  luot        LuotMienPhi
+  createdAt   DateTime    @default(now()) @db.DateTime(0)
+  ngayHetHan  DateTime?   @db.DateTime(0)
+  nguoiDung   NguoiDung   @relation(fields: [maNguoiDung], references: [maNguoiDung])
+  donHang     DonHang?
+
+  @@id([maNguoiDung, luot])
+  @@map("UUDAIDANGTIN")
+}
+
+enum TrangThaiDonHang {
+  DA_THANH_TOAN
+  DA_HUY
+  DA_HOAN_TIEN
+}
+
+model DonHang {
+  maDonHang       Int              @id @default(autoincrement())
+  maThanhToan     String           @unique @db.VarChar(50)
+  maNguoiDung     Int
+  maTinDang       Int
+  maGoiTinDang    Int
+  luotMienPhi     LuotMienPhi?
+  giaGoc          Int              @db.UnsignedInt
+  giamGia         Int              @default(0) @db.UnsignedInt
+  soTienThanhToan Int              @db.UnsignedInt
+  soNgay          Int              @db.UnsignedSmallInt
+  trangThai       TrangThaiDonHang @default(DA_THANH_TOAN)
+  ngayThanhToan   DateTime?        @db.DateTime(0)
+  createdAt       DateTime         @default(now()) @db.DateTime(0)
+  updatedAt       DateTime         @updatedAt @db.DateTime(0)
+  nguoiDung       NguoiDung        @relation(fields: [maNguoiDung], references: [maNguoiDung])
+  tinDang         TinDang          @relation(fields: [maTinDang], references: [maTinDang])
+  goiTinDang      GoiTinDang       @relation(fields: [maGoiTinDang], references: [maGoiTinDang])
+  uuDai           UuDaiDangTin?    @relation(fields: [maNguoiDung, luotMienPhi], references: [maNguoiDung, luot], onDelete: Restrict)
+  giaoDichs       GiaoDich[]
+
+  @@unique([maNguoiDung, luotMienPhi])
+  @@index([maTinDang, createdAt])
+  @@map("DONHANG")
+}
+
+model GiaoDich {
+  maGiaoDich      Int      @id @default(autoincrement())
+  maDonHang       Int?
+  maThanhToan     String?  @db.VarChar(50)
+  maGiaoDichSePay String   @db.VarChar(64)
+  laGiaoDichThu   Boolean
+  soTien          Int      @db.UnsignedInt
+  noiDung         String   @db.Text
+  ngayGiaoDich    DateTime @db.DateTime(0)
+  createdAt       DateTime @default(now()) @db.DateTime(0)
+  donHang         DonHang? @relation(fields: [maDonHang], references: [maDonHang], onDelete: Restrict)
+
+  @@unique([laGiaoDichThu, maGiaoDichSePay])
+  @@index([maThanhToan])
+  @@index([maDonHang])
+  @@map("GIAODICH")
 }

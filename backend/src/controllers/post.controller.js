@@ -1,3 +1,4 @@
+import { checkPostingAccess, createPostWithOrder } from "../services/post-payment.service.js";
 import { publicPostWhere } from "../utils/post-visibility.js";
 import {
   latestVerification,
@@ -37,8 +38,11 @@ const fetchPostList = async (
   try {
     const records = await prisma.tinDang.findMany({
       where,
-      orderBy: [{ createdAt: "desc" }, { maTinDang: "desc" }],
+      orderBy: includeVerification
+        ? [{ createdAt: "desc" }, { maTinDang: "desc" }]
+        : [{ ngayDang: "desc" }, { maTinDang: "desc" }],
       include: {
+        goiTinDang: { select: { maGoi: true } },
         ...(includeVerification && {
           _count: { select: { tinDangYeuThichs: true } },
           lichSuKiemDuyets: {
@@ -136,6 +140,9 @@ const fetchPostList = async (
       }),
     );
 
+    if (!includeVerification) {
+      posts.sort((a, b) => Number(b.goiTinDang?.maGoi === "VIP") - Number(a.goiTinDang?.maGoi === "VIP"));
+    }
     return res.status(200).json({ posts, total: posts.length, author });
   } catch (error) {
     console.error(error);
@@ -286,8 +293,18 @@ export const fetchDetailPost = async (req, res) => {
 export const createPost = async (req, res) => {
   const uploadedImages = [];
   let uploadedVideo;
-  let post;
+  let post, order;
   try {
+    const { maGoiTinDang } = req.postData;
+    const goi = await prisma.goiTinDang.findFirst({
+      where: { maGoiTinDang, dangHoatDong: true },
+    });
+    if (!goi) {
+      return res.status(400).json({ message: "Gói đăng tin không khả dụng" });
+    }
+    if (!await checkPostingAccess(prisma, req.user, goi, req.paymentCode)) {
+      return res.status(409).json({ message: "Chưa xác nhận thanh toán hoặc ưu đãi đã thay đổi." });
+    }
     for (const file of req.files) {
       const result = await uploadPostFromBuffer(file.buffer);
       if (result?.public_id) uploadedImages.push(result);
@@ -303,13 +320,12 @@ export const createPost = async (req, res) => {
         throw new Error("Cloudinary trả về thông tin video không hợp lệ");
       }
     }
-    post = await prisma.tinDang.create({
-      data: {
+    ({ post, order } = await prisma.$transaction((tx) =>
+      createPostWithOrder(tx, goi, {
         ...req.postData,
         videoUrl: uploadedVideo?.secure_url ?? null,
         videoId: uploadedVideo?.public_id ?? null,
         maNguoiDung: req.user.maNguoiDung,
-        trangThai: "CHO_KIEM_DUYET",
         hinhAnhTinDangs: {
           create: uploadedImages.map((image, index) => ({
             hinhAnhUrl: image.secure_url,
@@ -318,9 +334,8 @@ export const createPost = async (req, res) => {
             laAnhDaiDien: index === 0,
           })),
         },
-      },
-      include: { hinhAnhTinDangs: { orderBy: { thuTuHienThi: "asc" } } },
-    });
+      }, req.paymentCode),
+    ));
   } catch (error) {
     console.error(error);
     const assets = uploadedImages.map((image) => ({
@@ -346,12 +361,16 @@ export const createPost = async (req, res) => {
         );
       }
     });
+    if (error.code === "PAYMENT_REQUIRED" || error.code === "P2002" || error.code === "P2034" || error.code === "PACKAGE_CHANGED") {
+      return res.status(409).json({ message: "Gói tin hoặc ưu đãi đã thay đổi. Vui lòng tải lại và thử lại." });
+    }
     return res
       .status(500)
       .json({ message: "Không thể tạo tin đăng. Vui lòng thử lại." });
   }
   return res.status(201).json({
-    message: "Tin đăng được tạo thành công và đang chờ kiểm duyệt",
+    message: "Tin đăng đang chờ kiểm duyệt",
+    order,
     post: {
       ...post,
       giaNiemYet: Number(post.giaNiemYet),

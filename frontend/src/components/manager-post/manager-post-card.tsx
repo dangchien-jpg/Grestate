@@ -1,3 +1,4 @@
+import VipBadge from "@/components/property/vip-badge";
 import PostReviewContent from "@/components/property/post-review-content";
 import VerifyPostAction from "@/components/verify-post/verify-post-action";
 import { getPostUrl } from "@/lib/post-url";
@@ -178,7 +179,7 @@ function PostCard({
         <div
           aria-label={`Xem tin: ${post.tieuDe}`}
           className="
-            relative block aspect-square overflow-hidden rounded-md
+            relative block aspect-square rounded-md
             bg-slate-100 w-full sm:aspect-[4/3]
           "
         >
@@ -191,8 +192,9 @@ function PostCard({
               if (!event.currentTarget.src.endsWith("/placeholder.png"))
                 event.currentTarget.src = "/placeholder.png";
             }}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full rounded-[inherit] object-cover"
           />
+          {post.goiTinDang?.maGoi === "VIP" && <VipBadge />}
           <span
             className="
               absolute right-1 bottom-1 sm:right-2.5 sm:bottom-2.5 inline-flex items-center gap-1.5 rounded

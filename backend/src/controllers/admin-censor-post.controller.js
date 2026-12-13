@@ -23,9 +23,34 @@ export const acceptPost = async (req, res) => {
 
     const result = await prisma.$transaction(async (tx) => {
       const pending = { maTinDang: id, deletedAt: null, trangThai: "CHO_KIEM_DUYET" };
+      const listing = await tx.tinDang.findFirst({
+        where: { maTinDang: id, deletedAt: null },
+        select: { maGoiTinDang: true, maNguoiDung: true, trangThai: true, ngayHetHan: true },
+      });
+      if (!listing) return { status: 404 };
+      if (listing.trangThai !== pending.trangThai) return { status: 409 };
+      // Tin cũ chưa có gói dùng thời hạn mặc định trước đây.
+      let days = 15;
+      if (listing.maGoiTinDang !== null) {
+        const paid = await tx.donHang.findFirst({
+          where: {
+            maTinDang: id,
+            maNguoiDung: listing.maNguoiDung,
+            maGoiTinDang: listing.maGoiTinDang,
+            trangThai: "DA_THANH_TOAN",
+          },
+          orderBy: { maDonHang: "desc" },
+          select: { soNgay: true },
+        });
+        if (!paid?.soNgay) return { status: 409, message: "Tin chưa hoàn tất thanh toán" };
+        days = paid.soNgay;
+      }
       const ngayDang = new Date();
+      if (listing.ngayHetHan && listing.ngayHetHan <= ngayDang) {
+        return { status: 409, message: "Tin đã hết hạn hiển thị" };
+      }
       const approval = { trangThai: "DA_DUYET", ngayDang };
-      const ngayHetHan = new Date(ngayDang.getTime() + 15 * 24 * 60 * 60 * 1000);
+      const ngayHetHan = new Date(ngayDang.getTime() + days * 24 * 60 * 60 * 1000);
       let updated = await tx.tinDang.updateMany({
         where: { ...pending, ngayHetHan: null },
         data: { ...approval, ngayHetHan },
@@ -65,7 +90,7 @@ export const acceptPost = async (req, res) => {
     if (result.status === 409) {
       return res
         .status(409)
-        .json({ message: "Tin đăng không còn chờ kiểm duyệt" });
+        .json({ message: result.message ?? "Tin đăng không còn chờ kiểm duyệt" });
     }
     return res.status(200).json({
       message: "Đã duyệt tin đăng",

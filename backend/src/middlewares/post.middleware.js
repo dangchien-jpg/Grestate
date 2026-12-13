@@ -197,6 +197,15 @@ const validatePost = (updating = false) => async (req, res, next) => {
     }
     if (Object.keys(errors).length)
       return res.status(400).json({ message: "Dữ liệu tin đăng không hợp lệ", errors });
+    if (!updating) {
+      const id = input.maGoiTinDang ?? req.body.maGoiTinDang;
+      if (!["string", "number"].includes(typeof id) ||
+          !/^[1-9]\d*$/.test(String(id)) || Number(id) > 2147483647) {
+        return res.status(400).json({ message: "Vui lòng chọn gói đăng tin hợp lệ" });
+      }
+      data.maGoiTinDang = Number(id);
+      req.paymentCode = input.maThanhToan;
+    }
     req.postData = data;
     next();
   } catch (error) {
