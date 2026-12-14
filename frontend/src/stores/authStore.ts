@@ -15,9 +15,6 @@ export const useAuthStore = create<AuthState>()(
       setAccessToken: (accessToken) => {
         set({ accessToken });
       },
-      setUser: (user) => {
-        set({ user });
-      },
 
       signUp: async (password, email, firstName, lastName) => {
         try {

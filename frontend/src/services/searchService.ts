@@ -1,5 +1,4 @@
 import api from "@/lib/axios";
-import { isAxiosError } from "axios";
 import type { TinDangDanhSach } from "@/types/post";
 
 export type SearchSuggestion = {
@@ -36,9 +35,3 @@ export const searchService = {
       })
     ).data.suggestions,
 };
-export function searchError(error: unknown) {
-  return isAxiosError(error) &&
-    typeof error.response?.data?.message === "string"
-    ? error.response.data.message
-    : "Không thể tìm kiếm. Vui lòng thử lại.";
-}

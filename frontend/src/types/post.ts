@@ -74,25 +74,6 @@ export interface HinhAnhTinDang {
   createdAt: string;
 }
 
-export interface TinDangYeuThich {
-  maNguoiDung: number;
-  maTinDang: number;
-  ngayLuu: string;
-}
-
-export interface PhanAnhTinDang {
-  maBaoCao: number;
-  maTinDang: number;
-  maNguoiDung: number;
-  noiDung: string;
-  ngayBaoCao: string;
-  ngayXuLy: string | null;
-  hanhDongXuLy: string | null;
-  ghiChu: string | null;
-  trangThai: string;
-  updatedAt: string;
-}
-
 export interface LichSuKiemDuyet {
   maKiemDuyet: number;
   maTinDang: number;
@@ -101,17 +82,6 @@ export interface LichSuKiemDuyet {
   ghiChu: string | null;
   lyDoTuChoi: string | null;
   ngayKiemDuyet: string;
-}
-
-export interface ThongBao {
-  maThongBao: number;
-  maNguoiDung: number;
-  maTinDang: number | null;
-  tieuDe: string;
-  noiDung: string;
-  daDoc: boolean;
-  ngayDoc: string | null;
-  createdAt: string;
 }
 
 export interface VerificationSummary {

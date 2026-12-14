@@ -37,7 +37,7 @@ function Detail({ id }: { id: number }) {
   return (
     <Dialog.Portal>
       <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/45" />
-      <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white p-5 shadow-xl">
+      <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-sm bg-white p-5 shadow-xl">
         <div className="flex items-center justify-between">
           <Dialog.Title className="text-lg font-semibold">
             Chi tiết giao dịch #{id}
@@ -52,7 +52,7 @@ function Detail({ id }: { id: number }) {
         <DashboardData load={load}>
           {(order) => (
             <>
-              <p className="my-3 break-words rounded-sm bg-slate-50 p-3 text-sm font-medium">
+              <p className="my-3 break-words rounded-sm bg-[#eee] p-3 text-sm font-medium">
                 Tin #{order.maTinDang} · {order.tinDang.tieuDe}
               </p>
               <dl className="divide-y text-sm">
@@ -72,17 +72,6 @@ function Detail({ id }: { id: number }) {
                     <dd className="text-right font-medium break-all">
                       {value}
                     </dd>
-                  </div>
-                ))}
-                {order.giaoDichs.map((item) => (
-                  <div
-                    key={item.maGiaoDichSePay}
-                    className="flex justify-between gap-3 py-3"
-                  >
-                    <dt className="text-slate-500">
-                      SePay {item.laGiaoDichThu && "(thử nghiệm)"}
-                    </dt>
-                    <dd className="break-all">{item.maGiaoDichSePay}</dd>
                   </div>
                 ))}
               </dl>

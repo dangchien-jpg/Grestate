@@ -16,7 +16,6 @@ export interface AuthState {
   loading: boolean;
   clearState: () => void;
   setAccessToken: (accessToken: string) => void;
-  setUser: (user: NguoiDung) => void;
   signUp: (
     password: string,
     email: string,

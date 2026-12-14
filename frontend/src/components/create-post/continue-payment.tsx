@@ -76,7 +76,6 @@ export default function ContinuePayment({
               <X className="size-5" />
             </Dialog.Close>
           </div>
-          {info.testMode && <span></span>}
 
           <div className="grid items-center gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-7">
             <div className="flex flex-col items-center gap-2">
