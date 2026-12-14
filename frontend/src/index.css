@@ -711,6 +711,22 @@
    KEYFRAMES
    ========================================================= */
 
+@keyframes property-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .property-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 85%) 50%, transparent 75%);
+    animation: property-shimmer 1.6s ease-in-out infinite;
+  }
+}
+
 @keyframes fadeUp {
   from {
     opacity: 0;

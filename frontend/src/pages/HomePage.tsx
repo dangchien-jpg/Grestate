@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PropertyCardSkeletons } from "@/components/skeleton/home-page-skeleton";
 import { ArrowRight, Search } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -65,7 +66,9 @@ function Heading({ title, more }: { title: string; more?: boolean }) {
 export default function HomePage() {
   useFavorites();
   const { posts, fetchPost } = usePostStore();
-  const [status, setStatus] = useState("Đang tải tin đăng…");
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
   const [keyword, setKeyword] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
@@ -75,11 +78,11 @@ export default function HomePage() {
     fetchPost()
       .then(() => {
         if (active) {
-          setStatus("Chưa có tin đăng.");
+          setStatus("ready");
         }
       })
       .catch(() => {
-        if (active) setStatus("Không tải được tin đăng.");
+        if (active) setStatus("error");
       });
     return () => {
       active = false;
@@ -145,7 +148,7 @@ export default function HomePage() {
               <h2 className="text-xl font-bold leading-tight text-slate-900">
                 Định giá AI{" "}
               </h2>
-              <p className="mt-2 mb-3 text-sm text-slate-700">
+              <p className="mt-2 mb-3 text-sm ">
                 Ước tính giá nhà theo vị trí và diện tích để đối chiếu với giá
                 chào bán.
               </p>
@@ -163,7 +166,7 @@ export default function HomePage() {
                 }
                 size="lg"
                 variant="outline"
-                className="w-full border-primary text-sm font-bold text-primary"
+                className="w-full border-primary text-sm font-bold text-primary hover:text-primary"
               >
                 Định giá ngay
                 <ArrowRight
@@ -178,7 +181,10 @@ export default function HomePage() {
         <div className={wrap + " space-y-5 py-5 "}>
           <section>
             <Heading title="Bất động sản nổi bật" />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,18rem))] lg:justify-between">
+            <div
+              aria-busy={!picks.length && status === "loading"}
+              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,18rem))] lg:justify-between"
+            >
               {picks.map((property) => (
                 <PropertyCard
                   key={property.maTinDang}
@@ -186,19 +192,34 @@ export default function HomePage() {
                   featured
                 />
               ))}
-              {!posts.length && status}
+              {!picks.length && status !== "ready" && <PropertyCardSkeletons />}
+              {!picks.length && status === "loading" && (
+                <span className="sr-only" role="status">
+                  Đang tải tin đăng…
+                </span>
+              )}
+              {!picks.length && status === "error" && (
+                <span className="sr-only" role="status">
+                  Không tải được tin đăng.
+                </span>
+              )}
+              {!picks.length && status === "ready" && (
+                <p className="col-span-full">Chưa có tin đăng.</p>
+              )}
             </div>
-            <div className="mt-6 flex justify-center">
-              <Button
-                nativeButton={false}
-                render={<Link to={listing} />}
-                variant="outline"
-                size="lg"
-                className="bg-white border border-[#ccc] rounded-sm text-sm font-semibold h-12 pl-4"
-              >
-                Xem thêm <ArrowRight size={16} aria-hidden="true" />
-              </Button>
-            </div>
+            {picks.length > 0 && (
+              <div className="mt-6 flex justify-center">
+                <Button
+                  nativeButton={false}
+                  render={<Link to={listing} />}
+                  variant="outline"
+                  size="lg"
+                  className="bg-white border border-[#ccc] rounded-sm text-sm font-semibold h-12 pl-4"
+                >
+                  Xem thêm <ArrowRight size={16} aria-hidden="true" />
+                </Button>
+              </div>
+            )}
           </section>
           <section>
             <Heading title="Bất động sản theo khu vực" />

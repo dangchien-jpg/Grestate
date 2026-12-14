@@ -4,7 +4,7 @@ export default function HomePageSkeleton() {
       <span className="sr-only">Đang tải trang chủ…</span>
       <div
         aria-hidden="true"
-        className="grid items-start gap-6 motion-safe:animate-pulse lg:grid-cols-[210px_minmax(0,1fr)]"
+        className="grid items-start gap-6 lg:grid-cols-[210px_minmax(0,1fr)]"
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
           {[0, 1].map((group) => (
@@ -25,20 +25,28 @@ export default function HomePageSkeleton() {
           <div className="h-10 rounded bg-gray-100" />
           <div className="h-7 w-52 rounded bg-gray-200" />
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {Array.from({ length: 8 }, (_, index) => (
-              <div key={index} className="overflow-hidden rounded-sm border">
-                <div className="aspect-[1.9] bg-gray-200" />
-                <div className="space-y-3 p-3">
-                  <div className="h-10 rounded bg-gray-100" />
-                  <div className="h-3 w-4/5 rounded bg-gray-100" />
-                  <div className="h-3 w-2/3 rounded bg-gray-100" />
-                  <div className="h-5 w-1/3 rounded bg-gray-200" />
-                </div>
-              </div>
-            ))}
+            <PropertyCardSkeletons />
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export function PropertyCardSkeletons() {
+  return (
+    <>
+      {Array.from({ length: 8 }, (_, index) => (
+        <div key={index} aria-hidden="true" className="property-skeleton relative overflow-hidden rounded-sm border bg-white">
+          <div className="aspect-[1.9] bg-gray-200" />
+          <div className="space-y-3 p-3">
+            <div className="h-10 rounded bg-gray-100" />
+            <div className="h-3 w-4/5 rounded bg-gray-100" />
+            <div className="h-3 w-2/3 rounded bg-gray-100" />
+            <div className="h-5 w-1/3 rounded bg-gray-200" />
+          </div>
+        </div>
+      ))}
+    </>
   );
 }
