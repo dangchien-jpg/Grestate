@@ -5,7 +5,7 @@ const textFields = {
   provinceName: 100,
   wardName: 100,
   address: 255,
-  legalDocumentName: 100,
+  legalDocumentName: 150,
   houseDirection: 50,
   huongBanCong: 50,
   noiThat: 100,

@@ -1,3 +1,4 @@
+import LegalDocumentField from "./legal-document-field";
 import ContinuePayment from "./continue-payment";
 import {
   paymentService,
@@ -138,7 +139,6 @@ const PostForm = () => {
   const createPost = usePostStore((state) => state.createPost);
   const categories = useCategoryStore((state) => state.categories);
   const fetchCategories = useCategoryStore((state) => state.fetchCategories);
-  const legalDocuments = useLegalDocumentStore((state) => state.legalDocuments);
   const fetchLegalDocuments = useLegalDocumentStore(
     (state) => state.fetchLegalDocument,
   );
@@ -225,9 +225,11 @@ const PostForm = () => {
       description: "",
       categoryId: null,
       legalDocumentId: null,
+      giayToPhapLyKhac: null,
       provinceCode: "",
       wardId: null,
       address: "",
+      diaChiHanhChinhCu: "",
       price: "",
       area: "",
       nguoiLienHe: user?.hoTen ?? "",
@@ -253,6 +255,7 @@ const PostForm = () => {
     formState: { errors, isSubmitted, isSubmitting },
   } = methods;
 
+  const customDocument = useWatch({ control, name: "giayToPhapLyKhac" });
   const categoryId = useWatch({ control, name: "categoryId" });
 
   const selectedCategory = categories.find(
@@ -283,7 +286,7 @@ const PostForm = () => {
       if (!free && !maThanhToan) {
         const quote = await paymentService.getPaymentInfo(plan.maGoiTinDang);
         if (quote.order.soTienThanhToan !== plan.gia) {
-          setAttempt(n => n + 1);
+          setAttempt((n) => n + 1);
           toast.error("Giá gói vừa thay đổi. Vui lòng kiểm tra lại.");
           return;
         }
@@ -297,11 +300,16 @@ const PostForm = () => {
       const formData = new FormData();
       formData.append(
         "data",
-        JSON.stringify({ ...fields, maThanhToan, maGoiTinDang: plan.maGoiTinDang }),
+        JSON.stringify({
+          ...fields,
+          maThanhToan,
+          maGoiTinDang: plan.maGoiTinDang,
+        }),
       );
       images.forEach((file) => formData.append("images", file));
       if (video) formData.append("video", video);
-      if (maThanhToan) toast.info("Đã nhận thanh toán. Đang tải tệp và gửi tin…");
+      if (maThanhToan)
+        toast.info("Đã nhận thanh toán. Đang tải tệp và gửi tin…");
       await createPost(formData);
       toast.success("Đăng tin thành công. Tin đang chờ kiểm duyệt.");
       navigate(`/me/manager-post`);
@@ -357,7 +365,7 @@ const PostForm = () => {
           onPaid={() => {
             const code = payment.order.maThanhToan;
             setPayment(null);
-            void handleSubmit(values => onSubmit(values, code))();
+            void handleSubmit((values) => onSubmit(values, code))();
           }}
         />
       )}
@@ -422,9 +430,12 @@ const PostForm = () => {
         <FormProvider {...methods}>
           <form
             noValidate
-            onSubmit={handleSubmit(values => onSubmit(values), () => {
-              if (selectingPlan) setSelectingPlan(false);
-            })}
+            onSubmit={handleSubmit(
+              (values) => onSubmit(values),
+              () => {
+                if (selectingPlan) setSelectingPlan(false);
+              },
+            )}
             className="space-y-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
           >
             <div hidden={selectingPlan} className="space-y-6">
@@ -559,6 +570,27 @@ const PostForm = () => {
                     </p>
                   )}
                 </div>
+                <div className="space-y-2">
+                  <Label
+                    className="text-sm font-bold"
+                    htmlFor="diaChiHanhChinhCu"
+                  >
+                    Địa chỉ hành chính cũ
+                  </Label>
+                  <Input
+                    id="diaChiHanhChinhCu"
+                    {...register("diaChiHanhChinhCu")}
+                    maxLength={255}
+                    placeholder="Phường/xã, quận/huyện, tỉnh/thành phố trước sáp nhập"
+                    className={inputClassName}
+                    aria-invalid={!!errors.diaChiHanhChinhCu}
+                  />
+                  {errors.diaChiHanhChinhCu && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {errors.diaChiHanhChinhCu.message}
+                    </p>
+                  )}
+                </div>
                 <div className="space-y-3">
                   <h3 className="text-sm font-bold ">Vị trí trên bản đồ</h3>
                   <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
@@ -651,74 +683,32 @@ const PostForm = () => {
                       </p>
                     )}
                   </div>
-                  <div className="space-y-2">
-                    <Label
-                      className="text-sm font-bold"
-                      htmlFor="legalDocumentId"
-                    >
-                      Giấy tờ pháp lý <span className="text-red-500">*</span>
-                    </Label>
-                    <Controller
-                      name="legalDocumentId"
-                      control={control}
-                      render={({ field }) => (
-                        <Select
-                          name={field.name}
-                          required
-                          value={field.value ?? null}
-                          onValueChange={(value) =>
-                            field.onChange(value ?? null)
-                          }
-                        >
-                          <SelectTrigger
-                            id="legalDocumentId"
-                            ref={field.ref}
-                            onBlur={field.onBlur}
-                            aria-invalid={!!errors.legalDocumentId}
-                            aria-describedby={
-                              errors.legalDocumentId
-                                ? "legalDocumentId-error"
-                                : undefined
-                            }
-                            className={`${inputClassName} w-full pl-4 shadow-sm`}
-                          >
-                            <SelectValue placeholder="Chọn giấy tờ pháp lý">
-                              {
-                                legalDocuments.find(
-                                  (document) =>
-                                    document.maGiayTo === field.value,
-                                )?.tenGiayTo
-                              }
-                            </SelectValue>
-                          </SelectTrigger>
-                          <SelectContent>
-                            {legalDocuments.map((legalDocument) => (
-                              <SelectItem
-                                key={legalDocument.maGiayTo}
-                                value={legalDocument.maGiayTo}
-                              >
-                                {legalDocument.tenGiayTo}
-                              </SelectItem>
-                            ))}
-                            {legalDocuments.length === 0 && (
-                              <p className="px-3 py-3 text-sm ">
-                                Chưa có danh mục giấy tờ pháp lý.
-                              </p>
-                            )}
-                          </SelectContent>
-                        </Select>
-                      )}
-                    />
-                    {errors.legalDocumentId && (
-                      <p
-                        id="legalDocumentId-error"
-                        role="alert"
-                        className="text-destructive text-sm"
-                      >
-                        {errors.legalDocumentId.message}
-                      </p>
+                  <Controller
+                    name="legalDocumentId"
+                    control={control}
+                    render={({ field }) => (
+                      <LegalDocumentField
+                        id={field.value}
+                        custom={customDocument}
+                        triggerRef={field.ref}
+                        onBlur={field.onBlur}
+                        className={`${inputClassName} w-full pl-4 shadow-sm`}
+                        error={
+                          errors.legalDocumentId?.message ??
+                          errors.giayToPhapLyKhac?.message
+                        }
+                        onChange={(id, custom) => {
+                          setValue("giayToPhapLyKhac", custom, {
+                            shouldDirty: true,
+                          });
+                          setValue("legalDocumentId", id, {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          });
+                        }}
+                      />
                     )}
-                  </div>
+                  />
                   <div className="space-y-2">
                     <Label className="text-sm font-bold" htmlFor="price">
                       Khoảng giá (VNĐ) <span className="text-red-500">*</span>

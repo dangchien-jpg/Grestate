@@ -9,7 +9,6 @@ import type {
   ValuationResult,
 } from "@/types/valuation";
 
-// Reuse the authenticated backend client, including access-token refresh.
 const options = (signal?: AbortSignal) => ({ signal, timeout: 30000 });
 export const valuationService = {
   metadata: async (signal?: AbortSignal) =>

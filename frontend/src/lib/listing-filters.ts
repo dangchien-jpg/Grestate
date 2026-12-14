@@ -29,7 +29,7 @@ export function matches(p: Post, f: Filters) {
   const price = p.giaNiemYet / 1e9;
   return (
     (!f.category.length || f.category.includes(p.loaiBatDongSan.tenLoai)) &&
-    (!f.legal.length || f.legal.includes(p.giayToPhapLy?.tenGiayTo ?? "")) &&
+    (!f.legal.length || f.legal.includes(p.giayToPhapLyKhac ? "Khác" : p.giayToPhapLy?.tenGiayTo ?? "")) &&
     (!f.direction.length || f.direction.includes(p.huongNha ?? "")) &&
     (!f.city || p.phuongXa.maTinhThanh === f.city) &&
     (!f.district || districtOf(p) === f.district) &&

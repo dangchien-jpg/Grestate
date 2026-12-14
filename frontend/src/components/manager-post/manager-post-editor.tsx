@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from "react";
+import LegalDocumentField from "@/components/create-post/legal-document-field";
+import { useLegalDocumentStore } from "@/stores/legalDocumentStore";
+import { useEffect, useState, type FormEvent } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { isAxiosError } from "axios";
 import { LoaderCircle, X } from "lucide-react";
@@ -16,6 +18,16 @@ export default function ManagerPostEditor({
   onClose: () => void;
   onUpdated: (post: TinDangDanhSach) => void;
 }) {
+  const [documentId, setDocumentId] = useState(post.maGiayTo);
+  const [custom, setCustom] = useState(post.giayToPhapLyKhac ?? null);
+  const fetchDocuments = useLegalDocumentStore(
+    (state) => state.fetchLegalDocument,
+  );
+  useEffect(() => {
+    fetchDocuments().catch(() =>
+      toast.error("Không thể tải danh mục giấy tờ pháp lý"),
+    );
+  }, [fetchDocuments]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -29,7 +41,8 @@ export default function ManagerPostEditor({
     setFieldErrors({});
     const payload = {
       categoryId: post.maLoaiBatDongSan,
-      legalDocumentId: post.maGiayTo,
+      legalDocumentId: documentId,
+      giayToPhapLyKhac: custom,
       provinceCode: post.phuongXa.maTinhThanh,
       wardId: post.maPhuongXa,
       bedrooms: post.soPhongNgu,
@@ -98,6 +111,13 @@ export default function ManagerPostEditor({
       maxLength: 255,
     },
     {
+      name: "diaChiHanhChinhCu",
+      label: "Địa chỉ hành chính cũ (không bắt buộc)",
+      value: post.diaChiHanhChinhCu ?? "",
+      maxLength: 255,
+      required: false,
+    },
+    {
       name: "nguoiLienHe",
       label: "Người liên hệ",
       value: post.nguoiLienHe ?? "",
@@ -149,13 +169,29 @@ export default function ManagerPostEditor({
               disabled={saving}
               className="space-y-4 disabled:opacity-60"
             >
-              {fields.map(({ name, label, value, ...props }) => (
+              <LegalDocumentField
+                id={documentId}
+                custom={custom}
+                error={
+                  fieldErrors.legalDocumentId ?? fieldErrors.giayToPhapLyKhac
+                }
+                onChange={(id, name) => {
+                  setDocumentId(id);
+                  setCustom(name);
+                  setFieldErrors((previous) => ({
+                    ...previous,
+                    legalDocumentId: "",
+                    giayToPhapLyKhac: "",
+                  }));
+                }}
+              />
+              {fields.map(({ name, label, value, required = true, ...props }) => (
                 <label key={name} className="block text-sm font-semibold">
-                  {label} <span className="text-red-500">*</span>
+                  {label} {required && <span className="text-red-500">*</span>}
                   <Input
                     name={name}
                     defaultValue={value}
-                    required
+                    required={required}
                     {...props}
                     aria-invalid={!!fieldErrors[name]}
                     className="mt-2 rounded-full text-sm font-normal md:text-sm h-12 shadow-sm border border-[#ccc]"

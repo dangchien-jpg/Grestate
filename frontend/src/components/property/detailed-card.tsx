@@ -116,7 +116,7 @@ export default function DetailedCard({ post }: { post: TinDangDanhSach }) {
           {post.moTa.trim() ||
             [
               post.loaiBatDongSan.tenLoai,
-              post.giayToPhapLy?.tenGiayTo,
+              post.giayToPhapLyKhac ?? post.giayToPhapLy?.tenGiayTo,
               post.huongNha && "Hướng " + post.huongNha,
             ]
               .filter(Boolean)

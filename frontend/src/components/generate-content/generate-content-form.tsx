@@ -52,6 +52,7 @@ export default function GenerateContentForm() {
         "price",
         "area",
         "legalDocumentId",
+        "giayToPhapLyKhac",
         "matTien",
         "matDuong",
       ];
@@ -79,7 +80,7 @@ export default function GenerateContentForm() {
         address: v.address,
         price: v.price,
         area: v.area,
-        legalDocumentName: documents.find(
+        legalDocumentName: v.giayToPhapLyKhac ?? documents.find(
           (d) => d.maGiayTo === v.legalDocumentId,
         )?.tenGiayTo,
         houseDirection: v.houseDirection,

@@ -5,11 +5,13 @@ export interface TinDang {
   maNguoiDung: number;
   maLoaiBatDongSan: number;
   maGiayTo: number | null;
+  giayToPhapLyKhac: string | null;
   maPhuongXa: number;
   tieuDe: string;
   moTa: string;
   videoUrl: string | null;
   diaChiChiTiet: string;
+  diaChiHanhChinhCu: string | null;
   viDo: number | null;
   kinhDo: number | null;
   giaNiemYet: number;

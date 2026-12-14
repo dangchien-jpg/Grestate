@@ -57,16 +57,29 @@ const base = "/user-dashboard";
 
 export const dashboardUserService = {
   getPostStatistics: async (signal: AbortSignal) =>
-    (await api.get<PostStatistics>(base + "/posts/statistics", { signal })).data,
+    (await api.get<PostStatistics>(base + "/posts/statistics", { signal }))
+      .data,
 
   getPaymentStatistics: async (signal: AbortSignal) =>
-    (await api.get<PaymentStatistics>(base + "/payments/statistics", { signal })).data,
+    (
+      await api.get<PaymentStatistics>(base + "/payments/statistics", {
+        signal,
+      })
+    ).data,
 
   getPaymentHistory: async (filters: HistoryFilters, signal: AbortSignal) =>
-    (await api.get<History>(base + "/payments/history", {
-      params: { ...filters, limit: 5 }, signal,
-    })).data,
+    (
+      await api.get<History>(base + "/payments/history", {
+        params: { ...filters, limit: 5 },
+        signal,
+      })
+    ).data,
 
   getPaymentDetail: async (id: number, signal: AbortSignal) =>
-    (await api.get<{ order: PaymentDetail }>(base + "/payments/history/" + id, { signal })).data.order,
+    (
+      await api.get<{ order: PaymentDetail }>(
+        base + "/payments/history/" + id,
+        { signal },
+      )
+    ).data.order,
 };

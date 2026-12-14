@@ -130,10 +130,12 @@ model TinDang {
   maNguoiDung      Int
   maLoaiBatDongSan Int
   maGiayTo         Int?
+  giayToPhapLyKhac String?           @db.VarChar(150)
   maPhuongXa       Int
   tieuDe           String    @db.VarChar(200)
   moTa             String    @db.Text
   diaChiChiTiet    String    @db.VarChar(255)
+  diaChiHanhChinhCu String?  @db.VarChar(255)
   viDo             Decimal?  @db.Decimal(10, 7)
   kinhDo           Decimal?  @db.Decimal(10, 7)
   giaNiemYet       Decimal   @db.Decimal(18, 2)

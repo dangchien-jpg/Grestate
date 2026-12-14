@@ -45,10 +45,8 @@ export const createPostSchema = (categories: Pick<LoaiBatDongSan, "maLoaiBatDong
       (value) => value !== null && value > 0,
       "Vui lòng chọn loại bất động sản",
     ),
-  legalDocumentId: z
-    .number({ error: "Vui lòng chọn giấy tờ pháp lý" })
-    .nullable()
-    .refine((value) => value !== null && value > 0, "Vui lòng chọn giấy tờ"),
+  legalDocumentId: z.number().int().positive().nullable(),
+  giayToPhapLyKhac: z.string().trim().min(1).refine((v) => [...v].length <= 150).nullable(),
   provinceCode: z.string().min(1, "Vui lòng chọn tỉnh / thành phố"),
   wardId: z
     .number()
@@ -62,6 +60,7 @@ export const createPostSchema = (categories: Pick<LoaiBatDongSan, "maLoaiBatDong
     .trim()
     .min(1, "Địa chỉ không thể để trống")
     .max(255, "Địa chỉ tối đa 255 ký tự"),
+  diaChiHanhChinhCu: z.string().trim().max(255, "Địa chỉ tối đa 255 ký tự").optional(),
   price: z
     .string()
     .trim()
@@ -79,6 +78,9 @@ export const createPostSchema = (categories: Pick<LoaiBatDongSan, "maLoaiBatDong
       "Diện tích phải lớn hơn 0",
     ),
 }).superRefine((data, ctx) => {
+  if ((data.legalDocumentId === null) === (data.giayToPhapLyKhac === null)) {
+    ctx.addIssue({ code: "custom", path: ["legalDocumentId"], message: "Vui lòng chọn hoặc nhập giấy tờ pháp lý" });
+  }
   const category = categories.find((item) => item.maLoaiBatDongSan === data.categoryId);
   if (category?.nhomBatDongSan !== "NHA") return;
   for (const name of ["bedrooms", "bathrooms", "floors"] as const) {

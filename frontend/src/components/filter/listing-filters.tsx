@@ -281,7 +281,7 @@ export default function ListingFilters({
       <Group title="Pháp lý" open={false}>
         {multiple(
           "legal",
-          posts.map((p) => p.giayToPhapLy?.tenGiayTo),
+          posts.map((p) => p.giayToPhapLyKhac ? "Khác" : p.giayToPhapLy?.tenGiayTo),
         )}
       </Group>
       <Group title="Hướng nhà" open={false}>

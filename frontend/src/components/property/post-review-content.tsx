@@ -9,7 +9,7 @@ export default function PostReviewContent({ post }: { post: TinDangDanhSach }) {
         ["Loại bất động sản", post.loaiBatDongSan.tenLoai],
         ["Giá", formatPrice(post.giaNiemYet)],
         ["Diện tích", `${post.dienTich.toLocaleString("vi-VN")} m²`],
-        ["Pháp lý", post.giayToPhapLy?.tenGiayTo],
+        ["Pháp lý", post.giayToPhapLyKhac ?? post.giayToPhapLy?.tenGiayTo],
         ["Phòng ngủ", post.soPhongNgu],
         ["Phòng tắm", post.soPhongTam],
         ["Số tầng", post.soTang],
@@ -61,6 +61,11 @@ export default function PostReviewContent({ post }: { post: TinDangDanhSach }) {
             .filter(Boolean)
             .join(", ")}
         </p>
+        {post.diaChiHanhChinhCu && (
+          <p className="mt-1 text-sm text-slate-600 wrap-anywhere">
+            Địa chỉ hành chính cũ: {post.diaChiHanhChinhCu}
+          </p>
+        )}
         {(post.viDo !== null || post.kinhDo !== null) && (
           <p className="mt-1 text-xs">
             Vĩ độ: {post.viDo ?? "Chưa có"} · Kinh độ:{" "}

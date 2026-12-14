@@ -125,7 +125,11 @@ const DetailPage = () => {
           ? null
           : `${post.matDuong.toLocaleString("vi-VN")} m`,
     },
-    { icon: FileCheck2, label: "Pháp lý", value: post.giayToPhapLy?.tenGiayTo },
+    {
+      icon: FileCheck2,
+      label: "Pháp lý",
+      value: post.giayToPhapLyKhac ?? post.giayToPhapLy?.tenGiayTo,
+    },
   ].filter(({ value }) => value != null && value !== "");
   const address = [
     post.diaChiChiTiet,
@@ -173,6 +177,13 @@ const DetailPage = () => {
                 <MapPin className="mt-0.5 size-4 shrink-0" />
                 {address}
               </p>
+              {post.diaChiHanhChinhCu && (
+                <p className="text-sm">
+                  ( {post.diaChiHanhChinhCu} <span className="italic">cũ</span>{" "}
+                  )
+                </p>
+              )}
+
               <div className="mt-5 flex flex-wrap items-end justify-between gap-4 border-y border-[#ddd] py-5">
                 <div>
                   <p className="mb-1 text-sm font-medium">Khoảng giá</p>

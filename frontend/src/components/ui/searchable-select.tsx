@@ -66,7 +66,7 @@ export function SearchableSelect<Value extends string | number>({
             initialFocus={inputRef}
             className="flex max-h-[min(24rem,var(--available-height))] w-(--anchor-width) flex-col overflow-hidden rounded-xl border bg-white p-2 font-sans text-sm shadow-lg"
           >
-            <div className="relative mb-2 shrink-0">
+            <div className="relative mb-1 shrink-0">
               <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2" />
               <Combobox.Input
                 ref={inputRef}
@@ -75,7 +75,7 @@ export function SearchableSelect<Value extends string | number>({
                 className="h-11 w-full rounded-full border border-input bg-white pr-3 pl-10 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
-            <Combobox.Empty className="px-3 py-4 ">
+            <Combobox.Empty className="px-3 py-4 empty:hidden">
               {options.length === 0 ? emptyMessage : "Không tìm thấy kết quả phù hợp."}
             </Combobox.Empty>
             <Combobox.List className="min-h-0 overflow-y-auto overscroll-contain">
