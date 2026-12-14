@@ -211,7 +211,7 @@ export default function ContactInbox({ items, error, busy, mark }: Props) {
   const current = Math.min(page, pages);
   const start = (current - 1) * pageSize;
   return (
-    <section className="min-w-0" aria-label="Danh sách khách hàng">
+    <section className="flex min-w-0 grow flex-col bg-white" aria-label="Danh sách khách hàng">
       <div className="w-full space-y-3 border-b border-border bg-white px-3 py-3 sm:px-4 sm:py-4">
         <div className="grid max-w-6xl grid-cols-2 gap-3 xl:grid-cols-[2fr_1.4fr_1fr_1fr]">
           <label className="relative col-span-2 min-w-0 sm:col-span-1">
@@ -302,15 +302,15 @@ export default function ContactInbox({ items, error, busy, mark }: Props) {
           ))}
         </div>
       </div>
-      <div className="mx-auto space-y-3 px-2   sm:bg-white sm:p-4">
+      <div className="flex min-w-0 grow flex-col gap-3 p-2 sm:p-4">
         {error && (
           <p role="alert" className="text-sm text-red-700">
             {error}
           </p>
         )}
-        {!items && !error && <p role="status">Đang tải yêu cầu…</p>}
-        {items && !filtered.length && (
-          <p className="py-10 text-center text-sm ">
+        {!items && !error && <p role="status" className="grid grow place-items-center py-10 text-sm">Đang tải yêu cầu…</p>}
+        {items && !error && !filtered.length && (
+          <p className="grid grow place-items-center rounded-sm border border-dashed border-input px-4 py-10 text-center text-sm">
             Chưa có yêu cầu liên hệ phù hợp.
           </p>
         )}

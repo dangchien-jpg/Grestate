@@ -188,7 +188,7 @@ export default function PaymentHistory() {
               </p>
             ) : (
               <>
-                <div className="hidden grid-cols-[1.6fr_1fr_1fr_1.3fr_1fr_auto] gap-3 rounded-md bg-[#eee] px-3 py-3 text-xs font-medium  lg:grid">
+                <div className="hidden grid-cols-[1.6fr_1fr_1fr_1.3fr_1fr_auto] gap-3  bg-[#eee] px-3 py-3 text-xs font-medium  lg:grid">
                   <span>Mã thanh toán</span>
                   <span>Gói / Mã tin</span>
                   <span>Số tiền</span>
@@ -211,7 +211,7 @@ export default function PaymentHistory() {
                       <strong className="col-start-2 row-start-1 text-right font-semibold lg:col-auto lg:row-auto lg:text-left">
                         {money(order.soTienThanhToan)}
                       </strong>
-                      <span className="col-start-1 row-start-3 text-xs text-slate-500 lg:col-auto lg:row-auto">
+                      <span className="col-start-1 row-start-3 text-xs  lg:col-auto lg:row-auto">
                         {date(order.ngayThanhToan)}
                       </span>
                       <span

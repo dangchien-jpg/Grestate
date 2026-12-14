@@ -589,7 +589,7 @@ export default function ManagerPostCard() {
   return (
     <section
       aria-label="Danh sách tin đăng của bạn"
-      className="min-w-0 font-sans"
+      className="manager-posts flex min-w-0 grow flex-col bg-white font-sans"
     >
       <div className="w-full space-y-3 border-b border-border bg-white px-3 py-3 sm:px-4 sm:py-4">
         <form
@@ -649,11 +649,11 @@ export default function ManagerPostCard() {
           </div>
         </div>
       </div>
-      <div className="mx-auto space-y-3 px-2   sm:bg-white sm:p-4">
+      <div className="flex min-w-0 grow flex-col gap-3 p-2 sm:p-4">
         {loading ? (
           <div
             role="status"
-            className="flex items-center justify-center gap-2 rounded-sm border  bg-card py-16 text-sm "
+            className="flex grow items-center justify-center gap-2 rounded-sm border bg-card py-16 text-sm"
           >
             <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
             Đang tải danh sách tin đăng...
@@ -676,7 +676,7 @@ export default function ManagerPostCard() {
             </button>
           </div>
         ) : visiblePosts.length === 0 ? (
-          <div className="rounded-sm border border-dashed border-input bg-card px-4 py-16 text-center">
+          <div className="flex grow flex-col items-center justify-center rounded-sm border border-dashed border-input bg-card px-4 py-16 text-center">
             <ListChecks
               aria-hidden="true"
               className="mx-auto mb-3 size-9 text-primary"

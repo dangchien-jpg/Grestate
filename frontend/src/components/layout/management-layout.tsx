@@ -17,9 +17,9 @@ export default function ManagementLayout({
 
   return (
     <Dialog.Root>
-      <div className="flex min-h-screen flex-col bg-slate-50 md:bg-[#dedede] font-sans text-foreground md:flex-row">
+      <div className="flex min-h-dvh flex-col bg-slate-50 md:bg-[#dedede] font-sans text-foreground md:flex-row">
         <UserSidebar key={user?.maNguoiDung} />
-        <main className="min-w-0 flex-1 has-[>.user-dashboard]:flex has-[>.user-dashboard]:flex-col">
+        <main className="min-w-0 flex-1 has-[>:is(.user-dashboard,.manager-posts)]:flex has-[>:is(.user-dashboard,.manager-posts)]:flex-col">
           <header className="border-b border-border bg-card">
             <div className="mx-auto flex items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-5">
               <div className="flex items-center gap-2 text-sm font-semibold sm:text-sm">

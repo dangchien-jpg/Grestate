@@ -64,11 +64,11 @@ function CustomerWorkspace({ name }: { name: string }) {
 
   return (
     <Dialog.Root>
-    <div className="flex min-h-screen flex-col bg-slate-50 md:flex-row md:bg-[#dedede]">
+    <div className="flex min-h-dvh flex-col bg-white md:flex-row">
       <UserNavigation
         pending={items?.filter((row) => row.trangThai === "CHO_LIEN_HE").length}
       />
-      <main className="min-w-0 flex-1">
+      <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-2 border-b bg-card px-3 py-2.5 sm:px-4 sm:py-5">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <Link to="/" aria-label="Grestate - Trang chủ" className="shrink-0 md:hidden"><img src="/Grestate_Icon.svg" alt="" className="size-7" /></Link>
@@ -87,7 +87,7 @@ function CustomerWorkspace({ name }: { name: string }) {
               <UserMenuTrigger />
           </div>
         </header>
-        <section className="min-w-0">
+        <section className="flex min-w-0 grow flex-col">
           <ContactInbox
             items={items}
             error={error}
