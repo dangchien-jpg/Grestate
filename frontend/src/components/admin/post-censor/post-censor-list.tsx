@@ -81,7 +81,7 @@ export default function PostCensorList() {
   }
 
   return (
-    <section className="overflow-hidden rounded-sm bg-white shadow-sm">
+    <section className="flex grow flex-col overflow-hidden rounded-sm bg-white shadow-sm">
       <QueueToolbar
         title="Kiểm duyệt tin đăng"
         statuses={{ ALL: "Tất cả", ...censorStatuses }}
@@ -97,7 +97,7 @@ export default function PostCensorList() {
       {!current ? (
         <p
           role="status"
-          className="flex items-center justify-center gap-2 py-16 text-sm"
+          className="flex grow items-center justify-center gap-2 py-16 text-sm"
         >
           <LoaderCircle className="size-5 animate-spin" />
           Đang tải tin đăng...
@@ -117,7 +117,7 @@ export default function PostCensorList() {
           </button>
         </div>
       ) : current.posts.length === 0 ? (
-        <div className="rounded-sm border border-dashed border-gray-300 bg-white py-16 text-center">
+        <div className="flex grow flex-col items-center justify-center bg-white py-16 text-center">
           <ListChecks className="mx-auto mb-3 size-8" />
           <p>Không có tin đăng phù hợp.</p>
           {page > 1 && (

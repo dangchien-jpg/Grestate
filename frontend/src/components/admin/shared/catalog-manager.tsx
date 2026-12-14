@@ -316,7 +316,7 @@ export default function CatalogManager({ config }: { config: CatalogConfig }) {
     setRevision((value) => value + 1);
   }
   return (
-    <section className="m-4 rounded-sm border  bg-[white] p-4 sm:m-6 sm:p-6">
+    <section className="m-4 flex grow flex-col rounded-sm border  bg-[white] p-4 sm:m-6 sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{config.title}</h2>
@@ -339,7 +339,7 @@ export default function CatalogManager({ config }: { config: CatalogConfig }) {
       {!current ? (
         <div
           role="status"
-          className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500"
+          className="flex min-h-48 grow items-center justify-center gap-2 text-sm text-slate-500"
         >
           <LoaderCircle className="size-5 animate-spin" />
           Đang tải danh sách...
@@ -359,7 +359,7 @@ export default function CatalogManager({ config }: { config: CatalogConfig }) {
           </Button>
         </div>
       ) : !current.records.length ? (
-        <p className="py-16 text-center text-sm text-slate-500">
+        <p className="grid grow place-items-center py-16 text-center text-sm text-slate-500">
           Chưa có {config.label}. Nhấn “Thêm mới” để tạo.
         </p>
       ) : (

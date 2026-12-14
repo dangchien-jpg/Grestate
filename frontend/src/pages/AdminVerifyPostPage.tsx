@@ -9,8 +9,8 @@ export default function AdminVerifyPostPage() {
     <AdminLayout
       title={maYeuCau ? "Xét duyệt hồ sơ xác thực" : "Xác thực tin đăng"}
     >
-      <div className="min-h-[calc(100dvh-5rem)] bg-[#dedede] p-3 sm:p-4 lg:p-4">
-        <div className="mx-auto max-w-[1440px]">
+      <div className="flex flex-1 flex-col bg-[#dedede] p-3 sm:p-4 lg:p-4">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
           {maYeuCau ? (
             <VerificationReview key={maYeuCau} id={Number(maYeuCau)} />
           ) : (

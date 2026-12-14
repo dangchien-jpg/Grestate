@@ -77,7 +77,7 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
   );
   if (newest) matches.reverse();
   return (
-    <section className="overflow-hidden rounded-sm bg-white shadow-sm">
+    <section className="flex grow flex-col overflow-hidden rounded-sm bg-white shadow-sm">
       <QueueToolbar
         title="Trạng thái xác thực"
         statuses={verificationLabels}
@@ -184,7 +184,7 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
         </>
       ) : (
         !error && (
-          <div className="flex flex-col items-center gap-3 border-t p-10 text-center ">
+          <div className="flex grow flex-col items-center justify-center gap-3 border-t p-10 text-center ">
             {rows.length ? <FileSearch size={30} /> : <CheckCheck size={30} />}
             <p>
               {rows.length

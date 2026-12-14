@@ -24,7 +24,20 @@ import {
 import { fetchCategories, createCategory, updateCategory, deleteCategory } from "../controllers/category.controller.js";
 import { fetchLegalDocuments, createLegalDocument, updateLegalDocument, deleteLegalDocument } from "../controllers/legal-document.controller.js";
 
+import {
+  requirePackageAdmin,
+  fetchPackages,
+  createPackage,
+  updatePackage,
+  deletePackage,
+} from "../controllers/admin-manager-pakages.controller.js";
+
 const route = express.Router();
+
+route.get("/packages", requirePackageAdmin, fetchPackages);
+route.post("/packages", requirePackageAdmin, createPackage);
+route.put("/packages/:maGoiTinDang", requirePackageAdmin, updatePackage);
+route.delete("/packages/:maGoiTinDang", requirePackageAdmin, deletePackage);
 
 route.get("/dashboard/queue", fetchDashboardQueue);
 route.get("/dashboard/activity", fetchDashboardActivity);

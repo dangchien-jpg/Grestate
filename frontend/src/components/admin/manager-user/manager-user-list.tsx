@@ -95,7 +95,7 @@ export default function ManagerUserList() {
   }
 
   return (
-    <section className="m-4 min-w-0 rounded-sm border border-slate-200 bg-white p-4 sm:m-6 sm:p-6">
+    <section className="m-4 flex grow flex-col min-w-0 rounded-sm border border-slate-200 bg-white p-4 sm:m-6 sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Danh sách người dùng</h2>
@@ -166,7 +166,7 @@ export default function ManagerUserList() {
       </div>
 
       <div
-        id="manager-user-panel"
+        id="manager-user-panel" className="flex grow flex-col"
         role="tabpanel"
         aria-labelledby={"user-tab-" + status}
         aria-busy={loading}
@@ -174,7 +174,7 @@ export default function ManagerUserList() {
         {loading ? (
           <div
             role="status"
-            className="flex min-h-60 items-center justify-center gap-2 text-sm text-slate-500"
+            className="flex min-h-60 grow items-center justify-center gap-2 text-sm text-slate-500"
           >
             <LoaderCircle className="size-5 animate-spin" />
             Đang tải danh sách người dùng...
@@ -190,7 +190,7 @@ export default function ManagerUserList() {
             </Button>
           </div>
         ) : !users.length ? (
-          <div className="flex min-h-60 flex-col items-center justify-center gap-3 text-sm text-slate-500">
+          <div className="flex min-h-60 grow flex-col items-center justify-center gap-3 text-sm text-slate-500">
             <Users className="size-9 text-slate-300" />
             {status === "HOAT_DONG"
               ? "Không có người dùng đang hoạt động."

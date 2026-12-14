@@ -47,7 +47,7 @@ export default function PostReportList() {
   }, [status, page, key]);
   const pages = Math.max(1, Math.ceil((current?.total ?? 0) / 10));
   return (
-    <section className="overflow-hidden rounded-sm bg-white shadow-sm">
+    <section className="flex grow flex-col overflow-hidden rounded-sm bg-white shadow-sm">
       <QueueToolbar
         title="Báo cáo tin đăng"
         statuses={{ ALL: "Tất cả", ...reportStatuses }}
@@ -55,7 +55,7 @@ export default function PostReportList() {
         onStatus={value => { setStatus(value); setPage(1); }}
       />
       {!current ? (
-        <p role="status" className="flex justify-center gap-2 py-12">
+        <p role="status" className="flex grow items-center justify-center gap-2 py-12">
           <LoaderCircle className="size-5 animate-spin" />
           Đang tải báo cáo...
         </p>
@@ -70,7 +70,7 @@ export default function PostReportList() {
           </button>
         </div>
       ) : !current.reports.length ? (
-        <div className="rounded border border-dashed py-12 text-center text-sm">
+        <div className="flex grow flex-col items-center justify-center py-12 text-center text-sm">
           <Flag className="mx-auto mb-3 size-7" />
           <p>Không có báo cáo phù hợp.</p>
           {page > 1 && (

@@ -4,8 +4,8 @@ import AdminLayout from "@/components/admin/admin-layout";
 const AdminReportPage = () => {
   return (
     <AdminLayout title="Trang danh sách tin đăng bị báo cáo">
-      <div className="min-h-[calc(100dvh-5rem)] bg-[#dedede] p-3 sm:p-4">
-        <div className="mx-auto max-w-[1440px]">
+      <div className="flex flex-1 flex-col bg-[#dedede] p-3 sm:p-4">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
           <PostReportList />
         </div>
       </div>

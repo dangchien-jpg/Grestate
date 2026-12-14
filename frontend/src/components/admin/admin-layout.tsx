@@ -7,6 +7,7 @@ import type { SidebarItem } from "@/components/ui/sidebar";
 import { useAuthStore } from "@/stores/authStore";
 import {
   ChartNoAxesCombined,
+  Layers,
   Building2,
   FileText,
   CircleUserRound,
@@ -72,6 +73,7 @@ const navigationGroups: { title: string; items: SidebarItem[] }[] = [
     title: "Quản lý",
     items: [
       { title: "Người dùng", link: "/admin/users", icon: <Users /> },
+      { title: "Gói đăng tin", link: "/admin/packages", icon: <Layers /> },
       {
         title: "Loại bất động sản",
         link: "/admin/categories",
@@ -110,7 +112,7 @@ const AdminLayout = ({ title, children }: AdminLayoutProps) => {
     }
   };
   return (
-    <div className="flex min-h-screen bg-background font-sans">
+    <div className="flex min-h-dvh bg-background font-sans">
       <aside className="sticky text-white top-0 h-dvh w-16 shrink-0 overflow-y-auto  bg-[#0F3EA3] px-2 py-4 md:w-56 md:px-3">
         <Link
           to="/"
@@ -167,7 +169,7 @@ const AdminLayout = ({ title, children }: AdminLayoutProps) => {
           ))}
         </nav>
       </aside>
-      <main className="min-w-0 flex-1 bg-[#dedede]">
+      <main className="flex min-w-0 flex-1 flex-col bg-[#dedede]">
         <header className="flex justify-between items-center w-full min-h-20 bg-white  border border-slate-200 p-6">
           <h1 className="text-sm font-semibold">
             <span className="text-[#aaa]">Quản trị / </span>
@@ -210,7 +212,7 @@ const AdminLayout = ({ title, children }: AdminLayoutProps) => {
           </div>
         </header>
 
-        <div className="">{children}</div>
+        <div className="flex flex-1 flex-col">{children}</div>
       </main>
     </div>
   );
