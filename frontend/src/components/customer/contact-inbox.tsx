@@ -40,7 +40,7 @@ function FilterSelect({
     >
       <SelectTrigger
         aria-label={label}
-        className="h-10 pl-3 rounded-sm  border-[#dedede]"
+        className="h-11 rounded-2xl border-slate-300 pl-3 shadow-sm"
       >
         <SelectValue className="min-w-0 truncate " />
       </SelectTrigger>
@@ -84,7 +84,7 @@ function CustomerCard({
     <article
       className={`min-w-0 rounded-sm border border-[#dedede] border-l-4 bg-card p-3 sm:p-5 ${pending ? "border-l-amber-500" : "border-l-emerald-500"}`}
     >
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dedede] pb-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-3">
         <div className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
@@ -114,7 +114,7 @@ function CustomerCard({
       <div className="grid gap-2.5 py-3 sm:gap-4 sm:py-4 sm:grid-cols-2">
         <div className="flex min-w-0 flex-col">
           <h4 className="mb-2 text-xs font-semibold ">Bất động sản quan tâm</h4>
-          <div className="flex flex-1 items-center gap-3 rounded-sm bg-slate-50 p-2 sm:p-3">
+          <div className="flex flex-1 items-center gap-3 rounded-sm bg-[#eee] p-2 sm:p-3">
             {image ? (
               <img
                 src={image}
@@ -147,12 +147,12 @@ function CustomerCard({
         </div>
         <div className="flex min-w-0 flex-col">
           <h4 className="mb-2 text-xs font-semibold ">Lời nhắn của khách</h4>
-          <p className="flex-1 whitespace-pre-wrap break-words rounded-sm bg-slate-50 p-2 sm:p-3 text-sm">
+          <p className="flex-1 whitespace-pre-wrap break-words rounded-sm bg-[#eee] p-2 sm:p-3 text-sm">
             {row.loiNhan || "Khách chưa để lại lời nhắn."}
           </p>
         </div>
       </div>
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#dedede] pt-3">
+      <footer className="flex flex-wrap items-center justify-between gap-3  pt-3">
         <div>
           <p className="text-xs ">Số điện thoại</p>
           <a
@@ -211,48 +211,19 @@ export default function ContactInbox({ items, error, busy, mark }: Props) {
   const current = Math.min(page, pages);
   const start = (current - 1) * pageSize;
   return (
-    <section className="min-w-0 rounded-sm sm:bg-card sm:shadow-sm">
-      <header className="flex items-center justify-between gap-2 px-1 pt-1 sm:pt-4 sm:px-6">
-        <h2 className="font-semibold">Danh sách khách hàng</h2>
-      </header>
-      <div
-        role="group"
-        aria-label="Trạng thái liên hệ"
-        className="flex gap-4 overflow-x-auto border-b px-1 sm:gap-8 sm:px-6"
-      >
-        {statuses.map(([value, label]) => (
-          <button
-            key={value}
-            aria-pressed={status === value}
-            onClick={() => {
-              setStatus(value);
-              setPage(1);
-            }}
-            className={`shrink-0 border-b-2 py-3 text-sm ${status === value ? "border-primary font-semibold text-primary" : "border-transparent "}`}
-          >
-            {label}{" "}
-            {items && (
-              <span className="tabular-nums">
-                {value
-                  ? rows.filter((row) => row.trangThai === value).length
-                  : rows.length}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      <div className="space-y-3 py-3 sm:space-y-4 sm:p-6">
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1.4fr_1fr_1fr]">
+    <section className="min-w-0" aria-label="Danh sách khách hàng">
+      <div className="w-full space-y-3 border-b border-border bg-white px-3 py-3 sm:px-4 sm:py-4">
+        <div className="grid max-w-6xl grid-cols-2 gap-3 xl:grid-cols-[2fr_1.4fr_1fr_1fr]">
           <label className="relative col-span-2 min-w-0 sm:col-span-1">
             <Search
               aria-hidden="true"
-              className="absolute left-3 top-3 size-4 "
+              className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
             />
             <Input
               type="search"
               aria-label="Tìm khách hàng"
               placeholder="Tên, số điện thoại, mã tin…"
-              className="h-10 pl-9 text-sm md:text-sm shadow-none border border-[#dedede]"
+              className="h-11 rounded-2xl border-slate-300 bg-white pl-10 text-base shadow-sm placeholder:text-slate-500 focus-visible:border-primary focus-visible:ring-primary/15 sm:text-sm md:text-sm"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -302,6 +273,36 @@ export default function ContactInbox({ items, error, busy, mark }: Props) {
             }}
           />
         </div>
+        <div
+          role="group"
+          aria-label="Trạng thái liên hệ"
+          className="flex max-w-full gap-2 overflow-x-auto py-1 sm:gap-3 lg:flex-wrap"
+        >
+          {statuses.map(([value, label]) => (
+            <button
+              key={value}
+              aria-pressed={status === value}
+              onClick={() => {
+                setStatus(value);
+                setPage(1);
+              }}
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm transition-colors ${status === value ? "bg-black/50 font-medium text-white" : "border-slate-300 bg-white text-slate-950 hover:bg-slate-100"}`}
+            >
+              {label}{" "}
+              {items && (
+                <span className="tabular-nums">
+                  (
+                  {value
+                    ? rows.filter((row) => row.trangThai === value).length
+                    : rows.length}
+                  )
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mx-auto space-y-3 px-2   sm:bg-white sm:p-4">
         {error && (
           <p role="alert" className="text-sm text-red-700">
             {error}

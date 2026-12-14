@@ -1,3 +1,5 @@
+import { Navigate } from "react-router";
+import UserDashboard from "@/components/dashboard-user/dashboard-user";
 import {
   BrowserRouter,
   Routes,
@@ -71,6 +73,8 @@ function AppRoutes() {
         {/* Private routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/predict" element={<PredictPage />} />
+          <Route path="/me" element={<Navigate to="/me/dashboard" replace />} />
+          <Route path="/me/dashboard" element={<UserDashboard />} />
           <Route path="/me/profile" element={<ProfilePage />} />
           <Route path="/me/create-post" element={<CreatePostPage />} />
           <Route path="/me/favorite-post" element={<FavoritePostPage />} />

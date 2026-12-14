@@ -1,4 +1,4 @@
-import { ListCheck, LogOut, Settings } from "lucide-react";
+import { LayoutDashboard, ListCheck, LogOut, Settings } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
@@ -32,6 +32,9 @@ export default function AccountMenu({ onDrawerClose }: { onDrawerClose?: () => v
     const row = "flex items-center gap-3 py-3 font-medium hover:text-primary";
     return (
       <nav aria-label="Tài khoản" className="grid divide-y border-t">
+        <Link to="/me/dashboard" onClick={onDrawerClose} className={row}>
+          <LayoutDashboard className="size-5" /> Tổng quan
+        </Link>
         <Link to="/me/manager-post" onClick={onDrawerClose} className={row}>
           <ListCheck className="size-5" /> Quản lý tin đăng
         </Link>
@@ -54,6 +57,11 @@ export default function AccountMenu({ onDrawerClose }: { onDrawerClose?: () => v
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>
           <DropdownMenuLabel>{user.hoTen}</DropdownMenuLabel>
+          <DropdownMenuItem>
+            <Link to="/me/dashboard" className="flex items-center gap-2 text-sm">
+              <LayoutDashboard /> Tổng quan
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem>
             <Link to="/me/profile" className="flex items-center gap-2 text-sm">

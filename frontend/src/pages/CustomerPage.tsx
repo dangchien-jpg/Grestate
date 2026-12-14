@@ -1,3 +1,4 @@
+import Notification from "@/components/notification/notification";
 import { Dialog } from "@base-ui/react/dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -75,6 +76,7 @@ function CustomerWorkspace({ name }: { name: string }) {
             <h1 className="sr-only md:not-sr-only">Khách hàng</h1>
           </div>
           <div className="flex min-w-0 items-center gap-2 pl-3">
+            <Notification />
             <span
               className="hidden md:inline max-w-32 truncate text-sm font-medium sm:max-w-64"
               title={name}
@@ -85,7 +87,7 @@ function CustomerWorkspace({ name }: { name: string }) {
               <UserMenuTrigger />
           </div>
         </header>
-        <section className="mx-auto max-w-6xl px-2 py-3 sm:p-4">
+        <section className="min-w-0">
           <ContactInbox
             items={items}
             error={error}

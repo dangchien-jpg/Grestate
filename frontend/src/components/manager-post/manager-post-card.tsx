@@ -7,23 +7,19 @@ import { Dialog } from "@base-ui/react/dialog";
 import Backdrop from "@/components/backdrop/backdrop";
 import { isAxiosError } from "axios";
 import {
-  CircleCheck,
-  Clock3,
-  Layers,
-  Shield,
+  Search,
   Images,
   ListChecks,
   LoaderCircle,
   Pencil,
   Trash2,
   ExternalLink,
-  CalendarX,
   MapPin,
   Ellipsis,
   Globe,
   GlobeOff,
 } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { postService } from "@/services/postService";
 import { useAuthStore } from "@/stores/authStore";
@@ -66,6 +62,14 @@ const statuses: Record<string, { label: string; className: string }> = {
     className: "border-red-200 bg-red-50 text-red-600",
   },
 };
+const normalizeSearch = (value: string) =>
+  value
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/đ/g, "d");
+
 const filters = [
   { key: "ALL", label: "Tất cả", matches: () => true },
   {
@@ -222,26 +226,26 @@ function PostCard({
 
       <div className="contents sm:col-start-2 sm:row-start-1 sm:flex sm:min-w-0 sm:flex-col">
         <div className="col-start-2 row-start-1 min-w-0 space-y-1 sm:space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`
               inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px]
               leading-none font-medium ${status.className}
             `}
-          >
-            <span
-              aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-full bg-current"
-            />
-            {status.label}
-          </span>
-        </div>
-        <h2 className="min-w-0 text-sm leading-snug font-semibold tracking-[-0.015em] sm:text-lg">
-          {viewPost(
-            post.tieuDe,
-            "line-clamp-2 text-left wrap-break-word rounded-sm focus-visible:ring-2 focus-visible:ring-primary",
-          )}
-        </h2>
+            >
+              <span
+                aria-hidden="true"
+                className="size-1.5 shrink-0 rounded-full bg-current"
+              />
+              {status.label}
+            </span>
+          </div>
+          <h2 className="min-w-0 text-sm leading-snug font-semibold tracking-[-0.015em] sm:text-lg">
+            {viewPost(
+              post.tieuDe,
+              "line-clamp-2 text-left wrap-break-word rounded-sm focus-visible:ring-2 focus-visible:ring-primary",
+            )}
+          </h2>
         </div>
         <div className="col-span-2 flex flex-wrap sm:mt-1.5 items-center gap-3">
           <span className="text-lg sm:text-xl leading-tight font-bold tracking-tight text-red-600">
@@ -264,9 +268,7 @@ function PostCard({
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-muted-foreground sm:mt-2">{label}</dt>
-              <dd className="font-medium tabular-nums sm:mt-1">
-                {value}
-              </dd>
+              <dd className="font-medium tabular-nums sm:mt-1">{value}</dd>
             </div>
           ))}
         </dl>
@@ -275,7 +277,7 @@ function PostCard({
       <div
         className={`col-span-2 flex flex-col justify-between gap-1 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:gap-3 ${showReason ? "xl:row-end-3" : ""}`}
       >
-        <div className="bg-slate-50 p-2 rounded-sm">
+        <div className="bg-[#eee] p-2 rounded-sm">
           <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm ">
             <div className="flex gap-1">
               <dt>Quan tâm:</dt>
@@ -413,8 +415,14 @@ export default function ManagerPostCard() {
     posts: TinDangDanhSach[];
     error: string;
   } | null>(null);
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
   const [retry, setRetry] = useState(0);
-  const [status, setStatus] = useState<(typeof filters)[number]["key"]>("ALL");
+  const [params, setParams] = useSearchParams();
+  const status =
+    filters.find((item) => item.key === params.get("tab"))?.key ?? "ALL";
+  const onlyPending = status === "VERIFY" && params.get("pending") === "1";
+  const setStatus = (tab: string) => setParams(tab === "ALL" ? {} : { tab });
   const [editing, setEditing] = useState<TinDangDanhSach | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TinDangDanhSach | null>(
     null,
@@ -425,9 +433,19 @@ export default function ManagerPostCard() {
   const current = request?.userId === userId ? request : null;
   const posts = current?.posts ?? [];
   const loading = !current;
+  const results = query
+    ? posts.filter(
+        (post) =>
+          String(post.maTinDang) === query.replace(/^#/, "") ||
+          normalizeSearch(post.tieuDe).includes(query),
+      )
+    : posts;
   const groups = filters.map((filter) => ({
     ...filter,
-    posts: posts.filter(filter.matches),
+    posts:
+      onlyPending && filter.key === "VERIFY"
+        ? results.filter((post) => post.xacThuc?.trangThai === "CHO_XU_LY")
+        : results.filter(filter.matches),
   }));
   const visiblePosts = (
     groups.find((group) => group.key === status)?.posts ?? []
@@ -437,44 +455,6 @@ export default function ManagerPostCard() {
       b.maTinDang - a.maTinDang
     );
   });
-  const summary = [
-    {
-      label: "Tổng tin đăng",
-      count: posts.length,
-      icon: Layers,
-      description: "Tất cả tin đăng của bạn",
-      color: "bg-blue-50 text-blue-700",
-    },
-    {
-      label: "Đang hiển thị",
-      count: groups.find((group) => group.key === "LIVE")?.posts.length ?? 0,
-      icon: CircleCheck,
-      description: "Tin đăng hoạt động",
-      color: "bg-emerald-50 text-emerald-700",
-    },
-    {
-      label: "Chờ duyệt",
-      count: groups.find((group) => group.key === "PENDING")?.posts.length ?? 0,
-      icon: Clock3,
-      description: "Đang chờ kiểm duyệt",
-      color: "bg-amber-50 text-amber-700",
-    },
-    {
-      label: "Chờ xác thực",
-      icon: Shield,
-      description: "Hồ sơ đang chờ xác thực",
-      color: "bg-violet-50 text-violet-700",
-      count: posts.filter((post) => post.xacThuc?.trangThai === "CHO_XU_LY")
-        .length,
-    },
-    {
-      label: "Tin hết hạn",
-      count: groups.find((group) => group.key === "EXPIRED")?.posts.length ?? 0,
-      icon: CalendarX,
-      description: "Đã hết thời hạn hiển thị",
-      color: "bg-orange-50 text-orange-700",
-    },
-  ];
   const hasCounts = !loading && !current?.error;
 
   useEffect(() => {
@@ -609,37 +589,48 @@ export default function ManagerPostCard() {
   return (
     <section
       aria-label="Danh sách tin đăng của bạn"
-      className="mx-auto max-w-6xl px-2 py-3 font-sans sm:p-4"
+      className="min-w-0 font-sans"
     >
-      <dl className="mb-3 flex snap-x gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 xl:grid-cols-5">
-        {summary.map(({ label, count, icon: Icon, description, color }) => (
-          <div
-            key={label}
-            className="relative w-36 shrink-0 snap-start rounded-sm border bg-card p-2.5 sm:w-auto sm:p-4"
-          >
-            <dt className="pr-6 text-xs sm:pr-9 sm:text-sm font-medium">
-              {label}
-              <span
-                className={`absolute right-2 top-2 grid size-6 sm:size-8 place-items-center rounded-sm sm:right-4 sm:top-4 ${color}`}
-              >
-                <Icon aria-hidden="true" className="size-4" />
-              </span>
-            </dt>
-            <dd className="mt-1 text-xl font-semibold tabular-nums">
-              {hasCounts ? count : "—"}
-              <span className="mt-1 block text-xs font-normal leading-4 ">
-                {description}
-              </span>
-            </dd>
+      <div className="w-full space-y-3 border-b border-border bg-white px-3 py-3 sm:px-4 sm:py-4">
+        <form
+          role="search"
+          className="flex max-w-[38rem] items-center gap-2 sm:gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setQuery(normalizeSearch(search));
+          }}
+        >
+          <div className="relative min-w-0 flex-1">
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
+            />
+            <input
+              type="search"
+              aria-label="Tìm theo mã tin hoặc tiêu đề tin"
+              placeholder="Nhập mã tin hoặc tiêu đề tin"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                if (!event.target.value.trim()) setQuery("");
+              }}
+              className="h-11 w-full rounded-2xl border border-slate-300 bg-white pr-3 pl-10 text-base shadow-sm outline-none placeholder:text-slate-500 focus:border-primary focus:ring-2 focus:ring-primary/15 sm:text-sm"
+            />
           </div>
-        ))}
-      </dl>
-      <div className="space-y-2 sm:rounded-sm sm:bg-white sm:p-4">
+        </form>
+        {onlyPending && (
+          <button
+            className="text-sm text-primary underline"
+            onClick={() => setStatus("VERIFY")}
+          >
+            Xem tất cả hồ sơ xác thực
+          </button>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="group"
             aria-label="Lọc tin theo trạng thái"
-            className="flex max-w-full gap-1 overflow-x-auto rounded-sm bg-white py-1 scrollbar-none"
+            className="flex max-w-full gap-2 overflow-x-auto py-1 sm:gap-3 lg:flex-wrap"
           >
             {groups.map((group) => (
               <button
@@ -647,14 +638,18 @@ export default function ManagerPostCard() {
                 type="button"
                 aria-pressed={status === group.key}
                 onClick={() => setStatus(group.key)}
-                className={`shrink-0  px-3 py-2 text-sm   ${status === group.key ? "border-b-3 border-primary " : "border-border bg-card "}`}
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm transition-colors ${status === group.key ? " bg-black/50 font-medium text-white" : "border-slate-300 bg-white text-slate-950 hover:bg-slate-100"}`}
               >
-                {group.label} {hasCounts && `(${group.posts.length})`}
+                {onlyPending && group.key === "VERIFY"
+                  ? "Chờ xác thực"
+                  : group.label}{" "}
+                {hasCounts && `(${group.posts.length})`}
               </button>
             ))}
           </div>
         </div>
-
+      </div>
+      <div className="mx-auto space-y-3 px-2   sm:bg-white sm:p-4">
         {loading ? (
           <div
             role="status"
@@ -701,7 +696,11 @@ export default function ManagerPostCard() {
             ) : (
               <button
                 type="button"
-                onClick={() => setStatus("ALL")}
+                onClick={() => {
+                  setSearch("");
+                  setQuery("");
+                  setStatus("ALL");
+                }}
                 className="mt-4 rounded-sm border border-gray-400 px-4 py-2 text-sm"
               >
                 Xem tất cả tin đăng

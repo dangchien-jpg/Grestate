@@ -6,16 +6,15 @@ export interface SidebarItem {
   icon: ReactNode;
   title: string;
   link: string;
+  primary?: boolean;
   badge?: ReactNode;
-  badgeClassName?: string;
-  /** Display a red circular icon and a divider below this item. */
-  variant?: "default" | "primary";
   /** Match only this URL instead of also matching child routes. */
   end?: boolean;
 }
 
 export interface SidebarProps extends ComponentPropsWithoutRef<"aside"> {
   items: SidebarItem[];
+  footer?: ReactNode;
   logo?: ReactNode;
   logoLink?: string;
   brandName?: string;
@@ -24,6 +23,7 @@ export interface SidebarProps extends ComponentPropsWithoutRef<"aside"> {
 
 export function Sidebar({
   items,
+  footer,
   logo,
   logoLink = "/",
   brandName = "Grestate",
@@ -35,75 +35,62 @@ export function Sidebar({
     <aside
       {...props}
       className={cn(
-        "sticky top-0 flex h-dvh w-28 scrollbar-none shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-primary font-sans text-white",
+        "sticky top-0 flex h-dvh w-56 px-3 py-4 scrollbar-none shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white font-sans text-[#101314]",
         className,
       )}
     >
       <Link
         to={logoLink}
         aria-label={`${brandName} - Trang chủ`}
-        className="flex min-h-28 shrink-0 items-center justify-center px-2 py-6 "
+        className="flex mb-4 h-12 shrink-0 items-center px-2 "
       >
         {logo ?? (
           <img
-            src="/Grestate_Icon.svg"
+            src="/Grestate_Logo_Vector.svg"
             alt=""
-            className="h-auto w-10 max-w-full"
+            className="h-auto w-30 max-w-full"
           />
         )}
       </Link>
 
-      <nav aria-label={navigationLabel} className="flex-1 px-0.5 pb-6">
-        <ul className="m-0 list-none p-0">
-          {items.map((item) => {
-            const primary = item.variant === "primary";
-
-            return (
-              <li
-                key={item.link}
-                className={cn(primary && " border-b border-slate-200")}
+      <nav aria-label={navigationLabel} className="flex-1 pb-6">
+        <ul className="space-y-1">
+          {items.map((item) => (
+            <li
+              key={item.link}
+              className={
+                item.primary ? "border-b border-slate-200 pb-3" : undefined
+              }
+            >
+              <NavLink
+                to={item.link}
+                end={item.end ?? item.link === "/"}
+                className={({ isActive }) =>
+                  cn(
+                    "flex min-h-10 items-center gap-3 rounded-sm px-3 text-sm ",
+                    item.primary
+                      ? "justify-center gap-1 bg-primary font-semibold text-white hover:bg-primary/90"
+                      : isActive
+                        ? "bg-[#eeeeee] font-bold text-[#101314]"
+                        : "hover:bg-slate-100",
+                  )
+                }
               >
-                <NavLink
-                  to={item.link}
-                  end={item.end ?? item.link === "/"}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex min-h-25 flex-col items-center justify-center gap-2 rounded-none  py-3 text-center text-[15px] leading-5 transition-colors ",
-                      isActive && "font-bold text-primary bg-white",
-                    )
-                  }
-                >
-                  <span className="relative flex h-10 items-center justify-center">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "flex size-8 items-center justify-center [&_svg]:size-7 [&_svg]:stroke-[1.7]",
-                        primary &&
-                          "rounded-full bg-primary text-white [&_svg]:size-8 [&_svg]:stroke-[1.5]",
-                      )}
-                    >
-                      {item.icon}
-                    </span>
-                    {item.badge != null && (
-                      <span
-                        className={cn(
-                          "absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#c90000] px-1.5 py-0.5 text-xs font-bold leading-4 text-white",
-                          item.badgeClassName,
-                        )}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
+                <span aria-hidden="true" className="shrink-0 [&_svg]:size-5">
+                  {item.icon}
+                </span>
+                {item.title}
+                {item.badge != null && (
+                  <span className="ml-auto min-w-5 rounded-full bg-[#c90000] px-1.5 text-center text-xs font-bold leading-5 text-white">
+                    {item.badge}
                   </span>
-                  <span className="max-w-full break-words text-sm">
-                    {item.title}
-                  </span>
-                </NavLink>
-              </li>
-            );
-          })}
+                )}
+              </NavLink>
+            </li>
+          ))}
         </ul>
       </nav>
+      {footer}
     </aside>
   );
 }

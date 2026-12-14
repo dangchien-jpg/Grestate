@@ -1,3 +1,4 @@
+import Notification from "@/components/notification/notification";
 import { Dialog } from "@base-ui/react/dialog";
 import { Link } from "react-router";
 import AccountMenu from "@/components/layout/account-menu";
@@ -21,6 +22,7 @@ export const ProfilePage = () => {
             <h1 className="sr-only md:not-sr-only">Cài đặt tài khoản</h1>
           </div>
           <div className="flex items-center gap-3">
+            {user && <Notification key={user.maNguoiDung} />}
             <h2 className="hidden truncate text-sm font-medium md:block">{user?.hoTen}</h2>
             <div className="hidden md:block"><AccountMenu /></div>
               <UserMenuTrigger />
