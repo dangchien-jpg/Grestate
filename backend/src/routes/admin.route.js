@@ -32,7 +32,10 @@ import {
   deletePackage,
 } from "../controllers/admin-manager-pakages.controller.js";
 
+import promotionRoute from "./admin-promotion.route.js";
+
 const route = express.Router();
+route.use("/promotions", promotionRoute);
 
 route.get("/packages", requirePackageAdmin, fetchPackages);
 route.post("/packages", requirePackageAdmin, createPackage);

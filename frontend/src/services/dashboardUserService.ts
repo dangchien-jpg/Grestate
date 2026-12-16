@@ -22,7 +22,7 @@ export type DashboardOrder = {
   goiTinDang: { maGoi: string; tenGoi: string };
   soTienThanhToan: number;
   ngayThanhToan: string | null;
-  luotMienPhi: string | null;
+  luotMienPhi: number | null;
   trangThai: string;
 };
 

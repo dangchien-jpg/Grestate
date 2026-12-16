@@ -8,6 +8,7 @@ import { useAuthStore } from "@/stores/authStore";
 import {
   ChartNoAxesCombined,
   Layers,
+  Gift,
   Building2,
   FileText,
   CircleUserRound,
@@ -74,6 +75,7 @@ const navigationGroups: { title: string; items: SidebarItem[] }[] = [
     items: [
       { title: "Người dùng", link: "/admin/users", icon: <Users /> },
       { title: "Gói đăng tin", link: "/admin/packages", icon: <Layers /> },
+      { title: "Ưu đãi", link: "/admin/promotions", icon: <Gift /> },
       {
         title: "Loại bất động sản",
         link: "/admin/categories",

@@ -1,13 +1,36 @@
 import { createHmac, randomUUID } from "node:crypto";
 
-export const countSubmittedPosts = (db, maNguoiDung) =>
-  db.tinDang.count({
+export const getWelcomeBenefits = async (db, maNguoiDung) => {
+  const now = new Date();
+  const program = await db.chuongTrinhUuDai.findFirst({
     where: {
-      maNguoiDung,
-      trangThai: { not: "DA_HUY" },
-      OR: [{ maGoiTinDang: null }, { goiTinDang: { maGoi: "THUONG" } }],
+      maChuongTrinh: "WELCOME",
+      dangHoatDong: true,
+      doiTuong: "NGUOI_MOI",
+      loaiGiamGia: "PHAN_TRAM",
+      giaTriGiam: 100,
+      goiTinDang: { maGoi: "THUONG", dangHoatDong: true },
+      ngayBatDau: { lte: now },
+      OR: [{ ngayKetThuc: null }, { ngayKetThuc: { gt: now } }],
+    },
+    select: {
+      maUuDai: true,
+      soLuotMoiNguoi: true,
+      luotSuDungs: { where: { maNguoiDung }, select: { luot: true } },
     },
   });
+  const tongLuotMienPhi = program?.soLuotMoiNguoi ?? 0;
+  const used = new Set(program?.luotSuDungs.map(({ luot }) => luot));
+  const soLuotConLai = Math.max(0, tongLuotMienPhi - used.size);
+  let next = 1;
+  while (used.has(next)) next++;
+  return {
+    maUuDai: program?.maUuDai,
+    tongLuotMienPhi,
+    soLuotConLai,
+    luotMienPhi: soLuotConLai ? next : null,
+  };
+};
 
 export const getPaymentReference = async (db, maNguoiDung, goi) => {
   const mode = process.env.SEPAY_TEST_MODE?.trim();
@@ -52,9 +75,8 @@ export const checkPostingAccess = async (db, user, goi, code) => {
     return transaction ? { transaction, luotMienPhi: null } : null;
   }
   if (!user.emailDaXacThuc || goi.maGoi !== "THUONG") return null;
-  const count = await countSubmittedPosts(db, maNguoiDung);
-  const luotMienPhi = ["LAN_1", "LAN_2"][count];
-  return luotMienPhi ? { luotMienPhi, transaction: null } : null;
+  const { maUuDai, luotMienPhi } = await getWelcomeBenefits(db, maNguoiDung);
+  return luotMienPhi ? { maUuDai, luotMienPhi, transaction: null } : null;
 };
 
 export const createPostWithOrder = async (tx, goi, data, code) => {
@@ -90,17 +112,11 @@ export const createPostWithOrder = async (tx, goi, data, code) => {
     throw Object.assign(new Error("Payment required"), {
       code: "PAYMENT_REQUIRED",
     });
-  const { transaction, luotMienPhi } = access;
+  const { transaction, luotMienPhi, maUuDai = null } = access;
   if (luotMienPhi) {
-    const benefit = await tx.uuDaiDangTin.upsert({
-      where: { maNguoiDung_luot: { maNguoiDung, luot: luotMienPhi } },
-      create: { maNguoiDung, luot: luotMienPhi },
-      update: {},
+    await tx.uuDaiDangTin.create({
+      data: { maNguoiDung, maUuDai, luot: luotMienPhi },
     });
-    if (benefit.ngayHetHan && benefit.ngayHetHan <= now)
-      throw Object.assign(new Error("Benefit expired"), {
-        code: "PACKAGE_CHANGED",
-      });
   }
 
   const post = await tx.tinDang.create({
@@ -116,6 +132,7 @@ export const createPostWithOrder = async (tx, goi, data, code) => {
       maNguoiDung,
       maTinDang: post.maTinDang,
       maGoiTinDang,
+      maUuDai,
       luotMienPhi,
       giaGoc: goi.gia,
       giamGia: luotMienPhi ? goi.gia : 0,

@@ -1,6 +1,6 @@
 import prisma from "../libs/prisma.js";
 import { publicPostWhere } from "../utils/post-visibility.js";
-import { countSubmittedPosts } from "../services/post-payment.service.js";
+import { getWelcomeBenefits } from "../services/post-payment.service.js";
 
 export const getPostStatistics = async (req, res) => {
   try {
@@ -42,9 +42,10 @@ const paidOrders = (maNguoiDung, testMode) => ({
 export const getPaymentStatistics = async (req, res) => {
   try {
     const { maNguoiDung, emailDaXacThuc } = req.user;
-    const submitted = await countSubmittedPosts(prisma, maNguoiDung);
-    const tongLuotMienPhi = 2;
-    const soLuotConLai = Math.max(0, tongLuotMienPhi - submitted);
+    const { tongLuotMienPhi, soLuotConLai } = await getWelcomeBenefits(
+      prisma,
+      maNguoiDung,
+    );
     return res.status(200).json({
       tongLuotMienPhi,
       soLuotConLai,

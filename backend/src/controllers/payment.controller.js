@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import {
-  countSubmittedPosts,
+  getWelcomeBenefits,
   getPaymentReference,
   findPayment,
 } from "../services/post-payment.service.js";
@@ -30,11 +30,10 @@ export const getPostPackages = async (req, res) => {
 export const getPostingBenefits = async (req, res) => {
   try {
     const { maNguoiDung, emailDaXacThuc } = req.user;
-    const tongLuotMienPhi = 2;
-
-    const soTinDaGui = await countSubmittedPosts(prisma, maNguoiDung);
-
-    const soLuotConLai = Math.max(0, tongLuotMienPhi - soTinDaGui);
+    const { tongLuotMienPhi, soLuotConLai } = await getWelcomeBenefits(
+      prisma,
+      maNguoiDung,
+    );
     return res.status(200).json({
       maGoiApDung: "THUONG",
       emailDaXacThuc,

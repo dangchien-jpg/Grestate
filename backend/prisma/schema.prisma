@@ -368,24 +368,54 @@ model GoiTinDang {
   dangHoatDong Boolean   @default(true)
   tinDangs     TinDang[]
   donHangs     DonHang[]
+  chuongTrinhs ChuongTrinhUuDai[]
 
   @@map("GOITINDANG")
 }
 
-enum LuotMienPhi {
-  LAN_1
-  LAN_2
+enum DoiTuongUuDai {
+  NGUOI_MOI
+  TAT_CA
+}
+
+enum LoaiGiamGia {
+  PHAN_TRAM
+  SO_TIEN
+}
+
+model ChuongTrinhUuDai {
+  maUuDai        Int            @id @default(autoincrement())
+  maChuongTrinh  String         @unique @db.VarChar(40)
+  tenUuDai       String         @db.VarChar(150)
+  moTa           String?        @db.Text
+  maGoiTinDang   Int
+  doiTuong       DoiTuongUuDai
+  loaiGiamGia    LoaiGiamGia
+  giaTriGiam     Int            @db.UnsignedInt
+  soLuotMoiNguoi Int            @db.UnsignedSmallInt
+  ngayBatDau     DateTime       @default(now()) @db.DateTime(0)
+  ngayKetThuc    DateTime?      @db.DateTime(0)
+  dangHoatDong   Boolean        @default(true)
+  createdAt      DateTime       @default(now()) @db.DateTime(0)
+  updatedAt      DateTime       @updatedAt @db.DateTime(0)
+  goiTinDang     GoiTinDang     @relation(fields: [maGoiTinDang], references: [maGoiTinDang])
+  luotSuDungs    UuDaiDangTin[]
+
+  @@map("CHUONGTRINHUUDAI")
 }
 
 model UuDaiDangTin {
   maNguoiDung Int
-  luot        LuotMienPhi
+  maUuDai     Int
+  luot        Int @db.UnsignedSmallInt
+  laLuotQuyDoi Boolean @default(false)
+  chuongTrinh ChuongTrinhUuDai @relation(fields: [maUuDai], references: [maUuDai])
   createdAt   DateTime    @default(now()) @db.DateTime(0)
   ngayHetHan  DateTime?   @db.DateTime(0)
   nguoiDung   NguoiDung   @relation(fields: [maNguoiDung], references: [maNguoiDung])
   donHang     DonHang?
 
-  @@id([maNguoiDung, luot])
+  @@id([maNguoiDung, maUuDai, luot])
   @@map("UUDAIDANGTIN")
 }
 
@@ -401,7 +431,8 @@ model DonHang {
   maNguoiDung     Int
   maTinDang       Int
   maGoiTinDang    Int
-  luotMienPhi     LuotMienPhi?
+  maUuDai         Int?
+  luotMienPhi     Int? @db.UnsignedSmallInt
   giaGoc          Int              @db.UnsignedInt
   giamGia         Int              @default(0) @db.UnsignedInt
   soTienThanhToan Int              @db.UnsignedInt
@@ -413,10 +444,10 @@ model DonHang {
   nguoiDung       NguoiDung        @relation(fields: [maNguoiDung], references: [maNguoiDung])
   tinDang         TinDang          @relation(fields: [maTinDang], references: [maTinDang])
   goiTinDang      GoiTinDang       @relation(fields: [maGoiTinDang], references: [maGoiTinDang])
-  uuDai           UuDaiDangTin?    @relation(fields: [maNguoiDung, luotMienPhi], references: [maNguoiDung, luot], onDelete: Restrict)
+  uuDai           UuDaiDangTin?    @relation(fields: [maNguoiDung, maUuDai, luotMienPhi], references: [maNguoiDung, maUuDai, luot], onDelete: Restrict)
   giaoDichs       GiaoDich[]
 
-  @@unique([maNguoiDung, luotMienPhi])
+  @@unique([maNguoiDung, maUuDai, luotMienPhi])
   @@index([maTinDang, createdAt])
   @@map("DONHANG")
 }

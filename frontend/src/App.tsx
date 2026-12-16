@@ -33,6 +33,7 @@ import AdminManagerUser from "@/pages/AdminManagerUser";
 import DisabledAccount from "@/pages/DisabledAccount";
 import AdminManagerCategoryPage from "@/pages/AdminManagerCategoryPage";
 import AdminPackagesPage from "@/pages/AdminPackagesPage";
+import AdminPromotionsPage from "@/pages/AdminPromotionsPage";
 import AdminManagerLegalDocumentPage from "@/pages/AdminManagerLegalDocumentPage";
 import ChatWidget from "@/components/chat/chat-widget";
 import NewsPage from "@/pages/NewsPage";
@@ -100,6 +101,7 @@ function AppRoutes() {
             <Route path="/admin/reports" element={<AdminReportPage />} />
             <Route path="/admin/users" element={<AdminManagerUser />} />
             <Route path="/admin/packages" element={<AdminPackagesPage />} />
+            <Route path="/admin/promotions" element={<AdminPromotionsPage />} />
             <Route
               path="/admin/categories"
               element={<AdminManagerCategoryPage />}
