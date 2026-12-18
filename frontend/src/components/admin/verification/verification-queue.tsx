@@ -158,6 +158,7 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
                     <p className="mt-1 text-sm ">
                       Pháp lý:{" "}
                       {item.minhChungs[0]?.giayTo?.tenGiayTo ??
+                        item.minhChungs[0]?.moTa ??
                         "Chưa có thông tin"}
                     </p>
                   </div>

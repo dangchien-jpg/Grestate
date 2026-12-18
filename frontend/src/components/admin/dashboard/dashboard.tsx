@@ -238,7 +238,9 @@ const formatWait = (at: string, now: string) => {
     0,
     Math.floor((Date.parse(now) - Date.parse(at)) / 60000),
   );
-  return minutes < 60 ? `${minutes} phút` : `${Math.floor(minutes / 60)} giờ`;
+  if (minutes < 60) return `${minutes} phút`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? `${hours} giờ` : `${Math.floor(hours / 24)} ngày`;
 };
 
 function CurrentDashboard({ retry }: { retry: () => void }) {

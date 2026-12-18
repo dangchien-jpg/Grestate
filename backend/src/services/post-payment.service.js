@@ -36,7 +36,7 @@ export const getPaymentReference = async (db, maNguoiDung, goi) => {
   const mode = process.env.SEPAY_TEST_MODE?.trim();
   if (!["true", "false"].includes(mode)) throw new Error("Invalid SePay mode");
   const previous = await db.donHang.findFirst({
-    where: { maNguoiDung, maGoiTinDang: goi.maGoiTinDang, luotMienPhi: null },
+    where: { maNguoiDung, maGoiTinDang: goi.maGoiTinDang, luotMienPhi: null, loaiDonHang: "DANG_MOI" },
     orderBy: { maDonHang: "desc" },
     select: { maDonHang: true },
   });
@@ -48,6 +48,10 @@ export const getPaymentReference = async (db, maNguoiDung, goi) => {
     goi.soNgay,
     previous?.maDonHang ?? 0,
   ];
+  return signPaymentReference(seed);
+};
+
+export const signPaymentReference = (seed) => {
   const hash = createHmac("sha256", process.env.SEPAY_WEBHOOK_API_KEY.trim())
     .update(JSON.stringify(seed))
     .digest()

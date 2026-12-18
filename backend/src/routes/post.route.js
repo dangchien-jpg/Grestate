@@ -9,6 +9,7 @@ import {
   suggestSearchPost,
 } from "../controllers/search.controller.js";
 import express from "express";
+import renewalRoute from "./post-renewal.route.js";
 import {
   createPost,
   fetchDetailPost,
@@ -48,11 +49,23 @@ route.get("/filter/price", filterPrice);
 route.get("/filter/area", filterArea);
 route.get("/filter/category", filterPostByCategory);
 route.get("/filter/location", filterPostByLocation);
+route.use("/:maTinDang/renewal", protectedRoute, renewalRoute);
 route.get("/:maTinDang", fetchDetailPost);
 route.put(
   "/:maTinDang",
   protectedRoute,
   requirePostOwner,
+  (req, res, next) => {
+    const { trangThai, ngayHetHan } = req.existingPost;
+    if (trangThai === "HET_HAN" || (ngayHetHan && ngayHetHan <= new Date()))
+      return res
+        .status(409)
+        .json({
+          message:
+            "Tin đã hết hạn. Vui lòng đăng tin mới nếu muốn thay đổi nội dung.",
+        });
+    return next();
+  },
   uploadPostImages,
   validateUpdatePost,
   updatePost,

@@ -185,27 +185,30 @@ export default function ManagerPostEditor({
                   }));
                 }}
               />
-              {fields.map(({ name, label, value, required = true, ...props }) => (
-                <label key={name} className="block text-sm font-semibold">
-                  {label} {required && <span className="text-red-500">*</span>}
-                  <Input
-                    name={name}
-                    defaultValue={value}
-                    required={required}
-                    {...props}
-                    aria-invalid={!!fieldErrors[name]}
-                    className="mt-2 rounded-full text-sm font-normal md:text-sm h-12 shadow-sm border border-[#ccc]"
-                  />
-                  {fieldErrors[name] && (
-                    <span
-                      role="alert"
-                      className="mt-1 block text-xs font-normal text-red-600"
-                    >
-                      {fieldErrors[name]}
-                    </span>
-                  )}
-                </label>
-              ))}
+              {fields.map(
+                ({ name, label, value, required = true, ...props }) => (
+                  <label key={name} className="block text-sm font-semibold">
+                    {label}{" "}
+                    {required && <span className="text-red-500">*</span>}
+                    <Input
+                      name={name}
+                      defaultValue={value}
+                      required={required}
+                      {...props}
+                      aria-invalid={!!fieldErrors[name]}
+                      className="mt-2 rounded-full text-sm font-normal md:text-sm h-12 shadow-sm border border-[#ccc]"
+                    />
+                    {fieldErrors[name] && (
+                      <span
+                        role="alert"
+                        className="mt-1 block text-xs font-normal text-red-600"
+                      >
+                        {fieldErrors[name]}
+                      </span>
+                    )}
+                  </label>
+                ),
+              )}
               <label className="block text-sm font-semibold">
                 Mô tả <span className="text-red-500">*</span>
                 <textarea

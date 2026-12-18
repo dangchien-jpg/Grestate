@@ -2,7 +2,6 @@ import api from "@/lib/axios";
 import type { VerificationSummary } from "@/types/post";
 
 type Submission = {
-  maGiayTo: number;
   hoSoPhapLy: File[];
   batDongSan: File[];
   ghiChuNguoiGui: string;
@@ -20,7 +19,7 @@ export const verificationLabels = {
 } satisfies Record<VerificationSummary["trangThai"], string>;
 
 export type PendingVerification = {
-  minhChungs: { giayTo: { tenGiayTo: string } | null }[];
+  minhChungs: { giayTo: { tenGiayTo: string } | null; moTa: string | null }[];
   maYeuCau: number;
   maTinDang: number;
   ngayGui: string;
@@ -64,7 +63,6 @@ export const verifyPostService = {
     ).data.yeuCau,
   submit: async (postId: number, evidence: Submission) => {
     const form = new FormData();
-    form.append("maGiayTo", String(evidence.maGiayTo));
     if (evidence.ghiChuNguoiGui.trim())
       form.append("ghiChuNguoiGui", evidence.ghiChuNguoiGui.trim());
     evidence.hoSoPhapLy.forEach((file) => form.append("hoSoPhapLy", file));

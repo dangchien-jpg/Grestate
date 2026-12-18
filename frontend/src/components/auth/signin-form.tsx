@@ -177,7 +177,7 @@ export function SigninForm({
                   <Button
                     variant="outline"
                     type="button"
-                    className="rounded-full bg-white h-10 mt-4 mb-4 border border-[#ccc]"
+                    className="rounded-full bg-white h-11 mt-4 mb-4 border border-[#ccc]"
                   >
                     <img
                       src="/google.png"
@@ -190,7 +190,7 @@ export function SigninForm({
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="cursor-pointer rounded-full h-12 text-sm font-semibold"
+                  className="cursor-pointer rounded-full h-11 text-sm font-semibold"
                 >
                   Đăng nhập
                 </Button>

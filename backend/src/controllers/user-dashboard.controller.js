@@ -74,6 +74,9 @@ const orderFields = {
   goiTinDang: { select: { maGoi: true, tenGoi: true } },
   soTienThanhToan: true,
   ngayThanhToan: true,
+  loaiDonHang: true,
+  ngayBatDau: true,
+  ngayKetThuc: true,
   trangThai: true,
   luotMienPhi: true,
 };

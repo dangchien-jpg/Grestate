@@ -12,6 +12,7 @@ import {
   ListChecks,
   LoaderCircle,
   Pencil,
+  RefreshCw,
   Trash2,
   ExternalLink,
   MapPin,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
+import RenewalDialog from "./renewal-dialog";
 import { postService } from "@/services/postService";
 import { useAuthStore } from "@/stores/authStore";
 import { usePostStore } from "@/stores/postStore";
@@ -154,6 +156,7 @@ function PostCard({
     .filter(Boolean)
     .join(", ");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const expired = post.trangThai === "HET_HAN";
   function viewPost(content: React.ReactNode, className: string) {
     return post.trangThai === "DA_DUYET" ? (
       <Link to={getPostUrl(post)} className={className}>
@@ -321,8 +324,8 @@ function PostCard({
               type="button"
               onClick={onEdit}
               disabled={deleting}
-              aria-label={`Chỉnh sửa tin: ${post.tieuDe}`}
-              title="Chỉnh sửa tin đăng"
+              aria-label={(expired ? "Gia hạn tin " : "Chỉnh sửa tin ") + post.tieuDe}
+              title={expired ? "Gia hạn tin đăng" : "Chỉnh sửa tin đăng"}
               className="
                   inline-flex h-9 items-center justify-center gap-2 rounded-sm 
                    bg-card px-3 text-xs font-medium text-primary
@@ -331,8 +334,8 @@ function PostCard({
                   disabled:opacity-50 cursor-pointer
                 "
             >
-              <Pencil aria-hidden="true" className="size-3.5" />
-              Chỉnh sửa
+              {expired ? <><RefreshCw aria-hidden="true" className="size-3.5" /> Gia hạn</>
+                : <><Pencil aria-hidden="true" className="size-3.5" /> Chỉnh sửa</>}
             </button>
             <DropdownMenu>
               <DropdownMenuTrigger>
@@ -424,6 +427,7 @@ export default function ManagerPostCard() {
   const onlyPending = status === "VERIFY" && params.get("pending") === "1";
   const setStatus = (tab: string) => setParams(tab === "ALL" ? {} : { tab });
   const [editing, setEditing] = useState<TinDangDanhSach | null>(null);
+  const [renewing, setRenewing] = useState<TinDangDanhSach | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TinDangDanhSach | null>(
     null,
   );
@@ -730,7 +734,7 @@ export default function ManagerPostCard() {
                   )
                 }
                 onVisibilityChange={() => void changeVisibility(post)}
-                onEdit={() => setEditing(post)}
+                onEdit={() => post.trangThai === "HET_HAN" ? setRenewing(post) : setEditing(post)}
                 onDelete={() => {
                   setDeleteTarget(post);
                 }}
@@ -791,6 +795,17 @@ export default function ManagerPostCard() {
             </Dialog.Popup>
           </Dialog.Portal>
         </Dialog.Root>
+      )}
+      {renewing && renewing.maNguoiDung === userId && (
+        <RenewalDialog
+          key={renewing.maTinDang}
+          id={renewing.maTinDang}
+          onClose={() => setRenewing(null)}
+          onRenewed={() => {
+            setRenewing(null);
+            setRetry((n) => n + 1);
+          }}
+        />
       )}
       {editing && editing.maNguoiDung === userId && (
         <ManagerPostEditor

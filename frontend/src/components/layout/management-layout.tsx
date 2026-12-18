@@ -21,7 +21,7 @@ export default function ManagementLayout({
         <UserSidebar key={user?.maNguoiDung} />
         <main className="min-w-0 flex-1 has-[>:is(.user-dashboard,.manager-posts)]:flex has-[>:is(.user-dashboard,.manager-posts)]:flex-col">
           <header className="border-b border-border bg-card">
-            <div className="mx-auto flex items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-5">
+            <div className="mx-auto flex items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-5">
               <div className="flex items-center gap-2 text-sm font-semibold sm:text-sm">
                 <Link
                   to="/"

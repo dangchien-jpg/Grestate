@@ -31,6 +31,7 @@ export const acceptPost = async (req, res) => {
       if (listing.trangThai !== pending.trangThai) return { status: 409 };
       // Tin cũ chưa có gói dùng thời hạn mặc định trước đây.
       let days = 15;
+      let initialOrderId = null;
       if (listing.maGoiTinDang !== null) {
         const paid = await tx.donHang.findFirst({
           where: {
@@ -38,12 +39,14 @@ export const acceptPost = async (req, res) => {
             maNguoiDung: listing.maNguoiDung,
             maGoiTinDang: listing.maGoiTinDang,
             trangThai: "DA_THANH_TOAN",
+            ...(listing.ngayHetHan === null && { loaiDonHang: "DANG_MOI" }),
           },
           orderBy: { maDonHang: "desc" },
-          select: { soNgay: true },
+          select: { maDonHang: true, soNgay: true, loaiDonHang: true },
         });
         if (!paid?.soNgay) return { status: 409, message: "Tin chưa hoàn tất thanh toán" };
         days = paid.soNgay;
+        if (paid.loaiDonHang === "DANG_MOI") initialOrderId = paid.maDonHang;
       }
       const ngayDang = new Date();
       if (listing.ngayHetHan && listing.ngayHetHan <= ngayDang) {
@@ -55,6 +58,17 @@ export const acceptPost = async (req, res) => {
         where: { ...pending, ngayHetHan: null },
         data: { ...approval, ngayHetHan },
       });
+      if (updated.count === 1 && initialOrderId !== null) {
+        await tx.donHang.update({
+          where: {
+            maDonHang: initialOrderId,
+            trangThai: "DA_THANH_TOAN",
+            ngayBatDau: null,
+            ngayKetThuc: null,
+          },
+          data: { ngayBatDau: ngayDang, ngayKetThuc: ngayHetHan },
+        });
+      }
       if (updated.count === 0) {
         updated = await tx.tinDang.updateMany({
           where: { ...pending, ngayHetHan: { not: null } },
@@ -98,6 +112,9 @@ export const acceptPost = async (req, res) => {
       history: result.history,
     });
   } catch (error) {
+    if (error.code === "P2025") {
+      return res.status(409).json({ message: "Đơn hàng đã thay đổi hoặc đã có thời hạn" });
+    }
     console.error(error);
     return res.status(500).json({ message: "Kiểm duyệt tin đăng thất bại" });
   }

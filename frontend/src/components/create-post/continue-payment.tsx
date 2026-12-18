@@ -10,7 +10,11 @@ export default function ContinuePayment({
   info,
   onClose,
   onPaid,
+  title = "Thanh toán đăng tin",
+  checkStatus = paymentService.getPaymentStatus,
 }: {
+  title?: string;
+  checkStatus?: typeof paymentService.getPaymentStatus;
   info: PaymentInfo;
   onClose: () => void;
   onPaid: () => void;
@@ -25,7 +29,7 @@ export default function ContinuePayment({
     let timer: ReturnType<typeof setTimeout>;
     const check = async () => {
       try {
-        const { paid } = await paymentService.getPaymentStatus(
+        const { paid } = await checkStatus(
           info.order.maGoiTinDang,
           info.order.maThanhToan,
         );
@@ -53,7 +57,7 @@ export default function ContinuePayment({
       stopped = true;
       clearTimeout(timer);
     };
-  }, [info]);
+  }, [info, checkStatus]);
 
   return (
     <Dialog.Root
@@ -67,7 +71,7 @@ export default function ContinuePayment({
         <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[92dvh] w-[min(94vw,48rem)] -translate-x-1/2 -translate-y-1/2 space-y-4 overflow-y-auto rounded-xl bg-white p-4 text-sm shadow-xl sm:p-6">
           <div className="flex items-center justify-between border-b pb-3">
             <Dialog.Title className="text-lg font-semibold">
-              Thanh toán đăng tin
+              {title}
             </Dialog.Title>
             <Dialog.Close
               aria-label="Đóng"

@@ -6,20 +6,8 @@ import { toast } from "sonner";
 import Backdrop from "@/components/backdrop/backdrop";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { legalDocumentService } from "@/services/legalDocumentService";
 import { verifyPostService } from "@/services/verifyPostService";
-import type {
-  GiayToPhapLy,
-  TinDangDanhSach,
-  VerificationSummary,
-} from "@/types/post";
+import type { TinDangDanhSach, VerificationSummary } from "@/types/post";
 
 const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 const propertyTypes = [
@@ -130,7 +118,7 @@ function EvidencePicker({
         <Button
           type="button"
           variant="outline"
-          className="h-10"
+          className="h-10 bg-white rounded-sm shadow-sm border-[#aaa]"
           onClick={() => input.current?.click()}
         >
           <Upload />
@@ -166,41 +154,20 @@ function EvidenceForm({
   pending: boolean;
   setPending: (value: boolean) => void;
 }) {
-  const [documents, setDocuments] = useState<GiayToPhapLy[]>([]);
-  const [documentId, setDocumentId] = useState(post.maGiayTo);
+  const documentName =
+    post.giayToPhapLy?.tenGiayTo ?? post.giayToPhapLyKhac?.trim();
   const [legalFiles, setLegalFiles] = useState<File[]>([]);
   const [propertyFiles, setPropertyFiles] = useState<File[]>([]);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  const [catalogState, setCatalogState] = useState<
-    "loading" | "ready" | "failed"
-  >("loading");
-  const [retry, setRetry] = useState(0);
   const lock = useRef(false);
-  useEffect(() => {
-    const controller = new AbortController();
-    legalDocumentService
-      .fetchLegalDocuments(controller.signal)
-      .then((items) => {
-        if (controller.signal.aborted) return;
-        setDocuments(items);
-        setDocumentId((current) =>
-          items.some((d) => d.maGiayTo === current) ? current : null,
-        );
-        setCatalogState("ready");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setCatalogState("failed");
-      });
-    return () => controller.abort();
-  }, [retry]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (lock.current) return;
     const files = [...legalFiles, ...propertyFiles];
-    if (!documentId || !legalFiles.length || !propertyFiles.length) {
-      setError("Chọn loại giấy tờ và thêm minh chứng vào cả hai nhóm.");
+    if (!documentName || !legalFiles.length || !propertyFiles.length) {
+      setError("Tin cần có thông tin giấy tờ và minh chứng ở cả hai nhóm.");
       return;
     }
     if (legalFiles.length > 6 || propertyFiles.length > 6 || files.length > 8) {
@@ -223,7 +190,6 @@ function EvidenceForm({
     setError("");
     try {
       const request = await verifyPostService.submit(post.maTinDang, {
-        maGiayTo: documentId,
         hoSoPhapLy: legalFiles,
         batDongSan: propertyFiles,
         ghiChuNguoiGui: note,
@@ -251,50 +217,9 @@ function EvidenceForm({
       <fieldset disabled={pending} className="space-y-4">
         <div>
           <p className="mb-1 font-medium">Loại giấy tờ pháp lý</p>
-          <Select
-            value={documentId}
-            onValueChange={setDocumentId}
-            disabled={pending || !documents.length}
-            items={documents.map((d) => ({
-              value: d.maGiayTo,
-              label: d.tenGiayTo,
-            }))}
-          >
-            <SelectTrigger
-              aria-label="Loại giấy tờ pháp lý"
-              className="h-11 rounded-sm pl-3"
-            >
-              <SelectValue placeholder="Chọn loại giấy tờ" />
-            </SelectTrigger>
-            <SelectContent>
-              {documents.map((d) => (
-                <SelectItem key={d.maGiayTo} value={d.maGiayTo}>
-                  {d.tenGiayTo}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {catalogState === "loading" && (
-            <p role="status">Đang tải danh mục…</p>
-          )}
-          {catalogState === "failed" && (
-            <p role="alert">
-              Không tải được danh mục.{" "}
-              <Button
-                type="button"
-                variant="link"
-                onClick={() => {
-                  setCatalogState("loading");
-                  setRetry((n) => n + 1);
-                }}
-              >
-                Thử lại
-              </Button>
-            </p>
-          )}
-          {catalogState === "ready" && !documents.length && (
-            <p>Chưa có loại giấy tờ để chọn.</p>
-          )}
+          <p className="rounded-sm border bg-[#eee] px-3 py-2.5  break-words">
+            {documentName || "Tin đăng chưa có thông tin giấy tờ pháp lý."}
+          </p>
         </div>
         <EvidencePicker
           title="Ảnh giấy tờ pháp lý"
@@ -322,7 +247,7 @@ function EvidenceForm({
         <label className="block font-medium">
           Ghi chú (không bắt buộc)
           <textarea
-            className="mt-1 block w-full rounded-sm border p-2 font-normal"
+            className="mt-1 block w-full rounded-sm border border-[#aaa] p-2 font-normal"
             rows={2}
             maxLength={2000}
             value={note}
@@ -341,10 +266,7 @@ function EvidenceForm({
         >
           Hủy
         </Dialog.Close>
-        <Button
-          type="submit"
-          disabled={pending || !documentId || catalogState !== "ready"}
-        >
+        <Button type="submit" disabled={pending || !documentName}>
           {pending ? "Đang gửi minh chứng…" : "Gửi yêu cầu xác thực"}
         </Button>
       </div>

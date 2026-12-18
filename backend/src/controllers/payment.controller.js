@@ -47,7 +47,7 @@ export const getPostingBenefits = async (req, res) => {
   }
 };
 
-const getConfig = () => {
+export const getConfig = () => {
   const bank = process.env.SEPAY_BANK_CODE?.trim();
   const account = process.env.SEPAY_ACCOUNT_NUMBER?.trim();
   const key = process.env.SEPAY_WEBHOOK_API_KEY?.trim();
@@ -92,28 +92,31 @@ export const getPaymentInfo = async (req, res) => {
     if (!order)
       return res.status(404).json({ message: "Gói tin không khả dụng" });
     res.set("Cache-Control", "no-store");
-    const bankCode =
-      config.bank.toUpperCase() === "MB" ? "MBBank" : config.bank;
-    const description = "Thanh toan don hang " + order.maThanhToan;
-    const params = new URLSearchParams({
-      acc: config.account,
-      bank: bankCode,
-      amount: String(order.soTienThanhToan),
-      des: description,
-      template: "compact",
-    });
-    return res.json({
-      order,
-      bankCode,
-      description,
-      accountName: process.env.SEPAY_ACCOUNT_NAME?.trim() || null,
-      accountNumber: config.account,
-      testMode: config.test,
-      qrUrl: "https://vietqr.app/img?" + params,
-    });
+    return res.json(buildPaymentInfo(config, order));
   } catch (error) {
     return paymentError(res, error);
   }
+};
+
+export const buildPaymentInfo = (config, order) => {
+  const bankCode = config.bank.toUpperCase() === "MB" ? "MBBank" : config.bank;
+  const description = "Thanh toan don hang " + order.maThanhToan;
+  const params = new URLSearchParams({
+    acc: config.account,
+    bank: bankCode,
+    amount: String(order.soTienThanhToan),
+    des: description,
+    template: "compact",
+  });
+  return {
+    order,
+    bankCode,
+    description,
+    accountName: process.env.SEPAY_ACCOUNT_NAME?.trim() || null,
+    accountNumber: config.account,
+    testMode: config.test,
+    qrUrl: "https://vietqr.app/img?" + params,
+  };
 };
 
 export const getPaymentStatus = async (req, res) => {

@@ -252,7 +252,7 @@ export function SignupForm({
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="cursor-pointer rounded-full h-12 text-sm font-bold"
+                  className="cursor-pointer rounded-full h-11 text-sm font-bold"
                 >
                   Tiếp tục
                 </Button>

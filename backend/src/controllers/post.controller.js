@@ -399,6 +399,8 @@ export const updatePost = async (req, res) => {
         maTinDang: req.existingPost.maTinDang,
         maNguoiDung: req.user.maNguoiDung,
         deletedAt: null,
+        trangThai: { not: "HET_HAN" },
+        OR: [{ ngayHetHan: null }, { ngayHetHan: { gt: new Date() } }],
       },
       data: {
         ...req.postData,

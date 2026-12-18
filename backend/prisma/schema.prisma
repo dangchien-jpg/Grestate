@@ -425,6 +425,11 @@ enum TrangThaiDonHang {
   DA_HOAN_TIEN
 }
 
+enum LoaiDonHang {
+  DANG_MOI
+  GIA_HAN
+}
+
 model DonHang {
   maDonHang       Int              @id @default(autoincrement())
   maThanhToan     String           @unique @db.VarChar(50)
@@ -437,6 +442,9 @@ model DonHang {
   giamGia         Int              @default(0) @db.UnsignedInt
   soTienThanhToan Int              @db.UnsignedInt
   soNgay          Int              @db.UnsignedSmallInt
+  loaiDonHang     LoaiDonHang      @default(DANG_MOI)
+  ngayBatDau      DateTime?        @db.DateTime(0)
+  ngayKetThuc     DateTime?        @db.DateTime(0)
   trangThai       TrangThaiDonHang @default(DA_THANH_TOAN)
   ngayThanhToan   DateTime?        @db.DateTime(0)
   createdAt       DateTime         @default(now()) @db.DateTime(0)

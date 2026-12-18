@@ -36,6 +36,8 @@ const postFields = {
   trangThai: true,
   deletedAt: true,
   phienBanXacThuc: true,
+  maGiayTo: true,
+  giayToPhapLyKhac: true,
 };
 const visible = (post) => {
   return post && !post.deletedAt && post.trangThai === "DA_DUYET";
@@ -45,13 +47,12 @@ export const submitVerification = async (req, res) => {
   const uploaded = [];
   let request;
   try {
-    if (!validId(req.params.maTinDang) || !validId(req.body.maGiayTo)) {
+    if (!validId(req.params.maTinDang)) {
       return res
         .status(400)
-        .json({ message: "Mã tin đăng hoặc mã giấy tờ không hợp lệ" });
+        .json({ message: "Mã tin đăng không hợp lệ" });
     }
     const maTinDang = Number(req.params.maTinDang);
-    const maGiayTo = Number(req.body.maGiayTo);
     const maNguoiYeuCau = req.user.maNguoiDung;
     const note = req.body.ghiChuNguoiGui;
     if (
@@ -84,14 +85,14 @@ export const submitVerification = async (req, res) => {
       return res
         .status(403)
         .json({ message: "Chỉ chủ tin được yêu cầu xác thực" });
-    const document = await prisma.giayToPhapLy.findFirst({
-      where: { maGiayTo, deletedAt: null },
-      select: { maGiayTo: true },
-    });
-    if (!document)
+    const { maGiayTo, giayToPhapLyKhac } = post;
+    if (!maGiayTo && !giayToPhapLyKhac?.trim())
       return res
         .status(400)
-        .json({ message: "Loại giấy tờ không tồn tại hoặc đã ngừng sử dụng" });
+        .json({ message: "Tin đăng chưa có thông tin giấy tờ pháp lý" });
+    if (req.body.maGiayTo !== undefined &&
+        (!validId(req.body.maGiayTo) || Number(req.body.maGiayTo) !== maGiayTo))
+      return res.status(400).json({ message: "Giấy tờ không khớp với tin đăng" });
 
     const existing = {
       maTinDang,
@@ -133,6 +134,7 @@ export const submitVerification = async (req, res) => {
         nhomMinhChung: isLegal ? "HO_SO_PHAP_LY" : "BAT_DONG_SAN_THUC_TE",
         loaiTep: asset.resource_type === "video" ? "VIDEO" : "ANH",
         maGiayTo: isLegal ? maGiayTo : null,
+        moTa: isLegal && !maGiayTo ? giayToPhapLyKhac.trim() : null,
         maTepCloudinary: asset.public_id,
         dinhDangTep: asset.format,
         dungLuongByte: BigInt(asset.bytes),
@@ -148,6 +150,8 @@ export const submitVerification = async (req, res) => {
         if (
           !visible(current) ||
           current.maNguoiDung !== maNguoiYeuCau ||
+          current.maGiayTo !== maGiayTo ||
+          current.giayToPhapLyKhac !== giayToPhapLyKhac ||
           current.phienBanXacThuc !== post.phienBanXacThuc
         ) {
           throw conflict(
@@ -311,10 +315,10 @@ export const listPendingVerifications = async (req, res) => {
       where: { trangThai }, orderBy: [{ ngayGui: "asc" }, { maYeuCau: "asc" }], select: {
         ...queueFields,
         minhChungs: {
-          where: { nhomMinhChung: "HO_SO_PHAP_LY", maGiayTo: { not: null } },
+          where: { nhomMinhChung: "HO_SO_PHAP_LY" },
           orderBy: { thuTuHienThi: "asc" },
           take: 1,
-          select: { giayTo: { select: { tenGiayTo: true } } },
+          select: { moTa: true, giayTo: { select: { tenGiayTo: true } } },
         },
       },
     });

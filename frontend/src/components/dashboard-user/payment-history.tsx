@@ -61,7 +61,13 @@ function Detail({ id }: { id: number }) {
                     "Gói đăng tin",
                     order.goiTinDang.tenGoi + " · " + order.soNgay + " ngày",
                   ],
+                  [
+                    "Loại đơn hàng",
+                    order.loaiDonHang === "GIA_HAN" ? "Gia hạn" : "Đăng mới",
+                  ],
                   ["Ngày giao dịch", date(order.ngayThanhToan)],
+                  ["Bắt đầu hiển thị", date(order.ngayBatDau)],
+                  ["Kết thúc hiển thị", date(order.ngayKetThuc)],
                   ["Mã thanh toán", code(order)],
                   ["Giá gốc", money(order.giaGoc)],
                   ["Giảm giá", money(order.giamGia)],
@@ -179,7 +185,7 @@ export default function PaymentHistory() {
               <>
                 <div className="hidden grid-cols-[1.6fr_1fr_1fr_1.3fr_1fr_auto] gap-3  bg-[#eee] px-3 py-3 text-xs font-medium  lg:grid">
                   <span>Mã thanh toán</span>
-                  <span>Gói / Mã tin</span>
+                  <span>Gói</span>
                   <span>Số tiền</span>
                   <span>Ngày giao dịch</span>
                   <span>Trạng thái</span>
@@ -195,7 +201,12 @@ export default function PaymentHistory() {
                         {code(order)}
                       </span>
                       <span className="col-start-1 row-start-2 lg:col-auto lg:row-auto">
-                        {order.goiTinDang.tenGoi} · #{order.maTinDang}
+                        {order.goiTinDang.tenGoi}
+                        <span className="block text-xs italic">
+                          {order.loaiDonHang === "GIA_HAN"
+                            ? "Gia hạn"
+                            : "Đăng mới"}
+                        </span>
                       </span>
                       <strong className="col-start-2 row-start-1 text-right font-semibold lg:col-auto lg:row-auto lg:text-left">
                         {money(order.soTienThanhToan)}
