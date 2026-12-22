@@ -3,6 +3,8 @@ import AuthorContact from "@/components/contact/author-contact";
 import { getPostId, getPostUrl } from "@/lib/post-url";
 import ReportForm from "@/components/report/report-form";
 import { useEffect, useState } from "react";
+import { isAxiosError } from "axios";
+import DetailPageSkeleton from "@/components/skeleton/detail-page-skeleton";
 import PostGallery from "@/components/property/post-gallery";
 import { formatPrice } from "@/lib/format-price";
 import {
@@ -44,19 +46,33 @@ const DetailPage = () => {
   const post = usePostStore((state) => state.post);
   const [request, setRequest] = useState<{
     id: number;
-    result: "ready" | "error";
+    result: "ready" | "error" | "missing";
   } | null>(null);
 
   useEffect(() => {
     if (!Number.isSafeInteger(id) || id <= 0) return;
 
     let active = true;
+    let retry: number | undefined;
+    let delay = 3000;
     const loadPost = async () => {
+      window.clearTimeout(retry);
+      window.removeEventListener("online", loadPost);
       try {
         await fetchDetailPost(id);
         if (active) setRequest({ id, result: "ready" });
-      } catch {
-        if (active) setRequest({ id, result: "error" });
+      } catch (error) {
+        if (!active) return;
+        if (isAxiosError(error) && !error.response) {
+          window.addEventListener("online", loadPost);
+          if (navigator.onLine) {
+            retry = window.setTimeout(loadPost, delay);
+            delay = Math.min(delay * 2, 60000);
+          }
+          return;
+        }
+        const missing = isAxiosError(error) && error.response?.status === 404;
+        setRequest({ id, result: missing ? "missing" : "error" });
       }
     };
 
@@ -64,6 +80,8 @@ const DetailPage = () => {
 
     return () => {
       active = false;
+      window.clearTimeout(retry);
+      window.removeEventListener("online", loadPost);
     };
   }, [id, fetchDetailPost]);
 
@@ -72,14 +90,14 @@ const DetailPage = () => {
   }
 
   if (request?.id !== id) {
-    return <p role="status">Đang tải tin đăng...</p>;
+    return <DetailPageSkeleton />;
   }
 
   if (request.result === "error") {
     return <p role="alert">Không thể tải tin đăng. Vui lòng thử lại sau.</p>;
   }
 
-  if (!post || post.maTinDang !== id) {
+  if (request.result === "missing" || !post || post.maTinDang !== id) {
     return <p>Không tìm thấy tin đăng.</p>;
   }
   const canonicalUrl = getPostUrl(post);

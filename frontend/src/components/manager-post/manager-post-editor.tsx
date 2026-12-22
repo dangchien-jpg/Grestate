@@ -1,6 +1,10 @@
 import LegalDocumentField from "@/components/create-post/legal-document-field";
 import { useLegalDocumentStore } from "@/stores/legalDocumentStore";
-import { useEffect, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useState, type FormEvent } from "react";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { useLocationStore } from "@/stores/locationStore";
+import { locationService } from "@/services/locationService";
+import type { PhuongXa } from "@/types/post";
 import { Dialog } from "@base-ui/react/dialog";
 import { isAxiosError } from "axios";
 import { LoaderCircle, X } from "lucide-react";
@@ -19,6 +23,30 @@ export default function ManagerPostEditor({
   onUpdated: (post: TinDangDanhSach) => void;
 }) {
   const [documentId, setDocumentId] = useState(post.maGiayTo);
+  const provinces = useLocationStore((state) => state.provinces);
+  const fetchProvinces = useLocationStore((state) => state.fetchProvinces);
+  const [provinceCode, setProvinceCode] = useState(post.phuongXa.maTinhThanh);
+  const [wardId, setWardId] = useState<number | null>(post.maPhuongXa);
+  const [wards, setWards] = useState<PhuongXa[]>([post.phuongXa]);
+  useEffect(() => {
+    if (!provinces.length) {
+      fetchProvinces().catch(() => toast.error("Không thể tải tỉnh/thành phố"));
+    }
+  }, [fetchProvinces, provinces.length]);
+
+  useEffect(() => {
+    if (!provinceCode) return;
+    let active = true;
+    locationService.fetchWardsByProvince(provinceCode).then(
+      (data: PhuongXa[]) => {
+        if (active) setWards(data);
+      },
+      () => {
+        if (active) toast.error("Không thể tải phường/xã");
+      },
+    );
+    return () => { active = false; };
+  }, [provinceCode]);
   const [custom, setCustom] = useState(post.giayToPhapLyKhac ?? null);
   const fetchDocuments = useLegalDocumentStore(
     (state) => state.fetchLegalDocument,
@@ -35,6 +63,14 @@ export default function ManagerPostEditor({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
+    if (!provinceCode || !wardId) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        provinceCode: provinceCode ? "" : "Vui lòng chọn tỉnh/thành phố",
+        wardId: "Vui lòng chọn phường/xã",
+      }));
+      return;
+    }
     const edited = Object.fromEntries(new FormData(event.currentTarget));
     setSaving(true);
     setError("");
@@ -43,8 +79,6 @@ export default function ManagerPostEditor({
       categoryId: post.maLoaiBatDongSan,
       legalDocumentId: documentId,
       giayToPhapLyKhac: custom,
-      provinceCode: post.phuongXa.maTinhThanh,
-      wardId: post.maPhuongXa,
       bedrooms: post.soPhongNgu,
       bathrooms: post.soPhongTam,
       floors: post.soTang,
@@ -53,9 +87,11 @@ export default function ManagerPostEditor({
       noiThat: post.noiThat,
       matTien: post.matTien,
       matDuong: post.matDuong,
-      viDo: post.viDo,
-      kinhDo: post.kinhDo,
+      viDo: wardId === post.maPhuongXa ? post.viDo : null,
+      kinhDo: wardId === post.maPhuongXa ? post.kinhDo : null,
       ...edited,
+      provinceCode,
+      wardId,
     };
     const formData = new FormData();
     formData.append("data", JSON.stringify(payload));
@@ -187,7 +223,61 @@ export default function ManagerPostEditor({
               />
               {fields.map(
                 ({ name, label, value, required = true, ...props }) => (
-                  <label key={name} className="block text-sm font-semibold">
+                  <Fragment key={name}>
+                  {name === "address" && (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="min-w-0 space-y-2">
+                        <label htmlFor="edit-province" className="text-sm font-semibold">
+                          Tỉnh/Thành phố <span className="text-red-500">*</span>
+                        </label>
+                        <SearchableSelect
+                          id="edit-province"
+                          name="provinceCode"
+                          className="rounded-full border-[#ccc]"
+                          value={provinceCode}
+                          options={(provinces.length ? provinces : [post.phuongXa.tinhThanh]).map(p => ({
+                            value: p.maTinhThanh, label: p.tenTinhThanh,
+                          }))}
+                          placeholder="Chọn tỉnh/thành phố"
+                          searchLabel="Tìm tỉnh/thành phố"
+                          emptyMessage="Không có tỉnh/thành phố"
+                          disabled={saving}
+                          invalid={!!fieldErrors.provinceCode}
+                          onValueChange={(code) => {
+                            if (code === provinceCode) return;
+                            setProvinceCode(code ?? "");
+                            setWardId(null);
+                            setWards([]);
+                            setFieldErrors(prev => ({ ...prev, provinceCode: "", wardId: "" }));
+                          }}
+                        />
+                        {fieldErrors.provinceCode && <p role="alert" className="text-xs text-red-600">{fieldErrors.provinceCode}</p>}
+                      </div>
+                      <div className="min-w-0 space-y-2">
+                        <label htmlFor="edit-ward" className="text-sm font-semibold">
+                          Phường/Xã <span className="text-red-500">*</span>
+                        </label>
+                        <SearchableSelect
+                          id="edit-ward"
+                          name="wardId"
+                          className="rounded-full border-[#ccc]"
+                          value={wardId}
+                          options={wards.map(w => ({ value: w.maPhuongXa, label: w.tenPhuongXa }))}
+                          placeholder="Chọn phường/xã"
+                          searchLabel="Tìm phường/xã"
+                          emptyMessage="Không có phường/xã"
+                          disabled={saving || !provinceCode}
+                          invalid={!!fieldErrors.wardId}
+                          onValueChange={(id) => {
+                            setWardId(id);
+                            setFieldErrors(prev => ({ ...prev, wardId: "" }));
+                          }}
+                        />
+                        {fieldErrors.wardId && <p role="alert" className="text-xs text-red-600">{fieldErrors.wardId}</p>}
+                      </div>
+                    </div>
+                  )}
+                  <label className="block text-sm font-semibold">
                     {label}{" "}
                     {required && <span className="text-red-500">*</span>}
                     <Input
@@ -207,6 +297,7 @@ export default function ManagerPostEditor({
                       </span>
                     )}
                   </label>
+                  </Fragment>
                 ),
               )}
               <label className="block text-sm font-semibold">

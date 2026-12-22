@@ -38,7 +38,12 @@ export type VerificationDetail = Omit<PendingVerification, "minhChungs" | "tinDa
   trangThai: VerificationSummary["trangThai"];
   lyDoXuLy: string | null;
   ghiChuNguoiGui: string | null;
-  tinDang: { daXacThuc?: boolean; tieuDe: string; diaChiChiTiet: string };
+  tinDang: {
+    daXacThuc?: boolean;
+    tieuDe: string;
+    diaChiChiTiet: string;
+    hinhAnhTinDangs: { hinhAnhUrl: string }[];
+  };
   coTheXacThuc: boolean;
   minhChungs: {
     maMinhChung: number;

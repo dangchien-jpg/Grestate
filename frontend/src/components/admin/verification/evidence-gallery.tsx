@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { FileText, Images, RotateCw } from "lucide-react";
+import { Dialog } from "@base-ui/react/dialog";
+import { FileText, Images, RotateCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { VerificationDetail } from "@/services/verifyPostService";
 
@@ -21,12 +22,12 @@ export default function EvidenceGallery({
   const list = files.filter((file) => file.nhomMinhChung === group);
   return (
     <section className="min-w-0  bg-white">
-      <div className="flex items-center justify-between border-b px-4 py-4">
+      <div className="flex items-center justify-between border-b px-6 py-4">
         <h2 className="font-bold">Minh chứng đã gửi</h2>
         <span className="text-sm">{files.length} tệp</span>
       </div>
       <div
-        className="flex flex-wrap gap-2 p-4"
+        className="flex flex-wrap gap-2 p-6"
         role="group"
         aria-label="Nhóm minh chứng"
       >
@@ -44,7 +45,7 @@ export default function EvidenceGallery({
         ))}
       </div>
       {list.length > 0 ? (
-        <div className="flex flex-wrap items-start gap-x-3 gap-y-4 px-4 pb-4">
+        <div className="flex flex-wrap items-start gap-x-3 gap-y-4 px-6 pb-4">
           {list.map((file) => (
             <EvidenceItem
               key={file.maMinhChung + ":" + file.url}
@@ -93,13 +94,47 @@ function EvidenceItem({ file, reload }: { file: File; reload: () => void }) {
           className="block aspect-video w-64 max-w-full rounded-sm bg-black object-contain"
         />
       ) : (
-        <img
-          src={file.url}
-          alt={caption}
-          loading="lazy"
-          onError={() => setBroken(true)}
-          className="block h-auto max-h-52 w-auto max-w-full rounded-sm border bg-slate-50 object-contain"
-        />
+        <Dialog.Root>
+          <Dialog.Trigger
+            aria-label={`Xem toàn màn hình: ${caption}`}
+            className="block max-w-full cursor-zoom-in rounded-sm focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <img
+              src={file.url}
+              alt={caption}
+              loading="lazy"
+              onError={() => setBroken(true)}
+              className="block h-auto max-h-52 w-auto max-w-full rounded-sm border bg-slate-50 object-contain"
+            />
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Backdrop className="fixed inset-0 z-[100] bg-black/90" />
+            <Dialog.Popup className="fixed inset-0 z-[101] flex h-dvh flex-col text-white outline-none">
+              <div className="flex items-center justify-between gap-4 px-4 py-2">
+                <Dialog.Title className="truncate text-sm font-medium">
+                  {caption}
+                </Dialog.Title>
+                <Dialog.Close
+                  aria-label="Đóng ảnh"
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white/10 hover:bg-white/20"
+                >
+                  <X className="size-6" />
+                </Dialog.Close>
+              </div>
+              <Dialog.Close
+                aria-label="Thu nhỏ ảnh"
+                className="min-h-0 flex-1 cursor-zoom-out px-2 pb-4"
+              >
+                <img
+                  src={file.url}
+                  alt={caption}
+                  className="size-full object-contain"
+                  onError={() => setBroken(true)}
+                />
+              </Dialog.Close>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
       )}
       <figcaption className="mt-2 break-words text-sm font-medium">
         {caption}

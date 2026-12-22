@@ -360,7 +360,16 @@ export const getPendingVerification = async (req, res) => {
       where: { maYeuCau: Number(req.params.maYeuCau) },
       select: {
         ...queueFields, trangThai: true, lyDoXuLy: true, ghiChuNguoiGui: true, phienBanTinLucGui: true, maNguoiYeuCau: true,
-        tinDang: { select: { ...postFields, ...verificationFields, tieuDe: true, diaChiChiTiet: true } },
+        tinDang: {
+          select: {
+            ...postFields, ...verificationFields, tieuDe: true, diaChiChiTiet: true,
+            hinhAnhTinDangs: {
+              orderBy: [{ laAnhDaiDien: "desc" }, { thuTuHienThi: "asc" }, { maHinhAnh: "asc" }],
+              take: 1,
+              select: { hinhAnhUrl: true },
+            },
+          },
+        },
         minhChungs: {
           orderBy: [{ thuTuHienThi: "asc" }, { maMinhChung: "asc" }],
           select: { maMinhChung: true, nhomMinhChung: true, loaiTep: true, moTa: true, giayTo: { select: { tenGiayTo: true } }, maTepCloudinary: true, dinhDangTep: true },

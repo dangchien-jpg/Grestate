@@ -1,3 +1,4 @@
+import PostProgressSidebar from "./post-progress-sidebar";
 import LegalDocumentField from "./legal-document-field";
 import PackageOptions from "./package-options";
 import ContinuePayment from "./continue-payment";
@@ -88,13 +89,19 @@ const PostForm = () => {
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const [selectingPlan, setSelectingPlan] = useState(false);
-  const stepHeading = useRef<HTMLOListElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const destination = useRef("");
+  const jump = (id: string) => {
+    const node = document.getElementById("post-" + id) ?? formRef.current;
+    node?.focus({ preventScroll: true });
+    node?.scrollIntoView({ block: "start" });
+  };
   const previousStep = useRef(selectingPlan);
   useEffect(() => {
     if (previousStep.current === selectingPlan) return;
     previousStep.current = selectingPlan;
-    stepHeading.current?.focus({ preventScroll: true });
-    stepHeading.current?.scrollIntoView({ block: "start" });
+    jump(destination.current);
+    destination.current = "";
   }, [selectingPlan]);
   const [payment, setPayment] = useState<PaymentInfo | null>(null);
   const [planId, setPlanId] = useState<number>();
@@ -218,8 +225,9 @@ const PostForm = () => {
       : null;
   };
 
+  const schema = createPostSchema(categories);
   const methods = useForm<PostFormValues>({
-    resolver: zodResolver(createPostSchema(categories)),
+    resolver: zodResolver(schema),
     defaultValues: {
       images: [],
       title: "",
@@ -384,52 +392,30 @@ const PostForm = () => {
           Thoát
         </Link>
       </div>
-      <div className="mx-auto w-full max-w-4xl space-y-5 px-4 pt-5 pb-8 sm:px-6">
-        <ol
-          ref={stepHeading}
-          tabIndex={-1}
-          aria-label="Tiến trình đăng tin"
-          className="mx-auto flex max-w-64 scroll-mt-24 items-start justify-center sm:max-w-none text-center text-xs font-semibold outline-none sm:items-center sm:text-sm"
-        >
-          <li
-            aria-current={!selectingPlan ? "step" : undefined}
-            className="relative flex w-1/2 flex-col items-center gap-2 text-primary sm:w-auto sm:flex-row sm:gap-3"
-          >
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm text-white">
-              1
-            </span>
-            Thông tin bất động sản
-            <span
-              aria-hidden="true"
-              className="absolute top-4 left-[calc(50%+1.5rem)] h-0.5 w-[calc(100%-3rem)] overflow-hidden rounded-full bg-slate-200 sm:hidden"
-            >
-              <span
-                className={`block h-full bg-primary motion-safe:transition-all motion-safe:duration-300 ${selectingPlan ? "w-full" : "w-0"}`}
-              />
-            </span>
-          </li>
-          <li
-            aria-current={selectingPlan ? "step" : undefined}
-            className={`flex w-1/2 flex-col items-center gap-2 sm:w-auto sm:flex-row sm:gap-3 ${selectingPlan ? "text-primary" : "text-slate-500"}`}
-          >
-            <span
-              aria-hidden="true"
-              className="ml-5 mr-2 hidden h-0.5 w-24 overflow-hidden rounded-full bg-slate-200 sm:block"
-            >
-              <span
-                className={`block h-full bg-primary motion-safe:transition-all motion-safe:duration-300 ${selectingPlan ? "w-full" : "w-0"}`}
-              />
-            </span>
-            <span
-              className={`grid size-8 shrink-0 place-items-center rounded-full text-sm transition-colors ${selectingPlan ? "bg-primary text-white" : "bg-slate-100 ring-1 ring-inset ring-slate-300"}`}
-            >
-              2
-            </span>
-            Thanh toán
-          </li>
-        </ol>
+      <div className="mx-auto grid w-full max-w-7xl items-start gap-4 px-3 pt-5 pb-8 sm:px-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6">
         <FormProvider {...methods}>
+          <PostProgressSidebar
+            schema={schema}
+            selectingPlan={selectingPlan}
+            hasDetails={propertyGroup === "NHA" || propertyGroup === "DAT"}
+            mediaError={mediaError}
+            free={Boolean(free)}
+            hasPlan={Boolean(plan)}
+            onNavigate={(id) => {
+              const checkout = id === "plan" || id === "payment";
+              if (checkout && !selectingPlan) {
+                formRef.current?.requestSubmit();
+              } else if (!checkout && selectingPlan) {
+                destination.current = id;
+                setSelectingPlan(false);
+              } else {
+                requestAnimationFrame(() => jump(id));
+              }
+            }}
+          />
           <form
+            ref={formRef}
+            tabIndex={-1}
             noValidate
             onSubmit={handleSubmit(
               (values) => onSubmit(values),
@@ -437,12 +423,14 @@ const PostForm = () => {
                 if (selectingPlan) setSelectingPlan(false);
               },
             )}
-            className="space-y-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
+            className="min-w-0 scroll-mt-24 outline-none lg:scroll-mt-5 space-y-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
           >
             <div hidden={selectingPlan} className="space-y-6">
               <fieldset
+                id="post-address"
+                tabIndex={-1}
                 disabled={isSubmitting}
-                className="space-y-5 border-t border-gray-300 pt-6"
+                className="min-w-0 scroll-mt-24 outline-none lg:scroll-mt-5 space-y-5 border-t border-gray-300 pt-6"
               >
                 <legend className="pr-3 text-lg font-bold ">
                   Địa chỉ bất động sản
@@ -616,8 +604,10 @@ const PostForm = () => {
                 </div>
               </fieldset>
               <fieldset
+                id="post-main"
+                tabIndex={-1}
                 disabled={isSubmitting}
-                className="space-y-5 pt-6 border-t border-gray-300"
+                className="min-w-0 scroll-mt-24 outline-none lg:scroll-mt-5 space-y-5 pt-6 border-t border-gray-300"
               >
                 <legend className="pr-3 mb-5 text-lg font-bold ">
                   Thông tin chính
@@ -710,7 +700,11 @@ const PostForm = () => {
                       />
                     )}
                   />
-                  <div className="space-y-2">
+                  <div
+                    id="post-price"
+                    tabIndex={-1}
+                    className="scroll-mt-24 space-y-2 outline-none lg:scroll-mt-5"
+                  >
                     <Label className="text-sm font-bold" htmlFor="price">
                       Khoảng giá (VNĐ) <span className="text-red-500">*</span>
                     </Label>
@@ -878,18 +872,25 @@ const PostForm = () => {
                 </div>
               </fieldset>
 
-              <>
-                {selectedCategory?.nhomBatDongSan === "NHA" && (
-                  <HouseDetailForm />
-                )}
-                {selectedCategory?.nhomBatDongSan === "DAT" && (
-                  <LandDetailForm />
-                )}
-              </>
+              {(propertyGroup === "NHA" || propertyGroup === "DAT") && (
+                <div
+                  id="post-details"
+                  tabIndex={-1}
+                  className="scroll-mt-24 outline-none lg:scroll-mt-5"
+                >
+                  {propertyGroup === "NHA" ? (
+                    <HouseDetailForm />
+                  ) : (
+                    <LandDetailForm />
+                  )}
+                </div>
+              )}
 
               <fieldset
+                id="post-content"
+                tabIndex={-1}
                 disabled={isSubmitting}
-                className="space-y-5 border-t border-gray-300 pt-6"
+                className="min-w-0 scroll-mt-24 outline-none lg:scroll-mt-5 space-y-5 border-t border-gray-300 pt-6"
               >
                 <legend className="pr-3 mb-5 text-lg font-bold ">
                   Thông tin cơ bản
@@ -949,8 +950,10 @@ const PostForm = () => {
               </fieldset>
 
               <fieldset
+                id="post-contact"
+                tabIndex={-1}
                 disabled={isSubmitting}
-                className="space-y-5 border-t border-gray-300 pt-6"
+                className="min-w-0 scroll-mt-24 outline-none lg:scroll-mt-5 space-y-5 border-t border-gray-300 pt-6"
               >
                 <legend className="pr-3 text-lg font-bold ">
                   Thông tin liên hệ
@@ -1018,8 +1021,10 @@ const PostForm = () => {
               </fieldset>
 
               <fieldset
+                id="post-media"
+                tabIndex={-1}
                 disabled={isSubmitting}
-                className="space-y-5 border-t border-gray-300 pt-6"
+                className="min-w-0 scroll-mt-24 outline-none lg:scroll-mt-5 space-y-5 border-t border-gray-300 pt-6"
               >
                 <legend className="pr-3 text-lg font-bold ">
                   Hình ảnh và video bất động sản
@@ -1221,8 +1226,10 @@ const PostForm = () => {
             )}
             {selectingPlan && (
               <fieldset
+                id="post-plan"
+                tabIndex={-1}
                 disabled={isSubmitting}
-                className="min-w-0 space-y-4 border-t border-[#dedede] pt-6"
+                className="min-w-0 scroll-mt-24 outline-none lg:scroll-mt-5 min-w-0 space-y-4 border-t border-[#dedede] pt-6"
               >
                 <legend className="pr-3 text-lg font-semibold">
                   Chọn gói đăng tin
@@ -1295,7 +1302,11 @@ const PostForm = () => {
                 {errors.root.server.message}
               </p>
             )}
-            <div className="flex flex-col gap-3 border-t border-gray-300 pt-6">
+            <div
+              id="post-payment"
+              tabIndex={-1}
+              className="flex scroll-mt-24 flex-col gap-3 border-t border-gray-300 pt-6 outline-none"
+            >
               {!selectingPlan ? (
                 <Button
                   type="submit"

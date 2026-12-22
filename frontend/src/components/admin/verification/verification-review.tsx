@@ -129,6 +129,19 @@ export default function VerificationReview({ id }: { id: number }) {
       ) : (
         <>
           <header className="border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center">
+              <img
+                src={detail.tinDang.hinhAnhTinDangs?.[0]?.hinhAnhUrl || "/placeholder.png"}
+                alt=""
+                className="h-40 w-full rounded-lg border border-slate-200 object-cover sm:h-32"
+                onError={(event) => {
+                  const image = event.currentTarget;
+                  if (image.getAttribute("src") !== "/placeholder.png") {
+                    image.src = "/placeholder.png";
+                  }
+                }}
+              />
+              <div className="min-w-0 break-words">
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium">
               <div className="flex flex-wrap items-center gap-2">
                 <span>
@@ -142,7 +155,7 @@ export default function VerificationReview({ id }: { id: number }) {
               </div>
               <Link
                 to={back}
-                className="inline-flex min-h-8 px-4 items-center gap-2 border border-[#ccc] rounded-sm text-sm font-medium hover:bg-[#eee]"
+                className="inline-flex  min-h-8 px-4 items-center gap-2 text-sm font-medium hover:text-[#aaa]"
               >
                 <ArrowLeft size={16} />
                 Danh sách hồ sơ
@@ -180,6 +193,8 @@ export default function VerificationReview({ id }: { id: number }) {
               Xem chi tiết tin
               <span className="sr-only"> (mở trong tab mới)</span>
             </Link>
+              </div>
+            </div>
             {detail.ghiChuNguoiGui && (
               <div className="mt-4 rounded-sm border-l-2 border-blue-300 bg-blue-50/60 p-3 text-sm">
                 <strong>Ghi chú của người gửi</strong>

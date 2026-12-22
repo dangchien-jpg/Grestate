@@ -419,6 +419,7 @@ export const updatePost = async (req, res) => {
         }),
       },
       include: {
+        phuongXa: { include: { tinhThanh: true } },
         giayToPhapLy: { select: { maGiayTo: true, tenGiayTo: true } },
         hinhAnhTinDangs: {
           orderBy: [{ thuTuHienThi: "asc" }, { maHinhAnh: "asc" }],

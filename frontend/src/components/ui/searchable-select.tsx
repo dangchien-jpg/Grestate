@@ -19,8 +19,8 @@ export function SearchableSelect<Value extends string | number>({
   value: Value | null;
   options: Option<Value>[];
   onValueChange: (value: Value | null) => void;
-  onBlur: () => void;
-  triggerRef: Ref<HTMLButtonElement>;
+  onBlur?: () => void;
+  triggerRef?: Ref<HTMLButtonElement>;
   placeholder: string;
   searchLabel: string;
   emptyMessage: string;
