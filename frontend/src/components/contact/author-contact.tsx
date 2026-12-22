@@ -120,7 +120,13 @@ export default function AuthorContact({
             className="h-12 w-full gap-2"
             onClick={openLogin}
           >
-            <img src="/zalo.png" alt="" width={24} height={24} className="size-6 shrink-0 object-contain" />
+            <img
+              src="/zalo.png"
+              alt=""
+              width={24}
+              height={24}
+              className="size-6 shrink-0 object-contain"
+            />
             Liên hệ qua Zalo
           </Button>
         ) : zaloUrl ? (
@@ -130,7 +136,13 @@ export default function AuthorContact({
             rel="noopener noreferrer"
             className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-sm border border-primary bg-white px-3 text-sm font-semibold text-primary transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            <img src="/zalo.png" alt="" width={24} height={24} className="size-6 shrink-0 object-contain" />
+            <img
+              src="/zalo.png"
+              alt=""
+              width={24}
+              height={24}
+              className="size-6 shrink-0 object-contain"
+            />
             Liên hệ qua Zalo
           </a>
         ) : (
@@ -141,16 +153,21 @@ export default function AuthorContact({
           (user ? (
             <Dialog.Root key={user.maNguoiDung}>
               <Dialog.Trigger
-                render={<Button variant="outline" className="w-full h-11" />}
+                render={
+                  <Button
+                    variant="outline"
+                    className="w-full h-11 text-sm bg-white"
+                  />
+                }
               >
-                Nhờ chủ tin liên hệ
+                Yêu cầu liên hệ
               </Dialog.Trigger>
               <Dialog.Portal>
                 <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/45" />
                 <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border bg-card p-5 text-card-foreground shadow-xl sm:p-6">
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <Dialog.Title className="text-lg font-semibold">
-                      Nhờ chủ tin liên hệ
+                      Yêu cầu liên hệ
                     </Dialog.Title>
                     <Dialog.Close
                       aria-label="Đóng"
@@ -170,10 +187,10 @@ export default function AuthorContact({
           ) : (
             <Button
               variant="outline"
-              className="w-full h-11"
+              className="w-full h-11 text-sm"
               onClick={openLogin}
             >
-              Nhờ chủ tin liên hệ
+              Yêu cầu liên hệ
             </Button>
           ))}
       </div>

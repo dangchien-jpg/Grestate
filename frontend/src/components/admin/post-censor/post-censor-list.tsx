@@ -1,3 +1,4 @@
+import { sentAt, WaitingTime } from "../queue-time";
 import { toast } from "sonner";
 import QueueToolbar from "../queue-toolbar";
 import VerifiedBadge from "@/components/verify-post/verified-badge";
@@ -29,12 +30,20 @@ export default function PostCensorList() {
   } | null>(null);
   const [checked, setChecked] = useState<number[]>([]);
   const [approving, setApproving] = useState(false);
-  const key = JSON.stringify([status, page, revision]);
+  const [query, setQuery] = useState("");
+  const [newest, setNewest] = useState(true);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const sort = newest ? "new" : "old";
+  const key = JSON.stringify([status, page, revision, query, sort]);
   const current = result?.key === key ? result : null;
   useEffect(() => {
     const controller = new AbortController();
     adminCensorService
-      .list({ status, page }, controller.signal)
+      .list({ status, page, q: query, sort }, controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) setResult({ ...data, key, error: "" });
       })
@@ -43,7 +52,7 @@ export default function PostCensorList() {
           setResult({ key, posts: [], total: 0, error: censorError(error) });
       });
     return () => controller.abort();
-  }, [status, page, revision, key]);
+  }, [status, page, revision, key, query, sort]);
   const pages = Math.max(1, Math.ceil((current?.total ?? 0) / 9));
   const pending =
     current?.posts.filter((post) => post.trangThai === "CHO_KIEM_DUYET") ?? [];
@@ -81,8 +90,29 @@ export default function PostCensorList() {
   }
 
   return (
-    <section className="flex grow flex-col overflow-hidden rounded-sm bg-white shadow-sm">
+    <section className="flex grow flex-col overflow-hidden bg-white">
       <QueueToolbar
+        action={pending.length > 0 && (
+              <button
+                type="button"
+                disabled={approving || !selectedIds.length}
+                onClick={approveSelected}
+                className="ml-auto shrink-0 rounded-sm bg-blue-600 px-3 py-2.5 text-xs hover:bg-blue-700 font-semibold text-white disabled:opacity-50"
+              >
+                {approving
+                  ? "Đang duyệt…"
+                  : `Duyệt đã chọn (${selectedIds.length})`}
+              </button>
+          )}
+        query={query}
+        newest={newest}
+        onFilter={(value, next) => {
+          setPage(1);
+          setQuery(value);
+          setNewest(next);
+          setChecked([]);
+        }}
+        disabled={approving}
         title="Kiểm duyệt tin đăng"
         statuses={{ ALL: "Tất cả", ...censorStatuses }}
         status={status}
@@ -132,25 +162,12 @@ export default function PostCensorList() {
         </div>
       ) : (
         <>
-          {pending.length > 0 && (
-            <div className="flex flex-wrap items-center justify-end gap-3 bg-white px-4 py-2 sm:px-6">
-              <button
-                type="button"
-                disabled={approving || !selectedIds.length}
-                onClick={approveSelected}
-                className="rounded-sm bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                {approving
-                  ? "Đang duyệt…"
-                  : `Duyệt đã chọn (${selectedIds.length})`}
-              </button>
-            </div>
-          )}
-          <div className="flex items-center border-y bg-[#eee] px-4 py-3 text-xs font-semibold sm:px-6">
+
+          <div className="flex items-center border-y bg-slate-50 uppercase tracking-wide text-slate-500 px-4 py-3 text-xs font-semibold sm:px-6">
             <input
               type="checkbox"
               aria-label="Chọn tất cả tin chờ duyệt trên trang"
-              className="size-4 shrink-0 accent-primary"
+              className="size-4 shrink-0 accent-blue-600"
               checked={allChecked}
               disabled={approving || pending.length === 0}
               onChange={() =>
@@ -159,11 +176,11 @@ export default function PostCensorList() {
                 )
               }
             />
-            <div className="grid min-w-0 flex-1 pl-4 sm:pl-6 lg:grid-cols-[minmax(0,2fr)_minmax(100px,1fr)_145px_90px] lg:gap-4">
+            <div className="grid min-w-0 flex-1 pl-4 sm:pl-6 xl:grid-cols-[minmax(0,1fr)_minmax(10rem,19%)_10rem_7rem] xl:gap-5">
               <span>Tin đăng</span>
-              <span className="hidden lg:block">Người đăng</span>
-              <span className="hidden lg:block">Ngày gửi</span>
-              <span className="hidden text-right lg:block">Xử lý</span>
+              <span className="hidden xl:block">Người đăng</span>
+              <span className="hidden xl:block">Thời gian gửi</span>
+              <span className="hidden text-right xl:block">Xử lý</span>
             </div>
           </div>
           <ul className="divide-y divide-slate-200">
@@ -175,7 +192,7 @@ export default function PostCensorList() {
                 <input
                   type="checkbox"
                   aria-label={`Chọn tin #${post.maTinDang}`}
-                  className="mt-5 size-4 shrink-0 accent-primary"
+                  className="mt-5 size-4 shrink-0 accent-blue-600"
                   disabled={approving || post.trangThai !== "CHO_KIEM_DUYET"}
                   checked={selectedIds.includes(post.maTinDang)}
                   onChange={(event) => {
@@ -191,14 +208,14 @@ export default function PostCensorList() {
                   type="button"
                   disabled={approving}
                   onClick={() => setSelected(post.maTinDang)}
-                  className="group grid min-w-0 flex-1 items-center gap-2 px-4 py-4 text-left hover:bg-[#eee]/30 focus-visible:outline-primary sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(100px,1fr)_145px_90px] lg:gap-4"
+                  className="group grid min-w-0 flex-1 items-center gap-3 px-4 py-4 text-left sm:grid-cols-2 hover:bg-slate-50 focus-visible:outline-primary sm:px-6 xl:grid-cols-[minmax(0,1fr)_minmax(10rem,19%)_10rem_7rem] xl:gap-5"
                 >
-                  <span className="flex min-w-0 items-start gap-3">
+                  <span className="flex min-w-0 items-center gap-3 sm:col-span-2 xl:col-span-1">
                     <img
                       src={post.anhDaiDienUrl || "/placeholder.png"}
                       alt=""
                       loading="lazy"
-                      className="h-14 w-20 shrink-0 rounded-sm bg-slate-100 object-cover"
+                      className="h-14 w-20 shrink-0 rounded-lg bg-slate-100 object-cover"
                     />
                     <span className="min-w-0">
                       <span className="line-clamp-2 text-sm font-semibold group-hover:text-primary">
@@ -228,15 +245,39 @@ export default function PostCensorList() {
                       </span>
                     </span>
                   </span>
-                  <span className="text-sm">
-                    <span className="lg:hidden">Người đăng: </span>
-                    {post.nguoiDang.hoTen}
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <img
+                      src={post.nguoiDang.anhDaiDienUrl || "/user.png"}
+                      alt=""
+                      loading="lazy"
+                      className="size-9 shrink-0 rounded-full bg-slate-100 object-cover"
+                      onError={({ currentTarget }) => {
+                        if (currentTarget.getAttribute("src") !== "/user.png")
+                          currentTarget.src = "/user.png";
+                      }}
+                    />
+                    <span className="truncate text-sm font-semibold">
+                      {post.nguoiDang.hoTen}
+                    </span>
                   </span>
-                  <time dateTime={post.updatedAt} className="text-sm">
-                    {new Date(post.updatedAt).toLocaleDateString("vi-VN")}
-                  </time>
-                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary lg:justify-end">
-                    Chi tiết <ArrowRight size={15} />
+                  <span className="flex flex-wrap items-center gap-1.5 xl:flex-col xl:items-start">
+                    <time
+                      dateTime={post.updatedAt}
+                      className="text-xs tabular-nums"
+                    >
+                      {sentAt
+                        .format(new Date(post.updatedAt))
+                        .replace(/,? (\d{2}\/)/, " · $1")}
+                    </time>
+                    {post.trangThai === "CHO_KIEM_DUYET" && (
+                      <WaitingTime sent={post.updatedAt} now={now} />
+                    )}
+                  </span>
+                  <span className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-blue-600 px-3 py-2.5 text-xs font-semibold text-white group-hover:bg-blue-700 sm:col-span-2 xl:col-span-1">
+                    {post.trangThai === "CHO_KIEM_DUYET"
+                      ? "Xét duyệt"
+                      : "Chi tiết"}{" "}
+                    <ArrowRight size={15} />
                   </span>
                 </button>
               </li>
@@ -247,7 +288,7 @@ export default function PostCensorList() {
       {current && !current.error && current.total > 0 && (
         <nav
           aria-label="Phân trang"
-          className="flex items-center justify-center gap-4 border-t p-4 text-sm"
+          className="mt-auto flex items-center justify-center gap-4 border-t p-4 text-sm"
         >
           <button
             type="button"

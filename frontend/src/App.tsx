@@ -5,6 +5,7 @@ import {
   Routes,
   Route,
   useLocation,
+  useMatch,
   type Location,
 } from "react-router";
 import AuthDialog from "@/components/auth/auth-dialog";
@@ -43,6 +44,7 @@ import ContactPage from "@/pages/ContactPage";
 
 function AppRoutes() {
   const location = useLocation();
+  const isAdminPage = useMatch("/admin/*");
   const backgroundLocation = (
     location.state as { backgroundLocation?: Location } | null
   )?.backgroundLocation;
@@ -113,7 +115,7 @@ function AppRoutes() {
           </Route>
         </Route>
       </Routes>
-      <ChatWidget />
+      {!isAdminPage && <ChatWidget />}
       {authOpen && <AuthDialog />}
     </>
   );

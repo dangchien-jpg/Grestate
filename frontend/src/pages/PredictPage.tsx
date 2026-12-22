@@ -23,6 +23,7 @@ export default function PredictPage() {
     lat: 16.0611,
     lon: 108.2208,
   });
+  const [pinAddress, setPinAddress] = useState<GeocodedLocation | null>(null);
   const [suggestion, setSuggestion] = useState<GeocodedLocation | null>(null);
   const [result, setResult] = useState<ValuationResult | null>(null);
   const [pending, setPending] = useState(false);
@@ -56,15 +57,19 @@ export default function PredictPage() {
     [],
   );
 
-  const markDirty = useCallback(() => {
-    locationRequest.current?.abort();
-    setLocating(false);
+  const clearPrediction = useCallback(() => {
     setResult(null);
     setError("");
     setFieldErrors({});
+  }, []);
+  const markDirty = useCallback(() => {
+    locationRequest.current?.abort();
+    setLocating(false);
+    clearPrediction();
+    setPinAddress(null);
     setSuggestion(null);
     setLocationNotice("");
-  }, []);
+  }, [clearPrediction]);
   function changeCoordinates(point: Coordinates) {
     markDirty();
     setCoordinates(point);
@@ -81,11 +86,11 @@ export default function PredictPage() {
         setCoordinates({ lat: point.lat, lon: point.lon });
         setSuggestion(point);
         setLocationNotice(
-          "Đã tìm thấy vị trí. Kiểm tra ghim và địa chỉ trước khi định giá.",
+          `Vị trí gần đúng: ${point.label}. Kiểm tra ghim trước khi định giá.`,
         );
       } else
         setLocationNotice(
-          "Không tìm thấy địa chỉ trong khu vực hỗ trợ. Bạn có thể ghim thủ công.",
+          "Không tìm thấy địa chỉ phù hợp. Ghim chưa được cập nhật. Hãy kiểm tra tên đường và phường hoặc ghim thủ công.",
         );
     } catch (error) {
       if (!controller.signal.aborted) setLocationNotice(valuationError(error));
@@ -105,6 +110,7 @@ export default function PredictPage() {
         controller.signal,
       );
       if (!controller.signal.aborted) {
+        setPinAddress(address);
         setSuggestion(address);
         setLocationNotice(
           "Đã chọn ghim. Kiểm tra quận/phường và tên đường tương ứng trước khi định giá.",
@@ -183,9 +189,11 @@ export default function PredictPage() {
                 onCoordinatesChange={changeCoordinates}
                 onSubmit={submit}
                 onDirty={markDirty}
+                onFieldsChange={clearPrediction}
                 pending={pending}
                 locating={locating}
                 onFindLocation={findLocation}
+                pinAddress={pinAddress}
                 suggestion={suggestion}
                 serverErrors={fieldErrors}
               />

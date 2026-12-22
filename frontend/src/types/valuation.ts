@@ -66,6 +66,8 @@ export interface ValuationMetadata {
   };
 }
 export interface GeocodedLocation extends Coordinates {
+  ward?: string;
+  wardCandidates?: string[];
   street: string;
   district: string;
   label: string;

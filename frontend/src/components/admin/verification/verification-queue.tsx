@@ -1,9 +1,11 @@
-import QueueToolbar from "../queue-toolbar";
+import { formatPrice } from "@/lib/format-price";
 import VerifiedBadge from "@/components/verify-post/verified-badge";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
   ArrowRight,
+  Paperclip,
+  ShieldCheck,
   CheckCheck,
   FileSearch,
   Search,
@@ -22,7 +24,12 @@ import {
   verifyPostService,
   type PendingVerification,
 } from "@/services/verifyPostService";
-import { dateTime, errorMessage, reviewPath } from "./review-utils";
+import { errorMessage, reviewPath } from "./review-utils";
+
+import { sentAt, WaitingTime } from "../queue-time";
+
+const queueColumns =
+  "xl:grid-cols-[minmax(0,1fr)_minmax(10rem,19%)_10rem_7rem] xl:gap-5";
 
 const fold = (s: string) =>
   s
@@ -42,6 +49,12 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
   const newest = params.get("sort") === "new";
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (status !== "CHO_XU_LY") return;
+    const timer = window.setInterval(() => setNow(Date.now()), 60000);
+    return () => window.clearInterval(timer);
+  }, [status]);
   const [rows, setRows] = useState<PendingVerification[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -77,21 +90,15 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
   );
   if (newest) matches.reverse();
   return (
-    <section className="flex grow flex-col overflow-hidden rounded-sm bg-white shadow-sm">
-      <QueueToolbar
-        title="Trạng thái xác thực"
-        statuses={verificationLabels}
-        status={status}
-        onStatus={value => update("tab", value)}
-      />
+    <section className="flex grow flex-col overflow-hidden  bg-white shadow-sm">
       <div className="flex flex-wrap gap-3 p-4 sm:px-6">
-        <div className="relative min-w-[180px] flex-1">
+        <div className="relative w-full max-w-lg">
           <Search
             size={17}
-            className="pointer-events-none absolute left-3 top-3 "
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
           />
           <Input
-            className="h-10 pl-10"
+            className="h-11 rounded-2xl pl-10 shadow-sm"
             aria-label="Tìm hồ sơ"
             placeholder="Tên tin, người gửi hoặc mã hồ sơ…"
             value={query}
@@ -105,7 +112,7 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
         >
           <SelectTrigger
             aria-label="Thứ tự hồ sơ"
-            className="h-10 w-40 rounded-sm px-3"
+            className="h-11 w-40 rounded-full px-3"
           >
             <SelectValue />
           </SelectTrigger>
@@ -114,6 +121,34 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
             <SelectItem value="new">Mới gửi nhất</SelectItem>
           </SelectContent>
         </Select>
+      </div>
+      <nav
+        aria-label="Trạng thái xác thực"
+        className="mx-4 mb-4 flex self-start max-w-[calc(100%-2rem)] overflow-x-auto rounded-lg border border-slate-200 bg-slate-100 p-1 sm:mx-6 sm:max-w-[calc(100%-3rem)]"
+      >
+        {Object.entries(verificationLabels).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={key === status}
+            onClick={() => update("tab", key)}
+            className={`shrink-0 rounded-md px-3 py-2 text-xs transition-colors focus-visible:outline-blue-600 ${
+              key === status
+                ? "bg-white font-medium text-blue-600 shadow-sm ring-1 ring-slate-200"
+                : "text-slate-600 hover:bg-white/60 hover:text-slate-900"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div
+        className={`hidden items-center border-y border-slate-200 bg-slate-50 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 xl:grid ${queueColumns}`}
+      >
+        <span>Tin đăng &amp; pháp lý</span>
+        <span>Người gửi</span>
+        <span>Thời gian gửi</span>
+        <span className="text-right">Xử lý</span>
       </div>
       {error && (
         <p
@@ -134,48 +169,100 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
         </div>
       ) : matches.length ? (
         <>
-          <div className="hidden grid-cols-[minmax(0,2fr)_minmax(100px,1fr)_145px_80px] gap-4 border-y bg-[#eee] px-6 py-3 text-xs font-semibold  lg:grid">
-            <span>Tin đăng</span>
-            <span>Người gửi</span>
-            <span>Ngày gửi</span>
-            <span className="text-right">Xử lý</span>
-          </div>
           <ul className="divide-y divide-slate-200">
-            {matches.map((item) => (
-              <li key={item.maYeuCau}>
-                <Link
-                  to={{
-                    pathname: reviewPath + "/" + item.maYeuCau,
-                    search: params.toString(),
-                  }}
-                  className="group grid items-center gap-2 px-4 py-4 hover:bg-[#eee]/30 focus-visible:outline-primary sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(100px,1fr)_145px_80px] lg:gap-4"
-                >
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-semibold  group-hover:text-primary">
-                      <VerifiedBadge verified={item.tinDang.daXacThuc} />
-                      {item.tinDang.tieuDe}
-                    </h3>
-                    <p className="mt-1 text-sm ">
-                      Pháp lý:{" "}
-                      {item.minhChungs[0]?.giayTo?.tenGiayTo ??
-                        item.minhChungs[0]?.moTa ??
-                        "Chưa có thông tin"}
-                    </p>
-                  </div>
-                  <span className="text-sm ">
-                    <span className="lg:hidden">Người gửi: </span>
-                    {item.nguoiYeuCau.hoTen}
-                  </span>
-                  <time dateTime={item.ngayGui} className="text-sm ">
-                    {dateTime(item.ngayGui)}
-                  </time>
-                  <span className="flex items-center gap-1 text-sm font-semibold text-primary lg:justify-end">
-                    {status === "CHO_XU_LY" ? "Xét duyệt" : "Chi tiết"}{" "}
-                    <ArrowRight size={15} />
-                  </span>
-                </Link>
-              </li>
-            ))}
+            {matches.map((item) => {
+              const { tinDang: post, nguoiYeuCau: sender, ngayGui } = item;
+              const proof = item.minhChungs[0];
+              return (
+                <li key={item.maYeuCau}>
+                  <Link
+                    to={{
+                      pathname: reviewPath + "/" + item.maYeuCau,
+                      search: params.toString(),
+                    }}
+                    className={`group grid items-center gap-3 px-4 py-4 hover:bg-slate-50 focus-visible:outline-primary sm:grid-cols-2 sm:px-5 ${queueColumns}`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3 sm:col-span-2 xl:col-span-1">
+                      <img
+                        src={
+                          post.hinhAnhTinDangs?.[0]?.hinhAnhUrl ||
+                          "/placeholder.png"
+                        }
+                        alt=""
+                        loading="lazy"
+                        className="h-14 w-20 rounded-sm shrink-0 bg-slate-100 object-cover"
+                        onError={(event) => {
+                          const image = event.currentTarget;
+                          if (image.getAttribute("src") !== "/placeholder.png")
+                            image.src = "/placeholder.png";
+                        }}
+                      />
+                      <div className="min-w-0">
+                        <h3 className="line-clamp-2 break-words text-sm font-semibold group-hover:text-primary">
+                          <span className="mr-2 text-xs text-slate-400">
+                            #{item.maTinDang}
+                          </span>
+                          <VerifiedBadge verified={post.daXacThuc} />
+                          {post.tieuDe}
+                        </h3>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-slate-800">
+                            <ShieldCheck className="size-3 shrink-0 text-emerald-600" />
+                            {proof?.giayTo?.tenGiayTo ??
+                              proof?.moTa ??
+                              "Chưa có thông tin"}
+                          </span>
+                          <strong className="text-slate-900">
+                            {formatPrice(Number(post.giaNiemYet))}
+                          </strong>
+                          <span>
+                            · {Number(post.dienTich).toLocaleString("vi-VN")} m²
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            · <Paperclip className="size-3" /> {item.soTep} tệp
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <img
+                        src={sender.anhDaiDienUrl || "/user.png"}
+                        alt=""
+                        loading="lazy"
+                        className="size-9 rounded-full shrink-0 bg-slate-100 object-cover"
+                        onError={(event) => {
+                          const image = event.currentTarget;
+                          if (image.getAttribute("src") !== "/user.png")
+                            image.src = "/user.png";
+                        }}
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">
+                          {sender.hoTen}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {sender.maskedPhone}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 xl:flex-col xl:items-start">
+                      <time dateTime={ngayGui} className="text-xs tabular-nums">
+                        {sentAt
+                          .format(new Date(ngayGui))
+                          .replace(/,? (\d{2}\/)/, " · $1")}
+                      </time>
+                      {status === "CHO_XU_LY" && (
+                        <WaitingTime sent={ngayGui} now={now} />
+                      )}
+                    </div>
+                    <span className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-blue-600 px-3 py-2.5 text-xs font-semibold text-white group-hover:bg-blue-700 sm:col-span-2 xl:col-span-1">
+                      {status === "CHO_XU_LY" ? "Xét duyệt" : "Chi tiết"}
+                      <ArrowRight size={15} />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
           {query && (
             <p className="border-t px-6 py-3 text-xs ">

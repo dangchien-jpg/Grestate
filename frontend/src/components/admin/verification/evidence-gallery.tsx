@@ -20,7 +20,7 @@ export default function EvidenceGallery({
   );
   const list = files.filter((file) => file.nhomMinhChung === group);
   return (
-    <section className="min-w-0 rounded-lg border bg-white shadow-sm">
+    <section className="min-w-0  bg-white">
       <div className="flex items-center justify-between border-b px-4 py-4">
         <h2 className="font-bold">Minh chứng đã gửi</h2>
         <span className="text-sm">{files.length} tệp</span>

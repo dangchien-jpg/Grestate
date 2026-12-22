@@ -29,7 +29,7 @@ type QueueKind = "post" | "verification" | "report";
 type Snapshot = {
   pendingPosts:number; pendingChecks:number; pendingReports:number; live:number; activeUsers:number; updatedAt:string;
   oldest: Partial<Record<QueueKind,string>>;
-  queue: {kind:QueueKind; id:number; postId:number; title:string; at:string}[];
+  queue: {kind:QueueKind; id:number; postId:number; title:string; at:string; dienTich?:string; soPhongNgu?:number|null; giaNiemYet?:string}[];
 };
 export type PeriodStats = {users:number; previousPosts:number; previousUsers:number; reviewed:number; approvalRate:number|null; approved:number; previousApproved:number; previousApprovalRate:number|null};
 

@@ -115,14 +115,14 @@ const AdminLayout = ({ title, children }: AdminLayoutProps) => {
   };
   return (
     <div className="flex min-h-dvh bg-background font-sans">
-      <aside className="sticky text-white top-0 h-dvh w-16 shrink-0 overflow-y-auto  bg-[#0F3EA3] px-2 py-4 md:w-56 md:px-3">
+      <aside className="sticky border-r border-slate-200 text-slate-600 top-0 h-dvh w-16 shrink-0 overflow-y-auto  bg-white px-2 py-4 md:w-56 md:px-3">
         <Link
           to="/"
           aria-label="Grestate - Trang chủ"
           className="mb-4 flex h-12 items-center justify-center gap-2 md:justify-start md:px-2"
         >
           <img
-            src="/Grestate_Logo_Vector_Transparent.svg"
+            src="/Grestate_Logo_Vector.svg"
             alt=""
             className="w-30"
           />
@@ -132,7 +132,7 @@ const AdminLayout = ({ title, children }: AdminLayoutProps) => {
           {navigationGroups.map((group) => (
             <div key={group.title}>
               {group.title && (
-                <h2 className="mb-2 border-t pt-3 text-[13px] font-semibold uppercase tracking-wide  md:border-0 md:px-3 md:pt-0">
+                <h2 className="mb-2 border-t pt-3 text-[13px] font-semibold uppercase tracking-wide text-slate-400 md:border-0 md:px-3 md:pt-0">
                   <span className="text-sm sr-only md:not-sr-only">
                     {group.title}
                   </span>
@@ -146,7 +146,7 @@ const AdminLayout = ({ title, children }: AdminLayoutProps) => {
                       title={item.title}
                       aria-label={item.title}
                       className={({ isActive }) =>
-                        `relative flex min-h-10 items-center justify-center gap-3 rounded-sm px-2 text-sm md:justify-start md:px-3 ${isActive ? "bg-white font-semibold text-primary" : " hover:"}`
+                        `relative flex min-h-10 items-center justify-center gap-3 rounded-lg px-2 text-sm md:justify-start md:px-3 ${isActive ? "bg-blue-50 font-semibold text-blue-600" : "hover:bg-slate-50 hover:text-blue-600"}`
                       }
                     >
                       <span

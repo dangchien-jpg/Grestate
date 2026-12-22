@@ -264,14 +264,24 @@ export const fetchReports = async (req, res) => {
     const pageNumber = Number(page);
     if (typeof status !== "string" || !["ALL", "CHO_XU_LY", "DANG_XU_LY", "CO_VI_PHAM", "KHONG_VI_PHAM"].includes(status) || !Number.isSafeInteger(pageNumber) || pageNumber < 1 || !Number.isSafeInteger((pageNumber - 1) * 10))
       return res.status(400).json({ message: "Bộ lọc hoặc phân trang không hợp lệ" });
-    const where = status === "ALL" ? {} : { trangThai: status };
+    const q = typeof req.query.q === "string" ? req.query.q.trim().replace(/^#/, "").slice(0, 150) : "";
+    const order = req.query.sort === "old" ? "asc" : "desc";
+    const where = {
+      ...(status !== "ALL" && { trangThai: status }),
+      ...(q && { OR: [
+        { tinDang: { tieuDe: { contains: q } } },
+        { nguoiBaoCao: { hoTen: { contains: q } } },
+        { noiDung: { contains: q } },
+        ...(/^\d+$/.test(q) && Number(q) <= 2147483647 ? [{ maTinDang: Number(q) }] : []),
+      ] }),
+    };
     const [total, reports] = await prisma.$transaction([
       prisma.phanAnhTinDang.count({ where }),
       prisma.phanAnhTinDang.findMany({
         where, skip: (pageNumber - 1) * 10, take: 10,
-        orderBy: [{ ngayBaoCao: "desc" }, { maBaoCao: "desc" }],
+        orderBy: [{ ngayBaoCao: order }, { maBaoCao: order }],
         include: {
-          nguoiBaoCao: { select: { hoTen: true } },
+          nguoiBaoCao: { select: { hoTen: true, anhDaiDienUrl: true } },
           tinDang: { select: {
             maTinDang: true, tieuDe: true, ...verificationFields,
             hinhAnhTinDangs: { take: 1, orderBy: [{ laAnhDaiDien: "desc" }, { thuTuHienThi: "asc" }], select: { hinhAnhUrl: true } },

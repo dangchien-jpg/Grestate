@@ -15,7 +15,7 @@ export type AdminReport = {
   ngayXuLy: string | null;
   trangThai: string;
   ghiChu: string | null;
-  nguoiBaoCao: { hoTen: string };
+  nguoiBaoCao: { hoTen: string; anhDaiDienUrl?: string | null };
   tinDang: {
     maTinDang: number;
     daXacThuc?: boolean; tieuDe: string;
@@ -41,10 +41,10 @@ export function reportError(error: unknown) {
     : "Không thể tải hoặc xử lý báo cáo. Vui lòng thử lại.";
 }
 export const adminReportService = {
-  list: async (status: string, page: number, signal?: AbortSignal) =>
+  list: async (status: string, page: number, signal?: AbortSignal, q = "", sort = "new") =>
     (
       await api.get<{ reports: AdminReport[]; total: number }>("/report", {
-        params: { status, page },
+        params: { status, page, q, sort },
         signal,
       })
     ).data,

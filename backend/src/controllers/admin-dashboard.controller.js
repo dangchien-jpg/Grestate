@@ -307,7 +307,13 @@ export const fetchDashboardQueue = async (req, res) => {
     const pending = { deletedAt: null, trangThai: "CHO_KIEM_DUYET" };
     const verification = { trangThai: "CHO_XU_LY" };
     const reports = { trangThai: { in: ["CHO_XU_LY", "DANG_XU_LY"] } };
-    const title = { select: { tieuDe: true } };
+    const listing = { tieuDe: true, dienTich: true, soPhongNgu: true, giaNiemYet: true };
+    const details = (post) => ({
+      title: post.tieuDe,
+      dienTich: post.dienTich,
+      soPhongNgu: post.soPhongNgu,
+      giaNiemYet: post.giaNiemYet,
+    });
     const [
       posts,
       checks,
@@ -322,7 +328,7 @@ export const fetchDashboardQueue = async (req, res) => {
         where: pending,
         orderBy: [{ updatedAt: "asc" }, { maTinDang: "asc" }],
         take: 5,
-        select: { maTinDang: true, tieuDe: true, updatedAt: true },
+        select: { maTinDang: true, ...listing, updatedAt: true },
       }),
       prisma.yeuCauXacThucTinDang.findMany({
         where: verification,
@@ -332,7 +338,7 @@ export const fetchDashboardQueue = async (req, res) => {
           maYeuCau: true,
           maTinDang: true,
           ngayGui: true,
-          tinDang: title,
+          tinDang: { select: listing },
         },
       }),
       prisma.phanAnhTinDang.findMany({
@@ -343,7 +349,7 @@ export const fetchDashboardQueue = async (req, res) => {
           maBaoCao: true,
           maTinDang: true,
           ngayBaoCao: true,
-          tinDang: title,
+          tinDang: { select: listing },
         },
       }),
       prisma.tinDang.count({ where: pending }),
@@ -357,21 +363,21 @@ export const fetchDashboardQueue = async (req, res) => {
         kind: "post",
         id: p.maTinDang,
         postId: p.maTinDang,
-        title: p.tieuDe,
+        ...details(p),
         at: p.updatedAt,
       })),
       ...checks.map((p) => ({
         kind: "verification",
         id: p.maYeuCau,
         postId: p.maTinDang,
-        title: p.tinDang.tieuDe,
+        ...details(p.tinDang),
         at: p.ngayGui,
       })),
       ...flags.map((p) => ({
         kind: "report",
         id: p.maBaoCao,
         postId: p.maTinDang,
-        title: p.tinDang.tieuDe,
+        ...details(p.tinDang),
         at: p.ngayBaoCao,
       })),
     ]

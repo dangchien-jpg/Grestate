@@ -270,16 +270,23 @@ export const fetchCensorPosts = async (req, res) => {
         .status(400)
         .json({ message: "Bộ lọc hoặc phân trang không hợp lệ" });
     }
+    const q = typeof req.query.q === "string" ? req.query.q.trim().replace(/^#/, "").slice(0, 150) : "";
+    const order = req.query.sort === "old" ? "asc" : "desc";
     const where = {
       deletedAt: null,
       ...(status !== "ALL" && { trangThai: status }),
+      ...(q && { OR: [
+        { tieuDe: { contains: q } },
+        { nguoiDang: { hoTen: { contains: q } } },
+        ...(/^\d+$/.test(q) && Number(q) <= 2147483647 ? [{ maTinDang: Number(q) }] : []),
+      ] }),
     };
     const [total, records] = await prisma.$transaction([
       prisma.tinDang.count({ where }),
       prisma.tinDang.findMany({
         where,
         include: censorInclude,
-        orderBy: [{ updatedAt: "desc" }, { maTinDang: "desc" }],
+        orderBy: [{ updatedAt: order }, { maTinDang: order }],
         skip: (pageNumber - 1) * pageSize,
         take: pageSize,
       }),

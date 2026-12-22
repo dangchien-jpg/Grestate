@@ -18,7 +18,7 @@ export function censorError(error: unknown) {
 }
 export const adminCensorService = {
   list: async (
-    params: { status: string; page: number },
+    params: { status: string; page: number; q?: string; sort?: string },
     signal?: AbortSignal,
   ) =>
     (

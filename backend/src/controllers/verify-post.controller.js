@@ -314,6 +314,16 @@ export const listPendingVerifications = async (req, res) => {
     const requests = await prisma.yeuCauXacThucTinDang.findMany({
       where: { trangThai }, orderBy: [{ ngayGui: "asc" }, { maYeuCau: "asc" }], select: {
         ...queueFields,
+        nguoiYeuCau: { select: { hoTen: true, soDienThoai: true, anhDaiDienUrl: true } },
+        tinDang: { select: {
+          ...queueFields.tinDang.select, giaNiemYet: true, dienTich: true,
+          hinhAnhTinDangs: {
+            orderBy: [{ thuTuHienThi: "asc" }, { maHinhAnh: "asc" }],
+            take: 1,
+            select: { hinhAnhUrl: true },
+          },
+        } },
+        _count: { select: { minhChungs: true } },
         minhChungs: {
           where: { nhomMinhChung: "HO_SO_PHAP_LY" },
           orderBy: { thuTuHienThi: "asc" },
@@ -322,7 +332,21 @@ export const listPendingVerifications = async (req, res) => {
         },
       },
     });
-    return res.set("Cache-Control", "private, no-store").json({ requests: requests.map(request => ({ ...request, tinDang: withVerification(request.tinDang) })) });
+    return res.set("Cache-Control", "private, no-store").json({
+      requests: requests.map(({ _count, nguoiYeuCau, tinDang, ...request }) => {
+        const phone = nguoiYeuCau.soDienThoai?.replace(/\D/g, "");
+        return {
+          ...request,
+          soTep: _count.minhChungs,
+          nguoiYeuCau: {
+            hoTen: nguoiYeuCau.hoTen,
+            anhDaiDienUrl: nguoiYeuCau.anhDaiDienUrl,
+            maskedPhone: phone?.length >= 9 ? `${phone.slice(0, 4)} *** ${phone.slice(-3)}` : null,
+          },
+          tinDang: withVerification(tinDang),
+        };
+      }),
+    });
   } catch (error) {
     return sendError(res, error, "Không thể tải danh sách chờ xác thực");
   }

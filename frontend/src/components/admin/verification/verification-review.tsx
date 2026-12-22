@@ -114,7 +114,7 @@ export default function VerificationReview({ id }: { id: number }) {
     }
   }
   return (
-    <div className="space-y-4">
+    <div className="flex flex-1 flex-col">
       {loadError ? (
         <div role="alert" className="rounded-sm border bg-white p-6">
           <p>{loadError}</p>
@@ -128,7 +128,7 @@ export default function VerificationReview({ id }: { id: number }) {
         </div>
       ) : (
         <>
-          <header className="rounded-sm border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <header className="border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium">
               <div className="flex flex-wrap items-center gap-2">
                 <span>
@@ -189,11 +189,11 @@ export default function VerificationReview({ id }: { id: number }) {
               </div>
             )}
           </header>
-          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="grid flex-1 items-stretch xl:grid-cols-[minmax(0,1fr)_320px]">
             <EvidenceGallery files={detail.minhChungs} reload={reload} />
-            <section className="rounded-sm border bg-white shadow-sm xl:sticky xl:top-5">
-              <h2 className="flex items-center gap-2 border-b p-4 font-bold">
-                <ShieldCheck size={20} className="text-primary" />
+            <section className="border bg-white">
+              <h2 className="flex items-center gap-2  p-4 font-bold">
+                <ShieldCheck size={20} className="text-emerald-600" />
                 Quyết định xác thực
               </h2>
               {detail.trangThai !== "CHO_XU_LY" ? (
@@ -261,7 +261,7 @@ export default function VerificationReview({ id }: { id: number }) {
                     </Button>
                     <Button
                       variant="outline"
-                      className="h-11 text-red-700 bg-white border border-red-700"
+                      className="h-11 text-white bg-[#E7000B] hover:bg-red-400 hover:text-white "
                       disabled={busy}
                       onClick={() => openDecision("reject")}
                     >

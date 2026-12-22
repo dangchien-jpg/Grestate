@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
-import { useForm, useWatch } from "react-hook-form";
+import { useEffect } from "react";
+import { useController, useForm, useWatch } from "react-hook-form";
 import type {
   Coordinates,
   GeocodedLocation,
@@ -17,7 +18,9 @@ interface Props {
   onCoordinatesChange: (point: Coordinates) => void;
   onSubmit: (payload: ValuationRequest) => Promise<void>;
   onDirty: () => void;
+  onFieldsChange: () => void;
   onFindLocation: (query: string) => Promise<void>;
+  pinAddress: GeocodedLocation | null;
   suggestion: GeocodedLocation | null;
   serverErrors: ValuationFieldErrors;
 }
@@ -42,6 +45,26 @@ function RequiredMark() {
   );
 }
 
+function resolveAddress(point: GeocodedLocation, metadata: LocationMetadata) {
+    const normalize = (value: string) =>
+      value.normalize("NFC").trim().toLowerCase()
+        .replace(/^(phường|xã|thị trấn)\s+/, "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+    const candidates = new Set((point.ward ? [point.ward] : [
+      ...(point.wardCandidates ?? []),
+      ...point.label.split(",").filter((part) => /^\s*(phường|xã|thị trấn)\s+/i.test(part)),
+    ]).map(normalize));
+    const knownDistrict = point.district && metadata.districts[point.district]
+      ? point.district : "";
+    const matches = Object.entries(metadata.districts)
+      .filter(([name]) => !knownDistrict || name === knownDistrict)
+      .flatMap(([name, location]) => location.wards
+        .filter((value) => candidates.has(normalize(value)))
+        .map((value) => ({ district: name, ward: value })));
+    const match = matches.length === 1 ? matches[0] : undefined;
+    return { district: match?.district || knownDistrict, ward: match?.ward ?? "" };
+}
+
 export default function PredictForm({
   metadata,
   coordinates,
@@ -50,7 +73,9 @@ export default function PredictForm({
   onCoordinatesChange,
   onSubmit,
   onDirty,
+  onFieldsChange,
   onFindLocation,
+  pinAddress,
   suggestion,
   serverErrors,
 }: Props) {
@@ -58,6 +83,7 @@ export default function PredictForm({
     register,
     handleSubmit,
     setValue,
+    clearErrors,
     getValues,
     control,
     formState: { errors },
@@ -74,7 +100,18 @@ export default function PredictForm({
     },
   });
   const district = useWatch({ control, name: "district" });
-  const ward = useWatch({ control, name: "ward" });
+  const { field: wardField } = useController({
+    control, name: "ward", rules: { required: "Chọn phường/xã" },
+  });
+  const ward = wardField.value;
+  useEffect(() => {
+    if (!pinAddress) return;
+    const address = resolveAddress(pinAddress, metadata);
+    setValue("district", address.district, { shouldDirty: true });
+    setValue("ward", address.ward, { shouldDirty: true });
+    setValue("street", pinAddress.street, { shouldDirty: true });
+    clearErrors(["district", "ward", "street"]);
+  }, [pinAddress, metadata, setValue, clearErrors]);
   const kind = useWatch({ control, name: "property_type" });
   const selected = metadata.districts[district];
   const isLand = kind === "Đất";
@@ -93,6 +130,7 @@ export default function PredictForm({
     onDirty();
     setValue("district", name, { shouldValidate: true });
     setValue("ward", "");
+    clearErrors("ward");
     setValue("street", "");
     const next = metadata.districts[name];
     if (next) onCoordinatesChange({ lat: next.lat, lon: next.lon });
@@ -113,17 +151,14 @@ export default function PredictForm({
     );
   }
   function useSuggestion() {
-    if (!suggestion?.street) return;
+    if (!suggestion?.street && !suggestion?.ward) return;
     const point = suggestion;
     onDirty();
-    if (
-      point.district &&
-      point.district !== district &&
-      metadata.districts[point.district]
-    ) {
-      setValue("district", point.district);
-      setValue("ward", "");
-    }
+    const match = resolveAddress(point, metadata);
+    const options = { shouldDirty: true, shouldValidate: true };
+    setValue("district", match.district || district, options);
+    setValue("ward", match?.ward ?? "", { shouldDirty: true });
+    clearErrors("ward");
     setValue("street", point.street, {
       shouldValidate: true,
       shouldDirty: true,
@@ -139,7 +174,14 @@ export default function PredictForm({
         {metadata.area_max} m².
       </p>
       <form
-        onChange={onDirty}
+        onChangeCapture={(event) => {
+          const field = (event.target as HTMLInputElement).name;
+          if (["district", "ward", "street"].includes(field)) onDirty();
+        }}
+        onChange={(event) => {
+          const field = (event.target as HTMLInputElement).name;
+          if (!["district", "ward", "street"].includes(field)) onFieldsChange();
+        }}
         onSubmit={handleSubmit((values) =>
           onSubmit({
             ...values,
@@ -184,7 +226,15 @@ export default function PredictForm({
               Phường/Xã <RequiredMark />
               <select
                 required
-                {...register("ward", { required: "Chọn phường/xã" })}
+                {...wardField}
+                value={ward ?? ""}
+                onChange={(event) => {
+                  setValue("ward", event.target.value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  if (getValues("street").trim()) locate();
+                }}
                 className={selectClass}
                 disabled={!selected}
                 aria-invalid={!!(errors.ward || serverErrors.ward)}
@@ -202,6 +252,10 @@ export default function PredictForm({
                 required
                 {...register("street", {
                   required: "Nhập tên đường",
+                  onBlur: (event) => {
+                    if (event.relatedTarget?.closest?.("[data-find-location], [name=district], [name=ward]")) return;
+                    if (event.target.value.trim()) locate();
+                  },
                   validate: (value) => !!value.trim() || "Nhập tên đường",
                   maxLength: {
                     value: 160,
@@ -209,6 +263,12 @@ export default function PredictForm({
                   },
                 })}
                 className={fieldClass}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    locate();
+                  }
+                }}
                 placeholder="Ví dụ: Nguyễn Văn Linh"
                 aria-invalid={!!(errors.street || serverErrors.street)}
               />
@@ -218,6 +278,7 @@ export default function PredictForm({
           <div className="space-y-2">
             <button
               type="button"
+              data-find-location
               onClick={locate}
               disabled={locating || !district || !ward}
               className="rounded-lg border border-input px-4 py-2 text-sm disabled:opacity-50"
@@ -225,16 +286,15 @@ export default function PredictForm({
               {locating ? "Đang tra cứu vị trí..." : "Tìm vị trí trên bản đồ"}
             </button>
             <p className="text-xs ">
-              Chọn phường rồi tìm vị trí hoặc ghim trực tiếp. Kiểm tra địa chỉ
-              tương ứng với ghim.
+              Nhập tên đường rồi nhấn Enter hoặc rời ô để tìm vị trí. Bạn có thể kéo ghim để chọn vị trí chính xác.
             </p>
-            {suggestion?.street && (
+            {suggestion && (suggestion.street || suggestion.ward) && (
               <button
                 type="button"
                 onClick={useSuggestion}
                 className="block text-sm text-primary underline"
               >
-                Dùng tên đường gợi ý: {suggestion.street}
+                Dùng địa chỉ gợi ý: {[suggestion.street, suggestion.ward].filter(Boolean).join(", ")}
                 {suggestion.district ? ` (${suggestion.district})` : ""}
               </button>
             )}

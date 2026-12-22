@@ -23,11 +23,18 @@ export type PendingVerification = {
   maYeuCau: number;
   maTinDang: number;
   ngayGui: string;
-  nguoiYeuCau: { hoTen: string };
-  tinDang: { daXacThuc?: boolean; tieuDe: string };
+  soTep: number;
+  nguoiYeuCau: { hoTen: string; anhDaiDienUrl?: string | null; maskedPhone?: string | null };
+  tinDang: {
+    daXacThuc?: boolean;
+    tieuDe: string;
+    giaNiemYet: string;
+    dienTich: string;
+    hinhAnhTinDangs: { hinhAnhUrl: string }[];
+  };
 };
 
-export type VerificationDetail = Omit<PendingVerification, "minhChungs"> & {
+export type VerificationDetail = Omit<PendingVerification, "minhChungs" | "tinDang" | "soTep"> & {
   trangThai: VerificationSummary["trangThai"];
   lyDoXuLy: string | null;
   ghiChuNguoiGui: string | null;
