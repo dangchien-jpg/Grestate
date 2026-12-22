@@ -1,4 +1,7 @@
-import { verificationFields, withVerification } from "../utils/post-verification.js";
+import {
+  verificationFields,
+  withVerification,
+} from "../utils/post-verification.js";
 import { v2 as cloudinary } from "cloudinary";
 import { randomUUID } from "node:crypto";
 import prisma from "../libs/prisma.js";
@@ -48,31 +51,16 @@ export const submitVerification = async (req, res) => {
   let request;
   try {
     if (!validId(req.params.maTinDang)) {
-      return res
-        .status(400)
-        .json({ message: "Mã tin đăng không hợp lệ" });
+      return res.status(400).json({ message: "Mã tin đăng không hợp lệ" });
     }
     const maTinDang = Number(req.params.maTinDang);
     const maNguoiYeuCau = req.user.maNguoiDung;
-    const note = req.body.ghiChuNguoiGui;
-    if (
-      note != null &&
-      (typeof note !== "string" || note.trim().length > 2000)
-    ) {
-      return res
-        .status(400)
-        .json({ message: "Ghi chú không được vượt quá 2000 ký tự" });
-    }
     const legal = req.files?.hoSoPhapLy ?? [];
     const property = req.files?.batDongSan ?? [];
-    if (!legal.length || !property.length) {
-      return res
-        .status(400)
-        .json({
-          message:
-            "Cần có ảnh hồ sơ pháp lý và ít nhất một ảnh hoặc video bất động sản",
-        });
-    }
+    const identity = [
+      ...(req.files.cccdMatTruoc ?? []),
+      ...(req.files.cccdMatSau ?? []),
+    ];
     const post = await prisma.tinDang.findUnique({
       where: { maTinDang },
       select: postFields,
@@ -90,9 +78,13 @@ export const submitVerification = async (req, res) => {
       return res
         .status(400)
         .json({ message: "Tin đăng chưa có thông tin giấy tờ pháp lý" });
-    if (req.body.maGiayTo !== undefined &&
-        (!validId(req.body.maGiayTo) || Number(req.body.maGiayTo) !== maGiayTo))
-      return res.status(400).json({ message: "Giấy tờ không khớp với tin đăng" });
+    if (
+      req.body.maGiayTo !== undefined &&
+      (!validId(req.body.maGiayTo) || Number(req.body.maGiayTo) !== maGiayTo)
+    )
+      return res
+        .status(400)
+        .json({ message: "Giấy tờ không khớp với tin đăng" });
 
     const existing = {
       maTinDang,
@@ -107,19 +99,20 @@ export const submitVerification = async (req, res) => {
         select: { maYeuCau: true },
       })
     ) {
-      return res
-        .status(409)
-        .json({
-          message: "Tin đang chờ xác thực hoặc phiên bản này đã được xác thực",
-        });
+      return res.status(409).json({
+        message: "Tin đang chờ xác thực hoặc phiên bản này đã được xác thực",
+      });
     }
     const folder = `Grestate/xac-thuc-tin-dang/${maTinDang}/${randomUUID()}`;
     const evidence = [];
-    for (const file of [...legal, ...property]) {
+    for (const file of [...legal, ...identity, ...property]) {
       const isLegal = file.fieldname === "hoSoPhapLy";
+      const isProperty = file.fieldname === "batDongSan";
+      const side =
+        file.fieldname === "cccdMatTruoc" ? "CCCD mặt trước" : "CCCD mặt sau";
       const asset = await uploadVerificationFile(
         file,
-        folder + (isLegal ? "/phap-ly" : "/thuc-te"),
+        folder + (isLegal ? "/phap-ly" : isProperty ? "/thuc-te" : "/cccd"),
       );
       if (asset?.public_id) uploaded.push(asset);
       if (
@@ -131,10 +124,20 @@ export const submitVerification = async (req, res) => {
         throw new Error("Cloudinary trả về metadata minh chứng không hợp lệ");
       }
       evidence.push({
-        nhomMinhChung: isLegal ? "HO_SO_PHAP_LY" : "BAT_DONG_SAN_THUC_TE",
+        nhomMinhChung: isLegal
+          ? "HO_SO_PHAP_LY"
+          : isProperty
+            ? "BAT_DONG_SAN_THUC_TE"
+            : "CAN_CUOC_CONG_DAN",
         loaiTep: asset.resource_type === "video" ? "VIDEO" : "ANH",
         maGiayTo: isLegal ? maGiayTo : null,
-        moTa: isLegal && !maGiayTo ? giayToPhapLyKhac.trim() : null,
+        moTa: isLegal
+          ? maGiayTo
+            ? null
+            : giayToPhapLyKhac.trim()
+          : isProperty
+            ? null
+            : side,
         maTepCloudinary: asset.public_id,
         dinhDangTep: asset.format,
         dungLuongByte: BigInt(asset.bytes),
@@ -171,7 +174,7 @@ export const submitVerification = async (req, res) => {
             maTinDang,
             maNguoiYeuCau,
             phienBanTinLucGui: current.phienBanXacThuc,
-            ghiChuNguoiGui: note?.trim() || null,
+            tuCachXacThuc: req.body.tuCachXacThuc,
             minhChungs: { create: evidence },
           },
           select: {
@@ -209,8 +212,13 @@ const validateDecision = (req, res, trangThai) => {
     return false;
   }
   const reason = req.body?.lyDoXuLy;
-  if (reason != null && (typeof reason !== "string" || reason.trim().length > 2000)) {
-    res.status(400).json({ message: "Lý do xử lý phải là chuỗi tối đa 2000 ký tự" });
+  if (
+    reason != null &&
+    (typeof reason !== "string" || reason.trim().length > 2000)
+  ) {
+    res
+      .status(400)
+      .json({ message: "Lý do xử lý phải là chuỗi tối đa 2000 ký tự" });
     return false;
   }
   if (trangThai === "TU_CHOI" && !reason?.trim()) {
@@ -299,30 +307,46 @@ export const rejectVerification = async (req, res) => {
 };
 
 const queueFields = {
-  maYeuCau: true, maTinDang: true, ngayGui: true,
+  tuCachXacThuc: true,
+  maYeuCau: true,
+  maTinDang: true,
+  ngayGui: true,
   nguoiYeuCau: { select: { hoTen: true } },
   tinDang: { select: { tieuDe: true, ...verificationFields } },
 };
 
 export const listPendingVerifications = async (req, res) => {
   try {
-    if (req.user?.maVaiTro !== 2) return res.status(403).json({ message: "Chỉ quản trị viên được xem hồ sơ xác thực" });
+    if (req.user?.maVaiTro !== 2)
+      return res
+        .status(403)
+        .json({ message: "Chỉ quản trị viên được xem hồ sơ xác thực" });
     const trangThai = req.query.trangThai ?? "CHO_XU_LY";
     if (!["CHO_XU_LY", "DA_XAC_THUC", "TU_CHOI"].includes(trangThai)) {
-      return res.status(400).json({ message: "Trạng thái xác thực không hợp lệ" });
+      return res
+        .status(400)
+        .json({ message: "Trạng thái xác thực không hợp lệ" });
     }
     const requests = await prisma.yeuCauXacThucTinDang.findMany({
-      where: { trangThai }, orderBy: [{ ngayGui: "asc" }, { maYeuCau: "asc" }], select: {
+      where: { trangThai },
+      orderBy: [{ ngayGui: "asc" }, { maYeuCau: "asc" }],
+      select: {
         ...queueFields,
-        nguoiYeuCau: { select: { hoTen: true, soDienThoai: true, anhDaiDienUrl: true } },
-        tinDang: { select: {
-          ...queueFields.tinDang.select, giaNiemYet: true, dienTich: true,
-          hinhAnhTinDangs: {
-            orderBy: [{ thuTuHienThi: "asc" }, { maHinhAnh: "asc" }],
-            take: 1,
-            select: { hinhAnhUrl: true },
+        nguoiYeuCau: {
+          select: { hoTen: true, soDienThoai: true, anhDaiDienUrl: true },
+        },
+        tinDang: {
+          select: {
+            ...queueFields.tinDang.select,
+            giaNiemYet: true,
+            dienTich: true,
+            hinhAnhTinDangs: {
+              orderBy: [{ thuTuHienThi: "asc" }, { maHinhAnh: "asc" }],
+              take: 1,
+              select: { hinhAnhUrl: true },
+            },
           },
-        } },
+        },
         _count: { select: { minhChungs: true } },
         minhChungs: {
           where: { nhomMinhChung: "HO_SO_PHAP_LY" },
@@ -341,7 +365,10 @@ export const listPendingVerifications = async (req, res) => {
           nguoiYeuCau: {
             hoTen: nguoiYeuCau.hoTen,
             anhDaiDienUrl: nguoiYeuCau.anhDaiDienUrl,
-            maskedPhone: phone?.length >= 9 ? `${phone.slice(0, 4)} *** ${phone.slice(-3)}` : null,
+            maskedPhone:
+              phone?.length >= 9
+                ? `${phone.slice(0, 4)} *** ${phone.slice(-3)}`
+                : null,
           },
           tinDang: withVerification(tinDang),
         };
@@ -354,17 +381,32 @@ export const listPendingVerifications = async (req, res) => {
 
 export const getPendingVerification = async (req, res) => {
   try {
-    if (req.user?.maVaiTro !== 2) return res.status(403).json({ message: "Chỉ quản trị viên được xem minh chứng" });
-    if (!validId(req.params.maYeuCau)) return res.status(400).json({ message: "Mã yêu cầu không hợp lệ" });
+    if (req.user?.maVaiTro !== 2)
+      return res
+        .status(403)
+        .json({ message: "Chỉ quản trị viên được xem minh chứng" });
+    if (!validId(req.params.maYeuCau))
+      return res.status(400).json({ message: "Mã yêu cầu không hợp lệ" });
     const request = await prisma.yeuCauXacThucTinDang.findFirst({
       where: { maYeuCau: Number(req.params.maYeuCau) },
       select: {
-        ...queueFields, trangThai: true, lyDoXuLy: true, ghiChuNguoiGui: true, phienBanTinLucGui: true, maNguoiYeuCau: true,
+        ...queueFields,
+        trangThai: true,
+        lyDoXuLy: true,
+        phienBanTinLucGui: true,
+        maNguoiYeuCau: true,
         tinDang: {
           select: {
-            ...postFields, ...verificationFields, tieuDe: true, diaChiChiTiet: true,
+            ...postFields,
+            ...verificationFields,
+            tieuDe: true,
+            diaChiChiTiet: true,
             hinhAnhTinDangs: {
-              orderBy: [{ laAnhDaiDien: "desc" }, { thuTuHienThi: "asc" }, { maHinhAnh: "asc" }],
+              orderBy: [
+                { laAnhDaiDien: "desc" },
+                { thuTuHienThi: "asc" },
+                { maHinhAnh: "asc" },
+              ],
               take: 1,
               select: { hinhAnhUrl: true },
             },
@@ -372,21 +414,52 @@ export const getPendingVerification = async (req, res) => {
         },
         minhChungs: {
           orderBy: [{ thuTuHienThi: "asc" }, { maMinhChung: "asc" }],
-          select: { maMinhChung: true, nhomMinhChung: true, loaiTep: true, moTa: true, giayTo: { select: { tenGiayTo: true } }, maTepCloudinary: true, dinhDangTep: true },
+          select: {
+            maMinhChung: true,
+            nhomMinhChung: true,
+            loaiTep: true,
+            moTa: true,
+            giayTo: { select: { tenGiayTo: true } },
+            maTepCloudinary: true,
+            dinhDangTep: true,
+          },
         },
       },
     });
-    if (!request) return res.status(404).json({ message: "Hồ sơ không tồn tại" });
+    if (!request)
+      return res.status(404).json({ message: "Hồ sơ không tồn tại" });
     const expiresAt = Math.floor(Date.now() / 1000) + 900;
-    const minhChungs = request.minhChungs.map(({ maTepCloudinary, dinhDangTep, ...file }) => ({
-      ...file, url: cloudinary.utils.private_download_url(maTepCloudinary, dinhDangTep, {
-        resource_type: file.loaiTep === "VIDEO" ? "video" : "image", type: "authenticated",
-        expires_at: expiresAt, attachment: false, secure: true,
+    const minhChungs = request.minhChungs.map(
+      ({ maTepCloudinary, dinhDangTep, ...file }) => ({
+        ...file,
+        url: cloudinary.utils.private_download_url(
+          maTepCloudinary,
+          dinhDangTep,
+          {
+            resource_type: file.loaiTep === "VIDEO" ? "video" : "image",
+            type: "authenticated",
+            expires_at: expiresAt,
+            attachment: false,
+            secure: true,
+          },
+        ),
       }),
-    }));
-    const coTheXacThuc = request.trangThai === "CHO_XU_LY" && visible(request.tinDang) && request.tinDang.phienBanXacThuc === request.phienBanTinLucGui
-      && request.tinDang.maNguoiDung === request.maNguoiYeuCau;
-    return res.set("Cache-Control", "private, no-store").json({ yeuCau: { ...request, tinDang: withVerification(request.tinDang), minhChungs, coTheXacThuc } });
+    );
+    const coTheXacThuc =
+      request.trangThai === "CHO_XU_LY" &&
+      visible(request.tinDang) &&
+      request.tinDang.phienBanXacThuc === request.phienBanTinLucGui &&
+      request.tinDang.maNguoiDung === request.maNguoiYeuCau;
+    return res
+      .set("Cache-Control", "private, no-store")
+      .json({
+        yeuCau: {
+          ...request,
+          tinDang: withVerification(request.tinDang),
+          minhChungs,
+          coTheXacThuc,
+        },
+      });
   } catch (error) {
     return sendError(res, error, "Không thể tải minh chứng xác thực");
   }

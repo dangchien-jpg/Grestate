@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { FileText, Images, RotateCw, X } from "lucide-react";
+import { FileText, IdCard, Images, RotateCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { VerificationDetail } from "@/services/verifyPostService";
 
 type File = VerificationDetail["minhChungs"][number];
 const groups = [
   ["HO_SO_PHAP_LY", "Hồ sơ pháp lý", FileText],
+  ["CAN_CUOC_CONG_DAN", "CCCD", IdCard],
   ["BAT_DONG_SAN_THUC_TE", "Ảnh / video thực tế", Images],
 ] as const;
 export default function EvidenceGallery({
@@ -31,18 +32,20 @@ export default function EvidenceGallery({
         role="group"
         aria-label="Nhóm minh chứng"
       >
-        {groups.map(([key, label, Icon]) => (
-          <Button
-            key={key}
-            className="h-10"
-            variant={group === key ? "default" : "outline"}
-            aria-pressed={group === key}
-            onClick={() => setGroup(key)}
-          >
-            <Icon />
-            {label} ({files.filter((f) => f.nhomMinhChung === key).length})
-          </Button>
-        ))}
+        {groups
+          .filter(([key]) => files.some((file) => file.nhomMinhChung === key))
+          .map(([key, label, Icon]) => (
+            <Button
+              key={key}
+              className="h-10"
+              variant={group === key ? "default" : "outline"}
+              aria-pressed={group === key}
+              onClick={() => setGroup(key)}
+            >
+              <Icon />
+              {label} ({files.filter((f) => f.nhomMinhChung === key).length})
+            </Button>
+          ))}
       </div>
       {list.length > 0 ? (
         <div className="flex flex-wrap items-start gap-x-3 gap-y-4 px-6 pb-4">

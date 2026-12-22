@@ -1,11 +1,16 @@
 import api from "@/lib/axios";
 import type { VerificationSummary } from "@/types/post";
 
+export type TuCachXacThuc = "CHINH_CHU" | "MOI_GIOI";
+export const roleLabel = (role: TuCachXacThuc | null) =>
+  role === "CHINH_CHU" ? "Chính chủ" : role === "MOI_GIOI" ? "Môi giới" : "Chưa phân loại";
+
 type Submission = {
   hoSoPhapLy: File[];
-  batDongSan: File[];
-  ghiChuNguoiGui: string;
-};
+} & (
+  | { tuCachXacThuc: "CHINH_CHU"; cccdMatTruoc: File; cccdMatSau: File }
+  | { tuCachXacThuc: "MOI_GIOI"; batDongSan: File[] }
+);
 
 type VerificationResponse = {
   message: string;
@@ -19,6 +24,7 @@ export const verificationLabels = {
 } satisfies Record<VerificationSummary["trangThai"], string>;
 
 export type PendingVerification = {
+  tuCachXacThuc: TuCachXacThuc | null;
   minhChungs: { giayTo: { tenGiayTo: string } | null; moTa: string | null }[];
   maYeuCau: number;
   maTinDang: number;
@@ -37,7 +43,6 @@ export type PendingVerification = {
 export type VerificationDetail = Omit<PendingVerification, "minhChungs" | "tinDang" | "soTep"> & {
   trangThai: VerificationSummary["trangThai"];
   lyDoXuLy: string | null;
-  ghiChuNguoiGui: string | null;
   tinDang: {
     daXacThuc?: boolean;
     tieuDe: string;
@@ -48,7 +53,7 @@ export type VerificationDetail = Omit<PendingVerification, "minhChungs" | "tinDa
   minhChungs: {
     maMinhChung: number;
     loaiTep: "ANH" | "VIDEO";
-    nhomMinhChung: "HO_SO_PHAP_LY" | "BAT_DONG_SAN_THUC_TE";
+    nhomMinhChung: "HO_SO_PHAP_LY" | "BAT_DONG_SAN_THUC_TE" | "CAN_CUOC_CONG_DAN";
     url: string;
     moTa: string | null;
     giayTo: { tenGiayTo: string } | null;
@@ -75,10 +80,14 @@ export const verifyPostService = {
     ).data.yeuCau,
   submit: async (postId: number, evidence: Submission) => {
     const form = new FormData();
-    if (evidence.ghiChuNguoiGui.trim())
-      form.append("ghiChuNguoiGui", evidence.ghiChuNguoiGui.trim());
+    form.append("tuCachXacThuc", evidence.tuCachXacThuc);
+    if (evidence.tuCachXacThuc === "CHINH_CHU") {
+      form.append("cccdMatTruoc", evidence.cccdMatTruoc);
+      form.append("cccdMatSau", evidence.cccdMatSau);
+    } else {
+      evidence.batDongSan.forEach((file) => form.append("batDongSan", file));
+    }
     evidence.hoSoPhapLy.forEach((file) => form.append("hoSoPhapLy", file));
-    evidence.batDongSan.forEach((file) => form.append("batDongSan", file));
     const { data } = await api.post<VerificationResponse>(
       `/verify-post/${postId}`,
       form,

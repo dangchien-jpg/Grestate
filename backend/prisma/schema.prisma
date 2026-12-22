@@ -272,9 +272,15 @@ enum TrangThaiYeuCauXacThuc {
   TU_CHOI
 }
 
+enum TuCachXacThuc {
+  CHINH_CHU
+  MOI_GIOI
+}
+
 enum NhomMinhChung {
   HO_SO_PHAP_LY
   BAT_DONG_SAN_THUC_TE
+  CAN_CUOC_CONG_DAN
 }
 
 enum LoaiTepMinhChung {
@@ -287,6 +293,7 @@ model YeuCauXacThucTinDang {
   maTinDang        Int
   maNguoiYeuCau    Int
   phienBanTinLucGui Int
+  tuCachXacThuc    TuCachXacThuc?
   trangThai        TrangThaiYeuCauXacThuc @default(CHO_XU_LY)
   ghiChuNguoiGui   String?             @db.Text
   ngayGui          DateTime            @default(now()) @db.DateTime(0)

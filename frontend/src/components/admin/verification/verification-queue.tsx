@@ -22,6 +22,7 @@ import {
 import {
   verificationLabels,
   verifyPostService,
+  roleLabel,
   type PendingVerification,
 } from "@/services/verifyPostService";
 import { errorMessage, reviewPath } from "./review-utils";
@@ -241,7 +242,8 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
                           {sender.hoTen}
                         </p>
                         <p className="text-xs text-slate-500">
-                          {sender.maskedPhone}
+                          {roleLabel(item.tuCachXacThuc)}
+                          {sender.maskedPhone && ` · ${sender.maskedPhone}`}
                         </p>
                       </div>
                     </div>

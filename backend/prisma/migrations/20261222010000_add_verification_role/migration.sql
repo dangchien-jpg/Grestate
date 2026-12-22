@@ -1,0 +1,19 @@
+ALTER TABLE YEUCAUXACTHUCTINDANG
+  ADD COLUMN tuCachXacThuc ENUM('CHINH_CHU', 'MOI_GIOI') NULL;
+
+-- MariaDB uses DROP CONSTRAINT; MySQL uses DROP CHECK.
+SET @drop_rule = IF(VERSION() LIKE '%MariaDB%',
+  'ALTER TABLE MINHCHUNGXACTHUC DROP CONSTRAINT ck_minhchung_phanloai',
+  'ALTER TABLE MINHCHUNGXACTHUC DROP CHECK ck_minhchung_phanloai');
+PREPARE drop_rule FROM @drop_rule;
+EXECUTE drop_rule;
+DEALLOCATE PREPARE drop_rule;
+
+ALTER TABLE MINHCHUNGXACTHUC
+  MODIFY COLUMN nhomMinhChung ENUM('HO_SO_PHAP_LY', 'BAT_DONG_SAN_THUC_TE', 'CAN_CUOC_CONG_DAN') NOT NULL,
+  ADD CONSTRAINT ck_minhchung_phanloai CHECK (
+    (nhomMinhChung = 'HO_SO_PHAP_LY' AND loaiTep = 'ANH'
+      AND (maGiayTo IS NOT NULL OR COALESCE(TRIM(moTa), '') <> ''))
+    OR (nhomMinhChung = 'BAT_DONG_SAN_THUC_TE' AND maGiayTo IS NULL)
+    OR (nhomMinhChung = 'CAN_CUOC_CONG_DAN' AND loaiTep = 'ANH' AND maGiayTo IS NULL)
+  );

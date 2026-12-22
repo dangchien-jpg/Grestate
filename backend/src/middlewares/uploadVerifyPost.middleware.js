@@ -25,7 +25,34 @@ const receive = multer({
 }).fields([
   { name: "hoSoPhapLy", maxCount: 6 },
   { name: "batDongSan", maxCount: 6 },
+  { name: "cccdMatTruoc", maxCount: 1 },
+  { name: "cccdMatSau", maxCount: 1 },
 ]);
+
+export const validateEvidence = (role, files = {}) => {
+  if (!["CHINH_CHU", "MOI_GIOI"].includes(role))
+    return "Vui lòng chọn tư cách xác thực";
+  if (!files.hoSoPhapLy?.length) return "Vui lòng gửi ảnh giấy tờ pháp lý";
+  if (
+    Object.values(files)
+      .flat()
+      .some((file) => !file.size)
+  )
+    return "Tệp minh chứng không được rỗng";
+  const front = files.cccdMatTruoc?.[0];
+  const back = files.cccdMatSau?.[0];
+  if (role === "CHINH_CHU") {
+    if (files.batDongSan?.length)
+      return "Hồ sơ chính chủ chỉ nhận giấy tờ pháp lý và CCCD";
+    if (!front || !back) return "Cần ảnh mặt trước và mặt sau CCCD";
+    if (front.buffer.equals(back.buffer))
+      return "Hai mặt CCCD phải là hai ảnh khác nhau";
+  } else {
+    if (front || back) return "Hồ sơ môi giới không nhận CCCD";
+    if (!files.batDongSan?.length) return "Vui lòng gửi ảnh hoặc video thực tế";
+  }
+  return null;
+};
 
 export const receiveVerificationFiles = (req, res, next) => {
   if (!req.is("multipart/form-data")) {
@@ -35,15 +62,15 @@ export const receiveVerificationFiles = (req, res, next) => {
   }
   receive(req, res, (error) => {
     if (error) {
-      return res
-        .status(400)
-        .json({
-          message:
-            error instanceof multer.MulterError
-              ? "Tệp hoặc trường không hợp lệ. Tối đa 8 tệp, 6 tệp mỗi nhóm và 20 MB mỗi tệp"
-              : "Hồ sơ pháp lý nhận JPG, PNG, WebP; ảnh/video thực tế nhận thêm MP4, WebM, MOV",
-        });
+      return res.status(400).json({
+        message:
+          error instanceof multer.MulterError
+            ? "Tệp hoặc trường không hợp lệ. Tối đa 8 tệp, 6 tệp mỗi nhóm và 20 MB mỗi tệp"
+            : "Giấy tờ và CCCD nhận JPG, PNG, WebP. Ảnh/video thực tế nhận thêm MP4, WebM, MOV",
+      });
     }
+    const message = validateEvidence(req.body.tuCachXacThuc, req.files);
+    if (message) return res.status(400).json({ message });
     next();
   });
 };

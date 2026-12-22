@@ -21,6 +21,7 @@ import Backdrop from "@/components/backdrop/backdrop";
 import {
   verificationLabels,
   verifyPostService,
+  roleLabel,
   type VerificationDetail,
 } from "@/services/verifyPostService";
 import EvidenceGallery from "./evidence-gallery";
@@ -131,7 +132,10 @@ export default function VerificationReview({ id }: { id: number }) {
           <header className="border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center">
               <img
-                src={detail.tinDang.hinhAnhTinDangs?.[0]?.hinhAnhUrl || "/placeholder.png"}
+                src={
+                  detail.tinDang.hinhAnhTinDangs?.[0]?.hinhAnhUrl ||
+                  "/placeholder.png"
+                }
                 alt=""
                 className="h-40 w-full rounded-lg border border-slate-200 object-cover sm:h-32"
                 onError={(event) => {
@@ -142,67 +146,62 @@ export default function VerificationReview({ id }: { id: number }) {
                 }}
               />
               <div className="min-w-0 break-words">
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium">
-              <div className="flex flex-wrap items-center gap-2">
-                <span>
-                  Hồ sơ #{detail.maYeuCau} · Tin #{detail.maTinDang}
-                </span>
-                <span
-                  className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${statusColors[detail.trangThai]}`}
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>
+                      Hồ sơ #{detail.maYeuCau} · Tin #{detail.maTinDang}
+                    </span>
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${statusColors[detail.trangThai]}`}
+                    >
+                      {verificationLabels[detail.trangThai]}
+                    </span>
+                  </div>
+                  <Link
+                    to={back}
+                    className="inline-flex  min-h-8 px-4 items-center gap-2 text-sm font-medium hover:text-[#aaa]"
+                  >
+                    <ArrowLeft size={16} />
+                    Danh sách hồ sơ
+                  </Link>
+                </div>
+                <h2 className="mt-3 text-xl font-semibold leading-snug  sm:text-xl">
+                  <VerifiedBadge verified={detail.tinDang.daXacThuc} />
+                  {detail.tinDang.tieuDe}
+                </h2>
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm ">
+                  <span className="inline-flex items-center gap-2">
+                    <UserRound size={16} />
+                    {detail.nguoiYeuCau.hoTen}
+                    <span className="text-slate-500">
+                      · {roleLabel(detail.tuCachXacThuc)}
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <CalendarClock size={16} />
+                    {dateTime(detail.ngayGui)}
+                  </span>
+                  {detail.tinDang.diaChiChiTiet && (
+                    <span className="inline-flex items-start gap-2">
+                      <MapPin size={16} className="mt-0.5 shrink-0" />
+                      {detail.tinDang.diaChiChiTiet}
+                    </span>
+                  )}
+                </div>
+                <Link
+                  to={getPostUrl({
+                    maTinDang: detail.maTinDang,
+                    tieuDe: detail.tinDang.tieuDe,
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex rounded-sm text-sm  underline underline-offset-4 focus-visible:outline-2 hover:text-[#aaa]"
                 >
-                  {verificationLabels[detail.trangThai]}
-                </span>
-              </div>
-              <Link
-                to={back}
-                className="inline-flex  min-h-8 px-4 items-center gap-2 text-sm font-medium hover:text-[#aaa]"
-              >
-                <ArrowLeft size={16} />
-                Danh sách hồ sơ
-              </Link>
-            </div>
-            <h2 className="mt-3 text-xl font-semibold leading-snug  sm:text-xl">
-              <VerifiedBadge verified={detail.tinDang.daXacThuc} />
-              {detail.tinDang.tieuDe}
-            </h2>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm ">
-              <span className="inline-flex items-center gap-2">
-                <UserRound size={16} />
-                {detail.nguoiYeuCau.hoTen}
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <CalendarClock size={16} />
-                {dateTime(detail.ngayGui)}
-              </span>
-              {detail.tinDang.diaChiChiTiet && (
-                <span className="inline-flex items-start gap-2">
-                  <MapPin size={16} className="mt-0.5 shrink-0" />
-                  {detail.tinDang.diaChiChiTiet}
-                </span>
-              )}
-            </div>
-            <Link
-              to={getPostUrl({
-                maTinDang: detail.maTinDang,
-                tieuDe: detail.tinDang.tieuDe,
-              })}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex rounded-sm text-sm  underline underline-offset-4 focus-visible:outline-2 hover:text-[#aaa]"
-            >
-              Xem chi tiết tin
-              <span className="sr-only"> (mở trong tab mới)</span>
-            </Link>
+                  Xem chi tiết tin
+                  <span className="sr-only"> (mở trong tab mới)</span>
+                </Link>
               </div>
             </div>
-            {detail.ghiChuNguoiGui && (
-              <div className="mt-4 rounded-sm border-l-2 border-blue-300 bg-blue-50/60 p-3 text-sm">
-                <strong>Ghi chú của người gửi</strong>
-                <p className="mt-1 whitespace-pre-wrap break-words">
-                  {detail.ghiChuNguoiGui}
-                </p>
-              </div>
-            )}
           </header>
           <div className="grid flex-1 items-stretch xl:grid-cols-[minmax(0,1fr)_320px]">
             <EvidenceGallery files={detail.minhChungs} reload={reload} />
