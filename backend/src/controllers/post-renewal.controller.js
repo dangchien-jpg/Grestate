@@ -135,7 +135,7 @@ export const confirmRenewal = async (req, res) => {
       where: {
         maThanhToan,
         maTinDang,
-        maNguoiDung,
+        tinDang: { maNguoiDung },
         maGoiTinDang,
         loaiDonHang: "GIA_HAN",
         trangThai: "DA_THANH_TOAN",
@@ -166,7 +166,6 @@ export const confirmRenewal = async (req, res) => {
     const renewal = await tx.donHang.create({
       data: {
         maThanhToan,
-        maNguoiDung,
         maTinDang,
         maGoiTinDang,
         loaiDonHang: "GIA_HAN",

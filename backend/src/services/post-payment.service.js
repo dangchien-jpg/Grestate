@@ -36,7 +36,7 @@ export const getPaymentReference = async (db, maNguoiDung, goi) => {
   const mode = process.env.SEPAY_TEST_MODE?.trim();
   if (!["true", "false"].includes(mode)) throw new Error("Invalid SePay mode");
   const previous = await db.donHang.findFirst({
-    where: { maNguoiDung, maGoiTinDang: goi.maGoiTinDang, luotMienPhi: null, loaiDonHang: "DANG_MOI" },
+    where: { tinDang: { maNguoiDung }, maGoiTinDang: goi.maGoiTinDang, uuDai: null, loaiDonHang: "DANG_MOI" },
     orderBy: { maDonHang: "desc" },
     select: { maDonHang: true },
   });
@@ -117,11 +117,6 @@ export const createPostWithOrder = async (tx, goi, data, code) => {
       code: "PAYMENT_REQUIRED",
     });
   const { transaction, luotMienPhi, maUuDai = null } = access;
-  if (luotMienPhi) {
-    await tx.uuDaiDangTin.create({
-      data: { maNguoiDung, maUuDai, luot: luotMienPhi },
-    });
-  }
 
   const post = await tx.tinDang.create({
     data: {
@@ -133,11 +128,8 @@ export const createPostWithOrder = async (tx, goi, data, code) => {
   const order = await tx.donHang.create({
     data: {
       maThanhToan: transaction?.maThanhToan ?? "FREE-" + randomUUID(),
-      maNguoiDung,
       maTinDang: post.maTinDang,
       maGoiTinDang,
-      maUuDai,
-      luotMienPhi,
       giaGoc: goi.gia,
       giamGia: luotMienPhi ? goi.gia : 0,
       soTienThanhToan: luotMienPhi ? 0 : goi.gia,
@@ -146,6 +138,11 @@ export const createPostWithOrder = async (tx, goi, data, code) => {
       ngayThanhToan: transaction?.ngayGiaoDich ?? now,
     },
   });
+  if (luotMienPhi) {
+    await tx.uuDaiDangTin.create({
+      data: { maNguoiDung, maUuDai, luot: luotMienPhi, maDonHang: order.maDonHang },
+    });
+  }
   if (transaction) {
     await tx.giaoDich.update({
       where: { maGiaoDich: transaction.maGiaoDich, maDonHang: null },

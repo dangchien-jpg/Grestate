@@ -19,7 +19,6 @@ model VaiTro {
 }
 
 model NguoiDung {
-  donHangs DonHang[]
   uuDaiDangTins UuDaiDangTin[]
   maNguoiDung     Int       @id @default(autoincrement())
   maVaiTro        Int
@@ -413,7 +412,8 @@ model UuDaiDangTin {
   createdAt   DateTime    @default(now()) @db.DateTime(0)
   ngayHetHan  DateTime?   @db.DateTime(0)
   nguoiDung   NguoiDung   @relation(fields: [maNguoiDung], references: [maNguoiDung])
-  donHang     DonHang?
+  maDonHang   Int? @unique
+  donHang     DonHang? @relation(fields: [maDonHang], references: [maDonHang], onDelete: Restrict)
 
   @@id([maNguoiDung, maUuDai, luot])
   @@map("UUDAIDANGTIN")
@@ -433,11 +433,8 @@ enum LoaiDonHang {
 model DonHang {
   maDonHang       Int              @id @default(autoincrement())
   maThanhToan     String           @unique @db.VarChar(50)
-  maNguoiDung     Int
   maTinDang       Int
   maGoiTinDang    Int
-  maUuDai         Int?
-  luotMienPhi     Int? @db.UnsignedSmallInt
   giaGoc          Int              @db.UnsignedInt
   giamGia         Int              @default(0) @db.UnsignedInt
   soTienThanhToan Int              @db.UnsignedInt
@@ -449,13 +446,11 @@ model DonHang {
   ngayThanhToan   DateTime?        @db.DateTime(0)
   createdAt       DateTime         @default(now()) @db.DateTime(0)
   updatedAt       DateTime         @updatedAt @db.DateTime(0)
-  nguoiDung       NguoiDung        @relation(fields: [maNguoiDung], references: [maNguoiDung])
   tinDang         TinDang          @relation(fields: [maTinDang], references: [maTinDang])
   goiTinDang      GoiTinDang       @relation(fields: [maGoiTinDang], references: [maGoiTinDang])
-  uuDai           UuDaiDangTin?    @relation(fields: [maNguoiDung, maUuDai, luotMienPhi], references: [maNguoiDung, maUuDai, luot], onDelete: Restrict)
+  uuDai           UuDaiDangTin?
   giaoDichs       GiaoDich[]
 
-  @@unique([maNguoiDung, maUuDai, luotMienPhi])
   @@index([maTinDang, createdAt])
   @@map("DONHANG")
 }

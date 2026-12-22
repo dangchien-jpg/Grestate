@@ -32,13 +32,6 @@ export const getPostStatistics = async (req, res) => {
   }
 };
 
-const paidOrders = (maNguoiDung, testMode) => ({
-  maNguoiDung,
-  trangThai: "DA_THANH_TOAN",
-  soTienThanhToan: { gt: 0 },
-  giaoDichs: { some: { laGiaoDichThu: testMode } },
-});
-
 export const getPaymentStatistics = async (req, res) => {
   try {
     const { maNguoiDung, emailDaXacThuc } = req.user;
@@ -58,11 +51,14 @@ export const getPaymentStatistics = async (req, res) => {
 };
 
 const historyWhere = (maNguoiDung) => ({
-  maNguoiDung,
+  tinDang: { maNguoiDung },
   trangThai: "DA_THANH_TOAN",
   OR: [
     { soTienThanhToan: 0 },
-    paidOrders(maNguoiDung, process.env.SEPAY_TEST_MODE?.trim() === "true"),
+    {
+      soTienThanhToan: { gt: 0 },
+      giaoDichs: { some: { laGiaoDichThu: process.env.SEPAY_TEST_MODE?.trim() === "true" } },
+    },
   ],
 });
 
@@ -78,8 +74,13 @@ const orderFields = {
   ngayBatDau: true,
   ngayKetThuc: true,
   trangThai: true,
-  luotMienPhi: true,
+  uuDai: { select: { luot: true } },
 };
+
+const formatOrder = ({ uuDai, ...order }) => ({
+  ...order,
+  luotMienPhi: uuDai?.luot ?? null,
+});
 
 const parseDate = (value) => {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -122,7 +123,7 @@ export const getPaymentHistory = async (req, res) => {
       }),
     ]);
     return res.status(200).json({
-      orders, total, page: Number(page), limit: Number(limit), totalPages: Math.ceil(total / Number(limit)),
+      orders: orders.map(formatOrder), total, page: Number(page), limit: Number(limit), totalPages: Math.ceil(total / Number(limit)),
     });
   } catch (error) {
     console.error(error);
@@ -149,7 +150,7 @@ export const getPaymentDetail = async (req, res) => {
       },
     });
     if (!order) return res.status(404).json({ message: "Không tìm thấy giao dịch" });
-    return res.status(200).json({ order });
+    return res.status(200).json({ order: formatOrder(order) });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Không thể lấy chi tiết giao dịch" });

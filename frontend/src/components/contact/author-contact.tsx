@@ -127,14 +127,14 @@ export default function AuthorContact({
               height={24}
               className="size-6 shrink-0 object-contain"
             />
-            Liên hệ qua Zalo
+            Chat qua Zalo
           </Button>
         ) : zaloUrl ? (
           <a
             href={zaloUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-sm border border-primary bg-white px-3 text-sm font-semibold text-primary transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-sm border border-[#ccc] bg-white px-3 text-sm font-semibold  transition-colors hover:bg-[#ccc]  "
           >
             <img
               src="/zalo.png"
@@ -143,7 +143,7 @@ export default function AuthorContact({
               height={24}
               className="size-6 shrink-0 object-contain"
             />
-            Liên hệ qua Zalo
+            Chat qua Zalo
           </a>
         ) : (
           <span></span>
@@ -156,7 +156,7 @@ export default function AuthorContact({
                 render={
                   <Button
                     variant="outline"
-                    className="w-full h-11 text-sm bg-white"
+                    className="w-full h-11 text-sm font-semibold bg-white border-[#ccc] hover:bg-[#eee]"
                   />
                 }
               >

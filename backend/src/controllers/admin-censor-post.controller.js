@@ -25,7 +25,7 @@ export const acceptPost = async (req, res) => {
       const pending = { maTinDang: id, deletedAt: null, trangThai: "CHO_KIEM_DUYET" };
       const listing = await tx.tinDang.findFirst({
         where: { maTinDang: id, deletedAt: null },
-        select: { maGoiTinDang: true, maNguoiDung: true, trangThai: true, ngayHetHan: true },
+        select: { maGoiTinDang: true, trangThai: true, ngayHetHan: true },
       });
       if (!listing) return { status: 404 };
       if (listing.trangThai !== pending.trangThai) return { status: 409 };
@@ -36,7 +36,6 @@ export const acceptPost = async (req, res) => {
         const paid = await tx.donHang.findFirst({
           where: {
             maTinDang: id,
-            maNguoiDung: listing.maNguoiDung,
             maGoiTinDang: listing.maGoiTinDang,
             trangThai: "DA_THANH_TOAN",
             ...(listing.ngayHetHan === null && { loaiDonHang: "DANG_MOI" }),
