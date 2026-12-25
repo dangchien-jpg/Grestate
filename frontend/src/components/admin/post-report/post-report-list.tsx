@@ -1,4 +1,6 @@
-import { sentAt, WaitingTime } from "../queue-time";
+import { UserAvatar } from "@/components/ui/avatar";
+import { sentAt } from "../queue-date";
+import { WaitingTime } from "../queue-time";
 import QueueToolbar from "../queue-toolbar";
 import VerifiedBadge from "@/components/verify-post/verified-badge";
 import { useEffect, useState } from "react";
@@ -150,16 +152,7 @@ export default function PostReportList() {
                     </span>
                   </span>
                   <span className="flex min-w-0 items-center gap-2.5">
-                    <img
-                      src={report.nguoiBaoCao.anhDaiDienUrl || "/user.png"}
-                      alt=""
-                      loading="lazy"
-                      className="size-9 shrink-0 rounded-full bg-slate-100 object-cover"
-                      onError={({ currentTarget }) => {
-                        if (currentTarget.getAttribute("src") !== "/user.png")
-                          currentTarget.src = "/user.png";
-                      }}
-                    />
+                    <UserAvatar user={report.nguoiBaoCao} className="size-9" />
                     <span className="truncate text-sm font-semibold">
                       {report.nguoiBaoCao.hoTen}
                     </span>

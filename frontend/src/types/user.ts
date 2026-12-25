@@ -12,7 +12,7 @@ export interface NguoiDung {
   hoTen: string;
   email: string;
   soDienThoai: string | null;
-  anhDaiDienUrl: string | null;
+  anhDaiDienUrl: string | null; isProfessionalBroker?: boolean;
   anhDaiDienId: string | null;
   duongDanZalo: string | null;
   emailDaXacThuc: boolean;

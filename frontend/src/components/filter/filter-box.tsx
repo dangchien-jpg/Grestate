@@ -12,6 +12,8 @@ import FilterArea from "./filter-area";
 import FilterPrice from "./filter-price";
 
 type Props = {
+  brokerOnly: boolean;
+  onToggleBroker: () => void;
   verifiedOnly: boolean;
   onToggleVerified: () => void;
   posts: TinDangDanhSach[];
@@ -21,6 +23,8 @@ type Props = {
 };
 
 export default function FilterBox({
+  brokerOnly,
+  onToggleBroker,
   verifiedOnly,
   onToggleVerified,
   posts,
@@ -37,27 +41,50 @@ export default function FilterBox({
   return (
     <div
       aria-label="Lọc nhanh"
-      className="grid min-w-0 gap-4 lg:gap-8 lg:border-b-2 lg:border-[#EBEBEB] lg:pb-5 xl:grid-cols-[auto_minmax(0,1fr)]"
+      className="grid min-w-0 grid-cols-1 gap-3 lg:border-b-2 lg:border-[#EBEBEB] lg:pb-5"
     >
-      <button
-        type="button"
-        role="switch"
-        aria-checked={verifiedOnly}
-        onClick={onToggleVerified}
-        className="flex h-8 items-center justify-start gap-2 rounded-[4px]  bg-white  text-sm font-medium focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        <BadgeCheck aria-hidden="true" className="size-4 text-emerald-700" />
-        Tin xác thực
-        <span
-          aria-hidden="true"
-          className={`flex h-5 w-9 items-center rounded-full px-0.5 ${verifiedOnly ? "bg-emerald-600" : "bg-[#AAAAAA]"}`}
-        >
-          <span
-            className={`size-4 rounded-full bg-white transition-transform ${verifiedOnly ? "translate-x-4" : ""}`}
-          />
-        </span>
-      </button>
-      <div className="flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain scrollbar-none p-0.5 max-lg:-m-0.5 [&>[data-slot=select-trigger]]:w-auto [&>[data-slot=select-trigger]]:shrink-0 [&>[data-slot=select-trigger]]:gap-2 [&>[data-slot=select-trigger]]:whitespace-nowrap xl:grid xl:grid-cols-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {[
+          {
+            label: "Tin xác thực",
+            checked: verifiedOnly,
+            toggle: onToggleVerified,
+            icon: (
+              <BadgeCheck
+                aria-hidden="true"
+                className="size-4 text-emerald-700"
+              />
+            ),
+          },
+          {
+            label: "Môi giới chuyên nghiệp",
+            checked: brokerOnly,
+            toggle: onToggleBroker,
+            icon: <img alt="" src="/huy-hieu-vip.svg" className="size-5" />,
+          },
+        ].map(({ label, checked, toggle, icon }) => (
+          <button
+            key={label}
+            type="button"
+            role="switch"
+            aria-checked={checked}
+            onClick={toggle}
+            className="flex h-8 items-center justify-start gap-2 rounded-[4px]  bg-white  text-sm font-medium focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {icon}
+            {label}
+            <span
+              aria-hidden="true"
+              className={`flex h-5 w-9 items-center rounded-full px-0.5 ${checked ? "bg-emerald-600" : "bg-[#AAAAAA]"}`}
+            >
+              <span
+                className={`size-4 rounded-full bg-white transition-transform ${checked ? "translate-x-4" : ""}`}
+              />
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="grid min-w-0 grid-cols-[repeat(3,minmax(15rem,1fr))] gap-2 overflow-x-auto overscroll-x-contain scrollbar-none p-0.5 [&>[data-slot=select-trigger]]:w-full [&>[data-slot=select-trigger]]:gap-2">
         <Select
           multiple
           value={selected.category}
@@ -67,12 +94,15 @@ export default function FilterBox({
             aria-label="Loại bất động sản"
             className={`h-8 rounded-[4px] border border-[#CCCCCC] px-3 font-medium ${selected.category.length ? "" : "text-[#AAAAAA]"}`}
           >
-            <SelectValue>
+            <SelectValue className="block min-w-0 truncate">
               {selected.category.join(", ") || "Loại bất động sản"} (
               {countMatches({ category: selected.category })} tin)
             </SelectValue>
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent
+            alignItemWithTrigger={false}
+            className="w-max min-w-(--anchor-width) max-w-(--available-width)"
+          >
             {categories.map((name) => (
               <SelectItem key={name} value={name}>
                 {name} ({countMatches({ category: [name] })} tin)
@@ -81,14 +111,14 @@ export default function FilterBox({
           </SelectContent>
         </Select>
         <FilterPrice
-          hideEmpty={verifiedOnly}
+          hideEmpty={verifiedOnly || brokerOnly}
           min={selected.minPrice}
           max={selected.maxPrice}
           count={(minPrice, maxPrice) => countMatches({ minPrice, maxPrice })}
           onSelect={(minPrice, maxPrice) => onSelect({ minPrice, maxPrice })}
         />
         <FilterArea
-          hideEmpty={verifiedOnly}
+          hideEmpty={verifiedOnly || brokerOnly}
           min={selected.minArea}
           max={selected.maxArea}
           count={(minArea, maxArea) => countMatches({ minArea, maxArea })}

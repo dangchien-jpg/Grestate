@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthStore } from "@/stores/authStore";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/ui/avatar";
 import { useUserStore } from "@/stores/userStore";
 import { useState } from "react";
 import { Save } from "lucide-react";
@@ -30,7 +30,7 @@ const PERSONAL_FIELDS: EditableField[] = [
   { key: "linkZalo", label: "Link Zalo" },
 ];
 
-const ProfileForm = () => {
+const ProfileForm = ({ personal = false }: { personal?: boolean }) => {
   const { user } = useAuthStore();
   const { updateProfile } = useUserStore();
   const [formData, setFormData] = useState({
@@ -71,43 +71,50 @@ const ProfileForm = () => {
     }
   };
 
+  const field = ({ key, label, type }: EditableField) => (
+    <div key={key}>
+      <Label className="font-semibold" htmlFor={key}>{label}</Label>
+      <Input
+        id={key}
+        type={type || "text"}
+        value={formData[key] ?? ""}
+        onChange={(e) => handleChange(key, e.target.value)}
+        className="mt-2 h-11 rounded-2xl border-slate-300 shadow-sm"
+      />
+    </div>
+  );
+
   return (
     <div
       className={cn(
         "mx-auto w-full max-w-3xl sm:mt-6 rounded-lg border border-slate-200 bg-white p-3 shadow-sm sm:p-8",
+        personal && "max-w-none rounded-2xl p-4 shadow-none sm:p-5",
       )}
     >
       <fieldset className="space-y-4 sm:space-y-7 disabled:opacity-70">
-        <div className="relative flex flex-wrap items-center gap-3 sm:gap-6">
-          <Avatar className="size-14 shrink-0 sm:size-24">
-            {user?.anhDaiDienUrl ? (
-              <AvatarImage src={user.anhDaiDienUrl} />
-            ) : (
-              <AvatarImage src="/user.png" />
-            )}
-          </Avatar>
-          <div className="space-y-2">
+        <div className={personal ? "relative mx-auto mt-4 w-fit" : "relative flex flex-wrap items-center gap-3 sm:gap-6"}>
+          <UserAvatar user={user} badgeTop className={personal ? "size-28 border border-slate-300 bg-gray-100 shadow-sm sm:size-32" : "size-14 shrink-0 sm:size-24"} />
+          <div hidden={personal} className="space-y-2">
             <Label className="text-sm font-bold">Ảnh đại diện</Label>
           </div>
-          <AvatarUploader />
+          <AvatarUploader centered={personal} />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
-          {PERSONAL_FIELDS.map(({ key, label, type }) => (
-            <div key={key}>
-              <Label className="font-bold" htmlFor={key}>
-                {label}
-              </Label>
-              <Input
-                id={key}
-                type={type || "text"}
-                value={formData[key] ?? ""}
-                onChange={(e) => handleChange(key, e.target.value)}
-                className="mt-1.5 h-11 rounded-lg sm:mt-2 sm:h-12 sm:rounded-full shadow-sm border-[#ccc]"
-              />
+        {personal ? (
+          <>
+            {field(PERSONAL_FIELDS[0])}
+            <div className="space-y-5 border-t pt-6">
+              <h2 className="text-base font-bold">Thông tin liên hệ</h2>
+              {field(PERSONAL_FIELDS[2])}
+              <div className="grid gap-5 sm:grid-cols-2">
+                {field(PERSONAL_FIELDS[1])}
+                {field(PERSONAL_FIELDS[3])}
+              </div>
             </div>
-          ))}
-        </div>
+          </>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">{PERSONAL_FIELDS.map(field)}</div>
+        )}
       </fieldset>
 
       <Button

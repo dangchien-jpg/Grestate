@@ -1,3 +1,4 @@
+import { UserAvatar } from "@/components/ui/avatar";
 import { Dialog } from "@base-ui/react/dialog";
 import ContactRequestForm from "./contact-request-form";
 import { useState } from "react";
@@ -43,6 +44,7 @@ export default function AuthorContact({
   const userId = useAuthStore((state) => state.user?.maNguoiDung);
   const user = useAuthStore((state) => state.user);
   const needsLogin = requireLogin && !userId;
+  const professional = author.isProfessionalBroker;
   const openLogin = () =>
     navigate("/signin", { state: { backgroundLocation: location } });
   const [shown, setShown] = useState<{ phone: string; userId?: number } | null>(
@@ -64,31 +66,39 @@ export default function AuthorContact({
   }
 
   return (
-    <section className="rounded-xl border-3 border-transparent border-t-[12px] [background:linear-gradient(white,white)_padding-box,linear-gradient(to_right,#12B878,var(--primary))_border-box] p-6 shadow-soft">
-      <div className="flex items-center gap-3">
-        <img
-          src={author.anhDaiDienUrl ?? "/user.png"}
-          alt={name}
-          className="size-16 rounded-full object-cover"
-          loading="lazy"
-        />
-        <div>
-          <h2 className="font-bold">{name}</h2>
+    <section
+      className={
+        professional
+          ? "rounded-xl border-3 border-transparent border-t-[12px] [background:linear-gradient(white,white)_padding-box,linear-gradient(to_right,#12B878,var(--primary))_border-box] p-6 shadow-soft"
+          : "rounded-xl border border-slate-200 bg-white p-5 shadow-soft"
+      }
+    >
+      <div className="flex items-center gap-4">
+        <UserAvatar user={author} className="size-16" />
+        <div className="min-w-0 break-words">
+          {professional && (
+            <h2 className="mb-1  font-bold text-emerald-700">
+              Môi giới chuyên nghiệp
+            </h2>
+          )}
+          <h2 className="font-semibold">{name}</h2>
         </div>
       </div>
-      <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
-        <div className="text-center">
-          <dt>Tham gia</dt>
-          <dd className="font-semibold text-lg">
-            {membership(author.createdAt)}
-          </dd>
-        </div>
-        <div className="text-center">
-          <dt>Tin đăng hiện có</dt>
-          <dd className="font-semibold text-lg">{total} tin</dd>
-        </div>
-      </dl>
-      {showLink && (
+      {professional && (
+        <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
+          <div className="text-center">
+            <dt>Tham gia</dt>
+            <dd className="font-semibold text-lg">
+              {membership(author.createdAt)}
+            </dd>
+          </div>
+          <div className="text-center">
+            <dt>Tin đăng hiện có</dt>
+            <dd className="font-semibold text-lg">{total} tin</dd>
+          </div>
+        </dl>
+      )}
+      {professional && showLink && (
         <Link
           className="mt-4 block text-center text-sm hover:opacity-90  underline"
           to={`/nguoi-dang/${encodeURIComponent(author.profilePath)}`}
@@ -96,9 +106,19 @@ export default function AuthorContact({
           Xem trang cá nhân
         </Link>
       )}
-      <div className="mt-5 space-y-3">
+      <div
+        className={
+          professional
+            ? "mt-5 grid gap-3"
+            : "mt-5 grid gap-3 border-t border-slate-100 pt-5"
+        }
+      >
         <Button
-          className="w-full h-12 text-sm"
+          className={
+            professional
+              ? "w-full h-12 text-sm"
+              : "order-1 h-12 w-full bg-primary text-sm text-white "
+          }
           disabled={!phone}
           onClick={() => {
             if (needsLogin) openLogin();
@@ -145,54 +165,54 @@ export default function AuthorContact({
             />
             Chat qua Zalo
           </a>
-        ) : (
-          <span></span>
-        )}
-        {postId &&
-          userId !== author.maNguoiDung &&
-          (user ? (
-            <Dialog.Root key={user.maNguoiDung}>
-              <Dialog.Trigger
-                render={
-                  <Button
-                    variant="outline"
-                    className="w-full h-11 text-sm font-semibold bg-white border-[#ccc] hover:bg-[#eee]"
-                  />
-                }
+        ) : null}
+        <div className="contents [&>button]:order-2">
+          {postId &&
+            userId !== author.maNguoiDung &&
+            (user ? (
+              <Dialog.Root key={user.maNguoiDung}>
+                <Dialog.Trigger
+                  render={
+                    <Button
+                      variant="outline"
+                      className="w-full h-11 text-sm font-semibold bg-white border-[#ccc] hover:bg-[#eee]"
+                    />
+                  }
+                >
+                  Yêu cầu liên hệ
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/45" />
+                  <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border bg-card p-5 text-card-foreground shadow-xl sm:p-6">
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <Dialog.Title className="text-lg font-semibold">
+                        Yêu cầu liên hệ
+                      </Dialog.Title>
+                      <Dialog.Close
+                        aria-label="Đóng"
+                        className="rounded-md p-2 hover:bg-muted"
+                      >
+                        <X className="size-5" />
+                      </Dialog.Close>
+                    </div>
+                    <ContactRequestForm
+                      postId={postId}
+                      name={user.hoTen}
+                      phone={user.soDienThoai ?? ""}
+                    />
+                  </Dialog.Popup>
+                </Dialog.Portal>
+              </Dialog.Root>
+            ) : (
+              <Button
+                variant="outline"
+                className="w-full h-11 text-sm"
+                onClick={openLogin}
               >
                 Yêu cầu liên hệ
-              </Dialog.Trigger>
-              <Dialog.Portal>
-                <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/45" />
-                <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border bg-card p-5 text-card-foreground shadow-xl sm:p-6">
-                  <div className="mb-4 flex items-center justify-between gap-3">
-                    <Dialog.Title className="text-lg font-semibold">
-                      Yêu cầu liên hệ
-                    </Dialog.Title>
-                    <Dialog.Close
-                      aria-label="Đóng"
-                      className="rounded-md p-2 hover:bg-muted"
-                    >
-                      <X className="size-5" />
-                    </Dialog.Close>
-                  </div>
-                  <ContactRequestForm
-                    postId={postId}
-                    name={user.hoTen}
-                    phone={user.soDienThoai ?? ""}
-                  />
-                </Dialog.Popup>
-              </Dialog.Portal>
-            </Dialog.Root>
-          ) : (
-            <Button
-              variant="outline"
-              className="w-full h-11 text-sm"
-              onClick={openLogin}
-            >
-              Yêu cầu liên hệ
-            </Button>
-          ))}
+              </Button>
+            ))}
+        </div>
       </div>
     </section>
   );

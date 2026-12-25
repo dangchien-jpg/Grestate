@@ -1,12 +1,13 @@
 import Notification from "@/components/notification/notification";
 import PendingReportBadge from "@/components/admin/post-report/pending-report-badge";
 import PendingPostBadge from "@/components/admin/pending-post-badge";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/ui/avatar";
 import type { ReactNode } from "react";
 import type { SidebarItem } from "@/components/ui/sidebar";
 import { useAuthStore } from "@/stores/authStore";
 import {
   ChartNoAxesCombined,
+  BadgeCheck,
   Layers,
   Gift,
   Building2,
@@ -61,6 +62,12 @@ const navigationGroups: { title: string; items: SidebarItem[] }[] = [
         link: "/admin/verify-post",
         icon: <ShieldCheck />,
         badge: <PendingPostBadge verification />,
+      },
+      {
+        title: "Môi giới chuyên nghiệp",
+        link: "/admin/brokers",
+        icon: <BadgeCheck />,
+        badge: <PendingPostBadge broker />,
       },
       {
         title: "Báo cáo",
@@ -182,13 +189,7 @@ const AdminLayout = ({ title, children }: AdminLayoutProps) => {
             <h2 className="text-sm font-semibold">{user?.hoTen}</h2>
             <DropdownMenu>
               <DropdownMenuTrigger>
-                <Avatar>
-                  {user?.anhDaiDienUrl ? (
-                    <AvatarImage src={user.anhDaiDienUrl} />
-                  ) : (
-                    <AvatarImage src="/user.png" />
-                  )}
-                </Avatar>
+                <UserAvatar user={user} />
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuGroup>

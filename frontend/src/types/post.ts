@@ -100,7 +100,7 @@ export interface TinDangDanhSach extends TinDang {
   nguoiDang: Pick<
     NguoiDung,
     "maNguoiDung" | "hoTen" | "soDienThoai" | "anhDaiDienUrl" | "duongDanZalo"
-  >;
+  > & { isProfessionalBroker?: boolean };
   loaiBatDongSan: Pick<LoaiBatDongSan, "maLoaiBatDongSan" | "tenLoai">;
   giayToPhapLy: Pick<GiayToPhapLy, "maGiayTo" | "tenGiayTo"> | null;
   phuongXa: PhuongXa & { tinhThanh: TinhThanh };
@@ -116,5 +116,9 @@ export interface FetchPostResponse {
   total: number;
 }
 
-export type PublicAuthor = TinDangDanhSach["nguoiDang"] & { createdAt: string; profilePath: string };
+export type PublicAuthor = TinDangDanhSach["nguoiDang"] & {
+  createdAt: string;
+  profilePath: string;
+  isProfessionalBroker: boolean;
+};
 export type PublicAuthorPosts = FetchPostResponse & { author: PublicAuthor };

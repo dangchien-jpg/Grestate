@@ -1,12 +1,4 @@
 import { Clock } from "lucide-react";
-export const sentAt = new Intl.DateTimeFormat("vi-VN", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  hour: "2-digit",
-  minute: "2-digit",
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-});
 
 export function WaitingTime({ sent, now }: { sent: string; now: number }) {
   const minutes = Math.max(0, Math.floor((now - Date.parse(sent)) / 60000));
@@ -28,4 +20,3 @@ export function WaitingTime({ sent, now }: { sent: string; now: number }) {
     </span>
   );
 }
-

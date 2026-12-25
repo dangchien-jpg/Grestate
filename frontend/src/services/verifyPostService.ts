@@ -30,7 +30,7 @@ export type PendingVerification = {
   maTinDang: number;
   ngayGui: string;
   soTep: number;
-  nguoiYeuCau: { hoTen: string; anhDaiDienUrl?: string | null; maskedPhone?: string | null };
+  nguoiYeuCau: { hoTen: string; anhDaiDienUrl?: string | null; isProfessionalBroker?: boolean; maskedPhone?: string | null };
   tinDang: {
     daXacThuc?: boolean;
     tieuDe: string;

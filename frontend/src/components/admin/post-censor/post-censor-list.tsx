@@ -1,4 +1,6 @@
-import { sentAt, WaitingTime } from "../queue-time";
+import { UserAvatar } from "@/components/ui/avatar";
+import { sentAt } from "../queue-date";
+import { WaitingTime } from "../queue-time";
 import { toast } from "sonner";
 import QueueToolbar from "../queue-toolbar";
 import VerifiedBadge from "@/components/verify-post/verified-badge";
@@ -246,16 +248,7 @@ export default function PostCensorList() {
                     </span>
                   </span>
                   <span className="flex min-w-0 items-center gap-2.5">
-                    <img
-                      src={post.nguoiDang.anhDaiDienUrl || "/user.png"}
-                      alt=""
-                      loading="lazy"
-                      className="size-9 shrink-0 rounded-full bg-slate-100 object-cover"
-                      onError={({ currentTarget }) => {
-                        if (currentTarget.getAttribute("src") !== "/user.png")
-                          currentTarget.src = "/user.png";
-                      }}
-                    />
+                    <UserAvatar user={post.nguoiDang} className="size-9" />
                     <span className="truncate text-sm font-semibold">
                       {post.nguoiDang.hoTen}
                     </span>

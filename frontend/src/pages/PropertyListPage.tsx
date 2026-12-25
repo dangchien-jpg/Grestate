@@ -71,10 +71,14 @@ export default function PropertyListPage() {
   const [sort, setSort] = useState("new");
   const [page, setPage] = useState(1);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [brokerOnly, setBrokerOnly] = useState(false);
   const eligible = useMemo(
     () =>
-      verifiedOnly ? posts.filter((post) => post.daXacThuc === true) : posts,
-    [posts, verifiedOnly],
+      posts.filter((post) =>
+        (!verifiedOnly || post.daXacThuc) &&
+        (!brokerOnly || post.nguoiDang.isProfessionalBroker)
+      ),
+    [posts, verifiedOnly, brokerOnly],
   );
   const searched = useMemo(
     () => eligible.filter((p) => searchMatches(p, query)),
@@ -118,6 +122,7 @@ export default function PropertyListPage() {
   }
   function reset() {
     setVerifiedOnly(false);
+    setBrokerOnly(false);
     restore(emptyFilters, {}, "");
   }
   const city =
@@ -139,6 +144,7 @@ export default function PropertyListPage() {
   const filterLabels = [
     label,
     verifiedOnly && "Tin xác thực",
+    brokerOnly && "Môi giới chuyên nghiệp",
     ...filters.category,
     ...filters.direction,
     ...filters.legal,
@@ -206,7 +212,12 @@ export default function PropertyListPage() {
                 setVerifiedOnly(!verifiedOnly);
                 setPage(1);
               }}
-              posts={verifiedOnly ? searched : posts}
+              brokerOnly={brokerOnly}
+              onToggleBroker={() => {
+                setBrokerOnly(!brokerOnly);
+                setPage(1);
+              }}
+              posts={verifiedOnly || brokerOnly ? searched : posts}
               selected={quick}
               countMatches={countMatches}
               onSelect={selectQuick}

@@ -7,7 +7,7 @@ export type ManagedUser = {
   hoTen: string;
   email: string;
   soDienThoai: string | null;
-  anhDaiDienUrl: string | null;
+  anhDaiDienUrl: string | null; isProfessionalBroker?: boolean;
   duongDanZalo: string | null;
   emailDaXacThuc: boolean;
   trangThai: "HOAT_DONG" | "BI_CHAN";

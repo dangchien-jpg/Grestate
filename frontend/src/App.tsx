@@ -1,4 +1,7 @@
 import { Navigate } from "react-router";
+import { useEffect } from "react";
+import { useAuthStore } from "@/stores/authStore";
+import { authService } from "@/services/authService";
 import UserDashboard from "@/components/dashboard-user/dashboard-user";
 import {
   BrowserRouter,
@@ -28,6 +31,7 @@ import ProfileForm from "@/components/user/profile-form";
 import AdminDashboardPage from "@/pages/AdminDashboardPage";
 import AdminProtectedRoute from "@/components/auth/admin-protected-route";
 import AdminVerifyPostPage from "@/pages/AdminVerifyPostPage";
+import AdminBrokerPage from "@/pages/AdminBrokerPage";
 import AdminCensorPage from "@/pages/AdminCensorPage";
 import AdminReportPage from "@/pages/AdminReportPage";
 import AdminManagerUser from "@/pages/AdminManagerUser";
@@ -95,6 +99,7 @@ function AppRoutes() {
               }
             />
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+            <Route path="/admin/brokers/:id?" element={<AdminBrokerPage />} />
             <Route
               path="/admin/verify-post/:maYeuCau?"
               element={<AdminVerifyPostPage />}
@@ -122,6 +127,32 @@ function AppRoutes() {
 }
 
 export default function App() {
+  useEffect(() => {
+    let active = true;
+    const refreshBadge = async () => {
+      const { user, loading } = useAuthStore.getState();
+      if (!user || loading) return;
+      try {
+        const profile = await authService.fetchMe();
+        const current = useAuthStore.getState().user;
+        if (active && current && current.maNguoiDung === profile.maNguoiDung &&
+            current.isProfessionalBroker !== profile.isProfessionalBroker) {
+          useAuthStore.setState({
+            user: { ...current, isProfessionalBroker: profile.isProfessionalBroker },
+          });
+        }
+      } catch {
+        // Keep the cached badge until the next successful refresh.
+      }
+    };
+    void refreshBadge();
+    window.addEventListener("focus", refreshBadge);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshBadge);
+    };
+  }, []);
+
   return (
     <BrowserRouter>
       <AppRoutes />

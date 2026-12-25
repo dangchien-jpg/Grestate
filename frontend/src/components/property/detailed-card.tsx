@@ -1,6 +1,6 @@
+import { UserAvatar } from "@/components/ui/avatar";
 import VipBadge from "@/components/property/vip-badge";
 import VerifiedBadge from "@/components/verify-post/verified-badge";
-import { useState } from "react";
 import { Bath, BedDouble, Images, LandPlot, MapPin } from "lucide-react";
 import ContactPhoneButton from "@/components/contact/contact-phone-button";
 import { Link } from "react-router";
@@ -12,7 +12,6 @@ import SafeImage from "./safe-image";
 import { formatDate, numberFormat } from "../../types/format";
 
 export default function DetailedCard({ post }: { post: TinDangDanhSach }) {
-  const [avatarFailed, setAvatarFailed] = useState(false);
   const photos = [
     ...new Set(
       [
@@ -123,20 +122,7 @@ export default function DetailedCard({ post }: { post: TinDangDanhSach }) {
               .join(" · ")}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-2">
-          {post.nguoiDang.anhDaiDienUrl && !avatarFailed ? (
-            <img
-              src={post.nguoiDang.anhDaiDienUrl}
-              onError={() => setAvatarFailed(true)}
-              alt=""
-              className="size-8 rounded-full object-cover"
-            />
-          ) : (
-            <img
-              src="/user.png"
-              alt=""
-              className="size-8 rounded-full object-cover"
-            />
-          )}
+          <UserAvatar user={post.nguoiDang} className="size-8" />
           <div className="mr-auto text-xs">
             <strong>{name}</strong>
             <p className="text-[#AAAAAA] font-semibold">

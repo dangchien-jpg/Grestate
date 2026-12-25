@@ -15,7 +15,7 @@ export type AdminReport = {
   ngayXuLy: string | null;
   trangThai: string;
   ghiChu: string | null;
-  nguoiBaoCao: { hoTen: string; anhDaiDienUrl?: string | null };
+  nguoiBaoCao: { hoTen: string; anhDaiDienUrl?: string | null; isProfessionalBroker?: boolean };
   tinDang: {
     maTinDang: number;
     daXacThuc?: boolean; tieuDe: string;

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Dialog } from "@base-ui/react/dialog";
 import { useAuthStore } from "@/stores/authStore";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { NavLink, useNavigate } from "react-router";
 import Sidebar, { type SidebarItem } from "@/components/ui/sidebar";
@@ -97,9 +97,7 @@ export function UserNavigation({ pending }: { pending?: number }) {
               Điều hướng tài khoản
             </Dialog.Title>
             <div className="flex min-w-0 items-center gap-3">
-              <Avatar>
-                <AvatarImage src={user?.anhDaiDienUrl || "/user.png"} alt="" />
-              </Avatar>
+              <UserAvatar user={user} />
               <strong className="truncate">{user?.hoTen}</strong>
             </div>
             <Dialog.Close

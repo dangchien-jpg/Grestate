@@ -3,8 +3,10 @@ import { adminCensorService } from "@/services/adminCensorService";
 
 import { verifyPostService } from "@/services/verifyPostService";
 
-export default function PendingPostBadge({ verification = false }: { verification?: boolean }) {
-  const updateEvent = verification ? "admin-verification-updated" : "admin-censor-updated";
+import { adminBrokerService } from "@/services/adminBrokerService";
+
+export default function PendingPostBadge({ verification = false, broker = false }: { verification?: boolean; broker?: boolean }) {
+  const updateEvent = broker ? "admin-broker-updated" : verification ? "admin-verification-updated" : "admin-censor-updated";
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -13,7 +15,9 @@ export default function PendingPostBadge({ verification = false }: { verificatio
       controller?.abort();
       const request = new AbortController();
       controller = request;
-      const countRequest = verification
+      const countRequest = broker
+        ? adminBrokerService.list({status: "CHO_XU_LY", limit: 1}, request.signal).then(result => result.total)
+        : verification
         ? verifyPostService.list("CHO_XU_LY", request.signal).then(requests => requests.length)
         : adminCensorService.list({ status: "CHO_KIEM_DUYET", page: 1 }, request.signal).then(result => result.total);
       countRequest.then(total => {
@@ -33,14 +37,14 @@ export default function PendingPostBadge({ verification = false }: { verificatio
       window.removeEventListener("focus", refresh);
       window.removeEventListener(updateEvent, refresh);
     };
-  }, [verification, updateEvent]);
+  }, [broker, verification, updateEvent]);
 
   if (count === 0) return null;
 
   return (
     <span
       role="status"
-      aria-label={`${count} tin chờ ${verification ? "xác thực" : "kiểm duyệt"}`}
+      aria-label={broker ? `${count} hồ sơ môi giới chờ duyệt` : `${count} tin chờ ${verification ? "xác thực" : "kiểm duyệt"}`}
       aria-live="polite"
       aria-atomic="true"
       className="absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-red-600 px-1 text-[10px] leading-none font-semibold text-white ring-2 ring-white"

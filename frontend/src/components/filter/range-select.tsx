@@ -42,11 +42,11 @@ export default function RangeSelect({
         aria-label={title}
         className={`h-8 rounded-[4px] border border-[#CCCCCC] px-3 font-medium ${selected.min || selected.max ? "" : "text-[#AAAAAA]"}`}
       >
-        <SelectValue>
+        <SelectValue className="block min-w-0 truncate">
           {selected.label} ({count(selected.min, selected.max)} tin)
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent alignItemWithTrigger={false} className="w-max min-w-(--anchor-width) max-w-(--available-width)">
         {options
           .filter(
             (option) =>

@@ -60,6 +60,7 @@ export const useAuthStore = create<AuthState>()(
           const { setAccessToken } = get();
           const accessToken = await authService.refreshToken();
           setAccessToken(accessToken);
+          await get().fetchMe();
         } catch (error) {
           console.error(error);
           get().clearState();

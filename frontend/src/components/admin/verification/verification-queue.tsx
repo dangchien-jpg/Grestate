@@ -1,3 +1,4 @@
+import { UserAvatar } from "@/components/ui/avatar";
 import { formatPrice } from "@/lib/format-price";
 import VerifiedBadge from "@/components/verify-post/verified-badge";
 import { useEffect, useState } from "react";
@@ -27,7 +28,8 @@ import {
 } from "@/services/verifyPostService";
 import { errorMessage, reviewPath } from "./review-utils";
 
-import { sentAt, WaitingTime } from "../queue-time";
+import { sentAt } from "../queue-date";
+import { WaitingTime } from "../queue-time";
 
 const queueColumns =
   "xl:grid-cols-[minmax(0,1fr)_minmax(10rem,19%)_10rem_7rem] xl:gap-5";
@@ -226,17 +228,7 @@ function QueueList({ status }: { status: keyof typeof verificationLabels }) {
                       </div>
                     </div>
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <img
-                        src={sender.anhDaiDienUrl || "/user.png"}
-                        alt=""
-                        loading="lazy"
-                        className="size-9 rounded-full shrink-0 bg-slate-100 object-cover"
-                        onError={(event) => {
-                          const image = event.currentTarget;
-                          if (image.getAttribute("src") !== "/user.png")
-                            image.src = "/user.png";
-                        }}
-                      />
+                      <UserAvatar user={sender} className="size-9" />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold">
                           {sender.hoTen}

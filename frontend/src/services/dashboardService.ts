@@ -25,11 +25,12 @@ export function dashboardError(error: unknown) {
     : "Không thể tải dashboard. Vui lòng thử lại.";
 }
 
-type QueueKind = "post" | "verification" | "report";
+type QueueKind = "post" | "verification" | "report" | "broker";
 type Snapshot = {
   pendingPosts:number; pendingChecks:number; pendingReports:number; live:number; activeUsers:number; updatedAt:string;
+  pendingBrokers: number;
   oldest: Partial<Record<QueueKind,string>>;
-  queue: {kind:QueueKind; id:number; postId:number; title:string; at:string; dienTich?:string; soPhongNgu?:number|null; giaNiemYet?:string}[];
+  queue: {kind:QueueKind; id:number; postId?:number; title:string; at:string; dienTich?:string; soPhongNgu?:number|null; giaNiemYet?:string}[];
 };
 export type PeriodStats = {users:number; previousPosts:number; previousUsers:number; reviewed:number; approvalRate:number|null; approved:number; previousApproved:number; previousApprovalRate:number|null};
 

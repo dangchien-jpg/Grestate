@@ -3,7 +3,7 @@ import { Ban, LoaderCircle, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { isAxiosError } from "axios";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/ui/avatar";
 import { useAuthStore } from "@/stores/authStore";
 import {
   adminManagerService,
@@ -220,12 +220,7 @@ export default function ManagerUserList() {
                     >
                       <td className="px-3 py-4">
                         <div className="flex items-center gap-3">
-                          <Avatar className="size-10 shrink-0 rounded-full">
-                            <AvatarImage
-                              src={user.anhDaiDienUrl || "/user.png"}
-                              alt={user.hoTen}
-                            />
-                          </Avatar>
+                          <UserAvatar user={user} className="size-10 shrink-0 rounded-full" />
                           <div className="min-w-0">
                             <p
                               className="max-w-56 truncate font-medium"

@@ -2,7 +2,7 @@ import { Heart, Menu, Plus, UserRound, X } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { Dialog } from "@base-ui/react/dialog";
 import { useState } from "react";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/ui/avatar";
 import AccountMenu from "@/components/layout/account-menu";
 import Notification from "@/components/notification/notification";
 
@@ -76,51 +76,89 @@ const Header = () => {
             )}
           </Link>
           <div className="hidden items-center gap-2 lg:flex">
-          {user && <Notification key={user.maNguoiDung} />}
-          {user ? (
-            <AccountMenu />
-          ) : (
-            <Link
-              to="/signin"
-              className="inline-flex items-center gap-2 rounded-full border border-[#ccc] px-3 py-2 text-xs font-semibold"
-            >
-              <UserRound className="size-5" />
-              Đăng nhập
-            </Link>
-          )}
+            {user && <Notification key={user.maNguoiDung} />}
+            {user ? (
+              <AccountMenu />
+            ) : (
+              <Link
+                to="/signin"
+                className="inline-flex items-center gap-2 rounded-full border border-[#ccc] px-3 py-2 text-xs font-semibold"
+              >
+                <UserRound className="size-5" />
+                Đăng nhập
+              </Link>
+            )}
 
-          <Link
-            to="/me/create-post"
-            className="flex items-center gap-2 rounded-full bg-primary  px-4 py-2.5 text-xs font-semibold text-white hover:bg-primary/90"
-          >
-            <Plus className="size-4" />
-            Đăng tin
-          </Link>
+            <Link
+              to="/me/create-post"
+              className="flex items-center gap-2 rounded-full bg-primary  px-4 py-2.5 text-xs font-semibold text-white hover:bg-primary/90"
+            >
+              <Plus className="size-4" />
+              Đăng tin
+            </Link>
           </div>
           <Dialog.Root open={open} onOpenChange={setOpen}>
-            <Dialog.Trigger aria-label="Mở điều hướng" className="grid size-10 place-items-center lg:hidden"><Menu /></Dialog.Trigger>
+            <Dialog.Trigger
+              aria-label="Mở điều hướng"
+              className="grid size-10 place-items-center lg:hidden"
+            >
+              <Menu />
+            </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/45" />
               <Dialog.Popup className="fixed inset-y-0 right-0 z-50 w-[min(84vw,22rem)] overflow-y-auto bg-white p-4 shadow-xl">
                 <div className="mb-4 flex items-center justify-between">
-                  <Dialog.Title className="font-semibold">Điều hướng</Dialog.Title>
-                  <Dialog.Close aria-label="Đóng điều hướng" className="grid size-10 place-items-center"><X /></Dialog.Close>
+                  <Dialog.Title className="font-semibold">
+                    Điều hướng
+                  </Dialog.Title>
+                  <Dialog.Close
+                    aria-label="Đóng điều hướng"
+                    className="grid size-10 place-items-center"
+                  >
+                    <X />
+                  </Dialog.Close>
                 </div>
                 <div className="grid gap-3 border-b pb-4">
                   {user ? (
                     <div className="flex items-center gap-3">
-                      <Avatar><AvatarImage src={user.anhDaiDienUrl || "/user.png"} alt="" /></Avatar>
-                      <strong className="min-w-0 flex-1 truncate">{user.hoTen}</strong>
+                      <UserAvatar user={user} />
+                      <strong className="min-w-0 flex-1 truncate">
+                        {user.hoTen}
+                      </strong>
                       <Notification key={user.maNguoiDung} />
                     </div>
                   ) : (
-                    <Link to="/signin" state={{ backgroundLocation: location }} onClick={() => setOpen(false)} className="rounded-md border py-3 text-center font-semibold">Đăng nhập</Link>
+                    <Link
+                      to="/signin"
+                      state={{ backgroundLocation: location }}
+                      onClick={() => setOpen(false)}
+                      className="rounded-md border py-3 text-center font-semibold"
+                    >
+                      Đăng nhập
+                    </Link>
                   )}
-                  <Link to="/me/create-post" onClick={() => setOpen(false)} className="rounded-md bg-primary py-3 text-center font-semibold text-white">Đăng tin</Link>
+                  <Link
+                    to="/me/create-post"
+                    onClick={() => setOpen(false)}
+                    className="rounded-md bg-primary py-3 text-center font-semibold text-white"
+                  >
+                    Đăng tin
+                  </Link>
                 </div>
                 <nav aria-label="Điều hướng di động" className="grid divide-y">
-                  {[{ to: "/me/favorite-post", label: "Tin đăng đã lưu" }, ...menuItems].map(({ to, label }) => (
-                    <Link key={to} to={to} onClick={() => setOpen(false)} aria-current={isMenuActive(to) ? "page" : undefined} className="py-3 font-medium aria-[current=page]:text-primary">{label}</Link>
+                  {[
+                    { to: "/me/favorite-post", label: "Tin đăng đã lưu" },
+                    ...menuItems,
+                  ].map(({ to, label }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      onClick={() => setOpen(false)}
+                      aria-current={isMenuActive(to) ? "page" : undefined}
+                      className="py-3 font-medium aria-[current=page]:text-primary"
+                    >
+                      {label}
+                    </Link>
                   ))}
                 </nav>
                 {user && <AccountMenu onDrawerClose={() => setOpen(false)} />}

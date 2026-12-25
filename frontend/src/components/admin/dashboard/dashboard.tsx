@@ -274,6 +274,7 @@ function StatusChart({
 }
 
 const queueLabels = {
+  broker: "Hồ sơ môi giới",
   post: "Chờ duyệt",
   verification: "Chờ xác thực",
   report: "Báo cáo",
@@ -281,6 +282,7 @@ const queueLabels = {
 const paths = {
   post: "/admin/censor",
   verification: "/admin/verify-post",
+  broker: "/admin/brokers",
   report: "/admin/reports",
 };
 const formatWait = (at: string, now: string) => {
@@ -319,10 +321,14 @@ function CurrentDashboard({ retry }: { retry: () => void }) {
   if (!result) return <p role="status">Đang tải tổng quan…</p>;
   const { snapshot, activity } = result;
   const pending =
-    snapshot.pendingPosts + snapshot.pendingChecks + snapshot.pendingReports;
+    snapshot.pendingPosts +
+    snapshot.pendingChecks +
+    snapshot.pendingReports +
+    snapshot.pendingBrokers;
   const cleared = [
     !snapshot.pendingPosts && "Tin chờ duyệt",
     !snapshot.pendingChecks && "Tin chờ xác thực",
+    !snapshot.pendingBrokers && "Hồ sơ môi giới",
     !snapshot.pendingReports && "Báo cáo",
   ].filter(Boolean);
   const cards = [
@@ -341,11 +347,11 @@ function CurrentDashboard({ retry }: { retry: () => void }) {
       empty: "Không có hồ sơ chờ",
     },
     {
-      title: "Báo cáo chưa xử lý",
-      count: snapshot.pendingReports,
-      at: snapshot.oldest.report,
-      link: paths.report,
-      empty: "Không có báo cáo chờ",
+      title: "Hồ sơ môi giới chờ duyệt",
+      count: snapshot.pendingBrokers,
+      at: snapshot.oldest.broker,
+      link: paths.broker,
+      empty: "Không có hồ sơ chờ",
     },
     {
       title: "Tin đăng đang hiển thị",
@@ -364,9 +370,9 @@ function CurrentDashboard({ retry }: { retry: () => void }) {
   ];
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {cards.map((card, index) => {
-          const waiting = index < 3 && card.count > 0;
+          const waiting = "at" in card && card.count > 0;
           const Icon = waiting
             ? TriangleAlert
             : [CircleCheck, CircleCheck, ShieldCheck, House, UsersRound][index];
@@ -397,7 +403,7 @@ function CurrentDashboard({ retry }: { retry: () => void }) {
                   <Clock className="mr-1 size-3.5" />
                   Chờ lâu nhất {formatWait(card.at, snapshot.updatedAt)}
                 </span>
-              ) : index < 3 ? (
+              ) : "at" in card ? (
                 <span
                   className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${card.count > 0 ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700"}`}
                 >
@@ -449,7 +455,7 @@ function CurrentDashboard({ retry }: { retry: () => void }) {
                   {row.title}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  #{row.postId}
+                  #{row.postId ?? row.id}
                   {row.dienTich != null && (
                     <span>· {number.format(Number(row.dienTich))} m²</span>
                   )}
@@ -466,8 +472,8 @@ function CurrentDashboard({ retry }: { retry: () => void }) {
               <Link
                 className="rounded-sm bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
                 to={
-                  row.kind === "verification"
-                    ? paths.verification + "/" + row.id
+                  row.kind === "verification" || row.kind === "broker"
+                    ? paths[row.kind] + "/" + row.id
                     : paths[row.kind] + "?item=" + row.id
                 }
               >

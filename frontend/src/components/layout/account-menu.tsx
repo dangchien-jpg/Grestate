@@ -1,7 +1,14 @@
-import { LayoutDashboard, ListCheck, LogOut, Settings } from "lucide-react";
+import {
+  BadgeCheck,
+  BriefcaseBusiness,
+  LayoutDashboard,
+  ListCheck,
+  LogOut,
+  Settings,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/ui/avatar";
 import { useAuthStore } from "@/stores/authStore";
 import {
   DropdownMenu,
@@ -13,7 +20,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export default function AccountMenu({ onDrawerClose }: { onDrawerClose?: () => void } = {}) {
+export default function AccountMenu({
+  onDrawerClose,
+}: { onDrawerClose?: () => void } = {}) {
   const { user, signOut } = useAuthStore();
   const navigation = useNavigate();
   if (!user) return null;
@@ -41,7 +50,18 @@ export default function AccountMenu({ onDrawerClose }: { onDrawerClose?: () => v
         <Link to="/me/profile" onClick={onDrawerClose} className={row}>
           <Settings className="size-5" /> Cài đặt tài khoản
         </Link>
-        <button type="button" onClick={handleSignout} className="flex items-center gap-3 py-3 font-medium text-destructive">
+        <Link
+          to="/me/profile?tab=broker"
+          onClick={onDrawerClose}
+          className={row}
+        >
+          <BadgeCheck className="size-5" /> Môi giới chuyên nghiệp
+        </Link>
+        <button
+          type="button"
+          onClick={handleSignout}
+          className="flex items-center gap-3 py-3 font-medium text-destructive"
+        >
           <LogOut className="size-5" /> Đăng xuất
         </button>
       </nav>
@@ -50,15 +70,16 @@ export default function AccountMenu({ onDrawerClose }: { onDrawerClose?: () => v
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label="Mở menu tài khoản">
-        <Avatar>
-          <AvatarImage src={user.anhDaiDienUrl || "/user.png"} />
-        </Avatar>
+        <UserAvatar user={user} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>
           <DropdownMenuLabel>{user.hoTen}</DropdownMenuLabel>
           <DropdownMenuItem>
-            <Link to="/me/dashboard" className="flex items-center gap-2 text-sm">
+            <Link
+              to="/me/dashboard"
+              className="flex items-center gap-2 text-sm"
+            >
               <LayoutDashboard /> Tổng quan
             </Link>
           </DropdownMenuItem>
@@ -66,6 +87,14 @@ export default function AccountMenu({ onDrawerClose }: { onDrawerClose?: () => v
           <DropdownMenuItem>
             <Link to="/me/profile" className="flex items-center gap-2 text-sm">
               <Settings /> Cài đặt tài khoản
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <Link
+              to="/me/profile?tab=broker"
+              className="flex w-full items-center gap-2 text-sm"
+            >
+              <BriefcaseBusiness /> Môi giới chuyên nghiệp
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem>
