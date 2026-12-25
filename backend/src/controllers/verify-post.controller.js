@@ -1,3 +1,4 @@
+import { brokerFields, withBrokerStatus } from "../services/broker.service.js";
 import {
   verificationFields,
   withVerification,
@@ -333,7 +334,7 @@ export const listPendingVerifications = async (req, res) => {
       select: {
         ...queueFields,
         nguoiYeuCau: {
-          select: { hoTen: true, soDienThoai: true, anhDaiDienUrl: true },
+          select: { hoTen: true, soDienThoai: true, anhDaiDienUrl: true, ...brokerFields() },
         },
         tinDang: {
           select: {
@@ -365,6 +366,7 @@ export const listPendingVerifications = async (req, res) => {
           nguoiYeuCau: {
             hoTen: nguoiYeuCau.hoTen,
             anhDaiDienUrl: nguoiYeuCau.anhDaiDienUrl,
+            isProfessionalBroker: withBrokerStatus(nguoiYeuCau).isProfessionalBroker,
             maskedPhone:
               phone?.length >= 9
                 ? `${phone.slice(0, 4)} *** ${phone.slice(-3)}`

@@ -1,4 +1,7 @@
-import { checkPostingAccess, createPostWithOrder } from "../services/post-payment.service.js";
+import {
+  checkPostingAccess,
+  createPostWithOrder,
+} from "../services/post-payment.service.js";
 import { publicPostWhere } from "../utils/post-visibility.js";
 import {
   latestVerification,
@@ -9,14 +12,16 @@ import prisma from "../libs/prisma.js";
 import { v2 as cloudinary } from "cloudinary";
 import { uploadPostFromBuffer } from "../middlewares/uploadPost.middleware.js";
 
-const publicAuthor = {
+import { brokerFields, withBrokerStatus } from "../services/broker.service.js";
+
+const authorFields = () => ({
   maNguoiDung: true,
   hoTen: true,
   soDienThoai: true,
   anhDaiDienUrl: true,
   duongDanZalo: true,
-  createdAt: true,
-};
+  ...brokerFields(),
+});
 
 function moderationReason(status, decision) {
   if (decision?.ketQua !== status) return null;
@@ -62,13 +67,7 @@ const fetchPostList = async (
             }
           : latestVerification,
         nguoiDang: {
-          select: {
-            maNguoiDung: true,
-            hoTen: true,
-            soDienThoai: true,
-            anhDaiDienUrl: true,
-            duongDanZalo: true,
-          },
+          select: authorFields(),
         },
         loaiBatDongSan: {
           select: { maLoaiBatDongSan: true, tenLoai: true },
@@ -98,16 +97,19 @@ const fetchPostList = async (
       },
     });
 
-    const customers = includeVerification && records.length
-      ? await prisma.$queryRaw`
+    const customers =
+      includeVerification && records.length
+        ? await prisma.$queryRaw`
           SELECT r.maTinDang, COUNT(DISTINCT r.maNguoiGui) AS total
           FROM YEUCAULIENHE r
           JOIN TINDANG t ON t.maTinDang = r.maTinDang
           WHERE t.maNguoiDung = ${where.maNguoiDung} AND t.deletedAt IS NULL
           GROUP BY r.maTinDang
         `
-      : [];
-    const customerCounts = new Map(customers.map(row => [row.maTinDang, Number(row.total)]));
+        : [];
+    const customerCounts = new Map(
+      customers.map((row) => [row.maTinDang, Number(row.total)]),
+    );
 
     const posts = records.map(
       ({ yeuCauXacThucs, lichSuKiemDuyets, _count, ...post }) => ({
@@ -126,6 +128,7 @@ const fetchPostList = async (
               : null,
         }),
         ...post,
+        nguoiDang: withBrokerStatus(post.nguoiDang),
         giaNiemYet: Number(post.giaNiemYet),
         dienTich: Number(post.dienTich),
         matTien: post.matTien === null ? null : Number(post.matTien),
@@ -141,7 +144,11 @@ const fetchPostList = async (
     );
 
     if (!includeVerification) {
-      posts.sort((a, b) => Number(b.goiTinDang?.maGoi === "VIP") - Number(a.goiTinDang?.maGoi === "VIP"));
+      posts.sort(
+        (a, b) =>
+          Number(b.goiTinDang?.maGoi === "VIP") -
+          Number(a.goiTinDang?.maGoi === "VIP"),
+      );
     }
     return res.status(200).json({ posts, total: posts.length, author });
   } catch (error) {
@@ -150,8 +157,7 @@ const fetchPostList = async (
   }
 };
 
-export const fetchPost = (req, res) =>
-  fetchPostList(res, publicPostWhere());
+export const fetchPost = (req, res) => fetchPostList(res, publicPostWhere());
 
 export const fetchPostsByUser = (req, res) =>
   fetchPostList(
@@ -176,7 +182,7 @@ async function withProfilePath(author) {
   if (!path || /^\d+$|^\.{1,2}$/.test(path)) path = `~n${path}`;
   if (first?.maNguoiDung !== author.maNguoiDung)
     path += `~u${author.maNguoiDung}`;
-  return { ...author, profilePath: path };
+  return { ...withBrokerStatus(author), profilePath: path };
 }
 
 export const fetchPostsByUserPublic = async (req, res) => {
@@ -199,7 +205,7 @@ export const fetchPostsByUserPublic = async (req, res) => {
         deletedAt: null,
       },
       orderBy: { maNguoiDung: "asc" },
-      select: publicAuthor,
+      select: { ...authorFields(), createdAt: true },
     });
     if (!author)
       return res.status(404).json({ message: "Không tìm thấy người đăng" });
@@ -229,7 +235,8 @@ export const fetchDetailPost = async (req, res) => {
         yeuCauXacThucs: latestVerification,
         nguoiDang: {
           select: {
-            ...publicAuthor,
+            ...authorFields(),
+            createdAt: true,
             _count: { select: { tinDangs: { where: visiblePosts } } },
           },
         },
@@ -302,8 +309,10 @@ export const createPost = async (req, res) => {
     if (!goi) {
       return res.status(400).json({ message: "Gói đăng tin không khả dụng" });
     }
-    if (!await checkPostingAccess(prisma, req.user, goi, req.paymentCode)) {
-      return res.status(409).json({ message: "Chưa xác nhận thanh toán hoặc ưu đãi đã thay đổi." });
+    if (!(await checkPostingAccess(prisma, req.user, goi, req.paymentCode))) {
+      return res
+        .status(409)
+        .json({ message: "Chưa xác nhận thanh toán hoặc ưu đãi đã thay đổi." });
     }
     for (const file of req.files) {
       const result = await uploadPostFromBuffer(file.buffer);
@@ -321,20 +330,25 @@ export const createPost = async (req, res) => {
       }
     }
     ({ post, order } = await prisma.$transaction((tx) =>
-      createPostWithOrder(tx, goi, {
-        ...req.postData,
-        videoUrl: uploadedVideo?.secure_url ?? null,
-        videoId: uploadedVideo?.public_id ?? null,
-        maNguoiDung: req.user.maNguoiDung,
-        hinhAnhTinDangs: {
-          create: uploadedImages.map((image, index) => ({
-            hinhAnhUrl: image.secure_url,
-            hinhAnhId: image.public_id,
-            thuTuHienThi: index,
-            laAnhDaiDien: index === 0,
-          })),
+      createPostWithOrder(
+        tx,
+        goi,
+        {
+          ...req.postData,
+          videoUrl: uploadedVideo?.secure_url ?? null,
+          videoId: uploadedVideo?.public_id ?? null,
+          maNguoiDung: req.user.maNguoiDung,
+          hinhAnhTinDangs: {
+            create: uploadedImages.map((image, index) => ({
+              hinhAnhUrl: image.secure_url,
+              hinhAnhId: image.public_id,
+              thuTuHienThi: index,
+              laAnhDaiDien: index === 0,
+            })),
+          },
         },
-      }, req.paymentCode),
+        req.paymentCode,
+      ),
     ));
   } catch (error) {
     console.error(error);
@@ -361,8 +375,18 @@ export const createPost = async (req, res) => {
         );
       }
     });
-    if (error.code === "PAYMENT_REQUIRED" || error.code === "P2002" || error.code === "P2034" || error.code === "PACKAGE_CHANGED") {
-      return res.status(409).json({ message: "Gói tin hoặc ưu đãi đã thay đổi. Vui lòng tải lại và thử lại." });
+    if (
+      error.code === "PAYMENT_REQUIRED" ||
+      error.code === "P2002" ||
+      error.code === "P2034" ||
+      error.code === "PACKAGE_CHANGED"
+    ) {
+      return res
+        .status(409)
+        .json({
+          message:
+            "Gói tin hoặc ưu đãi đã thay đổi. Vui lòng tải lại và thử lại.",
+        });
     }
     return res
       .status(500)

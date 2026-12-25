@@ -1,4 +1,7 @@
-import { latestVerification, withVerification } from "../utils/post-verification.js";
+import {
+  latestVerification,
+  withVerification,
+} from "../utils/post-verification.js";
 import prisma from "../libs/prisma.js";
 
 export const acceptPost = async (req, res) => {
@@ -22,7 +25,11 @@ export const acceptPost = async (req, res) => {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      const pending = { maTinDang: id, deletedAt: null, trangThai: "CHO_KIEM_DUYET" };
+      const pending = {
+        maTinDang: id,
+        deletedAt: null,
+        trangThai: "CHO_KIEM_DUYET",
+      };
       const listing = await tx.tinDang.findFirst({
         where: { maTinDang: id, deletedAt: null },
         select: { maGoiTinDang: true, trangThai: true, ngayHetHan: true },
@@ -43,7 +50,8 @@ export const acceptPost = async (req, res) => {
           orderBy: { maDonHang: "desc" },
           select: { maDonHang: true, soNgay: true, loaiDonHang: true },
         });
-        if (!paid?.soNgay) return { status: 409, message: "Tin chưa hoàn tất thanh toán" };
+        if (!paid?.soNgay)
+          return { status: 409, message: "Tin chưa hoàn tất thanh toán" };
         days = paid.soNgay;
         if (paid.loaiDonHang === "DANG_MOI") initialOrderId = paid.maDonHang;
       }
@@ -52,7 +60,9 @@ export const acceptPost = async (req, res) => {
         return { status: 409, message: "Tin đã hết hạn hiển thị" };
       }
       const approval = { trangThai: "DA_DUYET", ngayDang };
-      const ngayHetHan = new Date(ngayDang.getTime() + days * 24 * 60 * 60 * 1000);
+      const ngayHetHan = new Date(
+        ngayDang.getTime() + days * 24 * 60 * 60 * 1000,
+      );
       let updated = await tx.tinDang.updateMany({
         where: { ...pending, ngayHetHan: null },
         data: { ...approval, ngayHetHan },
@@ -92,7 +102,12 @@ export const acceptPost = async (req, res) => {
       });
       const post = await tx.tinDang.findUnique({
         where: { maTinDang: id },
-        select: { maTinDang: true, trangThai: true, ngayDang: true, ngayHetHan: true },
+        select: {
+          maTinDang: true,
+          trangThai: true,
+          ngayDang: true,
+          ngayHetHan: true,
+        },
       });
       return { status: 200, post, history };
     });
@@ -103,7 +118,9 @@ export const acceptPost = async (req, res) => {
     if (result.status === 409) {
       return res
         .status(409)
-        .json({ message: result.message ?? "Tin đăng không còn chờ kiểm duyệt" });
+        .json({
+          message: result.message ?? "Tin đăng không còn chờ kiểm duyệt",
+        });
     }
     return res.status(200).json({
       message: "Đã duyệt tin đăng",
@@ -112,7 +129,9 @@ export const acceptPost = async (req, res) => {
     });
   } catch (error) {
     if (error.code === "P2025") {
-      return res.status(409).json({ message: "Đơn hàng đã thay đổi hoặc đã có thời hạn" });
+      return res
+        .status(409)
+        .json({ message: "Đơn hàng đã thay đổi hoặc đã có thời hạn" });
     }
     console.error(error);
     return res.status(500).json({ message: "Kiểm duyệt tin đăng thất bại" });
@@ -195,7 +214,9 @@ export const rejectPost = async (req, res) => {
   }
 };
 
-const censorInclude = {
+import { brokerFields, withBrokerStatus } from "../services/broker.service.js";
+
+const censorInclude = () => ({
   yeuCauXacThucs: latestVerification,
   nguoiDang: {
     select: {
@@ -203,6 +224,7 @@ const censorInclude = {
       hoTen: true,
       soDienThoai: true,
       anhDaiDienUrl: true,
+      ...brokerFields(),
       duongDanZalo: true,
     },
   },
@@ -218,10 +240,11 @@ const censorInclude = {
       laAnhDaiDien: true,
     },
   },
-};
+});
 
 function censorPostResponse(post) {
   const result = withVerification(post);
+  result.nguoiDang = withBrokerStatus(post.nguoiDang);
   for (const field of [
     "giaNiemYet",
     "dienTich",
@@ -269,22 +292,29 @@ export const fetchCensorPosts = async (req, res) => {
         .status(400)
         .json({ message: "Bộ lọc hoặc phân trang không hợp lệ" });
     }
-    const q = typeof req.query.q === "string" ? req.query.q.trim().replace(/^#/, "").slice(0, 150) : "";
+    const q =
+      typeof req.query.q === "string"
+        ? req.query.q.trim().replace(/^#/, "").slice(0, 150)
+        : "";
     const order = req.query.sort === "old" ? "asc" : "desc";
     const where = {
       deletedAt: null,
       ...(status !== "ALL" && { trangThai: status }),
-      ...(q && { OR: [
-        { tieuDe: { contains: q } },
-        { nguoiDang: { hoTen: { contains: q } } },
-        ...(/^\d+$/.test(q) && Number(q) <= 2147483647 ? [{ maTinDang: Number(q) }] : []),
-      ] }),
+      ...(q && {
+        OR: [
+          { tieuDe: { contains: q } },
+          { nguoiDang: { hoTen: { contains: q } } },
+          ...(/^\d+$/.test(q) && Number(q) <= 2147483647
+            ? [{ maTinDang: Number(q) }]
+            : []),
+        ],
+      }),
     };
     const [total, records] = await prisma.$transaction([
       prisma.tinDang.count({ where }),
       prisma.tinDang.findMany({
         where,
-        include: censorInclude,
+        include: censorInclude(),
         orderBy: [{ updatedAt: order }, { maTinDang: order }],
         skip: (pageNumber - 1) * pageSize,
         take: pageSize,
@@ -323,7 +353,7 @@ export const fetchCensorPostDetail = async (req, res) => {
     const post = await prisma.tinDang.findFirst({
       where: { maTinDang: id, deletedAt: null },
       include: {
-        ...censorInclude,
+        ...censorInclude(),
         lichSuKiemDuyets: {
           orderBy: [{ ngayKiemDuyet: "desc" }, { maKiemDuyet: "desc" }],
           include: { nguoiDung: { select: { hoTen: true } } },

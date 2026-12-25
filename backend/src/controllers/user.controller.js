@@ -1,10 +1,15 @@
 import prisma from "../libs/prisma.js";
+import { activeBrokerWhere } from "../services/broker.service.js";
 import { uploadAvatarFromBuffer } from "../middlewares/uploadAvatar.middleware.js";
 
 export const fetchMe = async (req, res) => {
   try {
     const user = req.user;
-    return res.status(200).json({ user });
+    const broker = await prisma.hoSoMoiGioi.findFirst({
+      where: { maNguoiDung: user.maNguoiDung, ...activeBrokerWhere() },
+      select: { maHoSo: true },
+    });
+    return res.status(200).json({ user: { ...user, isProfessionalBroker: Boolean(broker) } });
   } catch (error) {
     console.error(error);
     return res

@@ -1,19 +1,21 @@
-﻿import prisma from "../libs/prisma.js";
+import { brokerFields, withBrokerStatus } from "../services/broker.service.js";
+import prisma from "../libs/prisma.js";
 
-const userSelect = {
+const userSelect = () => ({
   maNguoiDung: true,
   maVaiTro: true,
   hoTen: true,
   email: true,
   soDienThoai: true,
   anhDaiDienUrl: true,
+  ...brokerFields(),
   duongDanZalo: true,
   emailDaXacThuc: true,
   trangThai: true,
   createdAt: true,
   updatedAt: true,
   vaiTro: { select: { maVaiTro: true, tenVaiTro: true } },
-};
+});
 
 export const fetchActiveUsers = async (req, res) => {
   try {
@@ -32,10 +34,12 @@ export const fetchActiveUsers = async (req, res) => {
 
     const users = await prisma.nguoiDung.findMany({
       where: { trangThai: "HOAT_DONG", deletedAt: null },
-      select: userSelect,
+      select: userSelect(),
       orderBy: [{ createdAt: "desc" }, { maNguoiDung: "desc" }],
     });
-    return res.status(200).json({ users, total: users.length });
+    return res
+      .status(200)
+      .json({ users: users.map(withBrokerStatus), total: users.length });
   } catch (error) {
     console.error(error);
     return res
@@ -61,10 +65,12 @@ export const fetchBlockedUsers = async (req, res) => {
 
     const users = await prisma.nguoiDung.findMany({
       where: { trangThai: "BI_CHAN", deletedAt: null },
-      select: userSelect,
+      select: userSelect(),
       orderBy: [{ createdAt: "desc" }, { maNguoiDung: "desc" }],
     });
-    return res.status(200).json({ users, total: users.length });
+    return res
+      .status(200)
+      .json({ users: users.map(withBrokerStatus), total: users.length });
   } catch (error) {
     console.error(error);
     return res
@@ -113,7 +119,7 @@ export const blockUser = async (req, res) => {
       await tx.phienDangNhap.deleteMany({ where: { maNguoiDung } });
       const user = await tx.nguoiDung.findUnique({
         where: { maNguoiDung },
-        select: userSelect,
+        select: userSelect(),
       });
       return { status: 200, user };
     });
@@ -128,7 +134,7 @@ export const blockUser = async (req, res) => {
     }
     return res.status(200).json({
       message: "Chặn người dùng thành công",
-      user: result.user,
+      user: withBrokerStatus(result.user),
     });
   } catch (error) {
     console.error(error);
@@ -170,7 +176,7 @@ export const unblockUser = async (req, res) => {
       }
       const user = await tx.nguoiDung.findUnique({
         where: { maNguoiDung },
-        select: userSelect,
+        select: userSelect(),
       });
       return { status: 200, user };
     });
@@ -185,7 +191,7 @@ export const unblockUser = async (req, res) => {
     }
     return res.status(200).json({
       message: "Bỏ chặn người dùng thành công",
-      user: result.user,
+      user: withBrokerStatus(result.user),
     });
   } catch (error) {
     console.error(error);

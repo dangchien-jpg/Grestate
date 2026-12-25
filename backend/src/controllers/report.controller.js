@@ -1,3 +1,4 @@
+import { brokerFields, withBrokerStatus } from "../services/broker.service.js";
 import { publicPostWhere } from "../utils/post-visibility.js";
 import { verificationFields, withVerification } from "../utils/post-verification.js";
 import prisma from "../libs/prisma.js";
@@ -281,7 +282,7 @@ export const fetchReports = async (req, res) => {
         where, skip: (pageNumber - 1) * 10, take: 10,
         orderBy: [{ ngayBaoCao: order }, { maBaoCao: order }],
         include: {
-          nguoiBaoCao: { select: { hoTen: true, anhDaiDienUrl: true } },
+          nguoiBaoCao: { select: { hoTen: true, anhDaiDienUrl: true, ...brokerFields() } },
           tinDang: { select: {
             maTinDang: true, tieuDe: true, ...verificationFields,
             hinhAnhTinDangs: { take: 1, orderBy: [{ laAnhDaiDien: "desc" }, { thuTuHienThi: "asc" }], select: { hinhAnhUrl: true } },
@@ -289,7 +290,7 @@ export const fetchReports = async (req, res) => {
         },
       }),
     ]);
-    return res.status(200).json({ reports: reports.map(report => ({ ...report, tinDang: withVerification(report.tinDang) })), total });
+    return res.status(200).json({ reports: reports.map(report => ({ ...report, nguoiBaoCao: withBrokerStatus(report.nguoiBaoCao), tinDang: withVerification(report.tinDang) })), total });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Lấy danh sách báo cáo thất bại" });

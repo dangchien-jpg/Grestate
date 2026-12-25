@@ -19,6 +19,8 @@ model VaiTro {
 }
 
 model NguoiDung {
+  hoSoMoiGioiDaGui   HoSoMoiGioi[] @relation("NguoiGuiMoiGioi")
+  hoSoMoiGioiDaXuLy HoSoMoiGioi[] @relation("NguoiXuLyMoiGioi")
   uuDaiDangTins UuDaiDangTin[]
   maNguoiDung     Int       @id @default(autoincrement())
   maVaiTro        Int
@@ -270,6 +272,60 @@ enum TrangThaiYeuCauXacThuc {
   CHO_XU_LY
   DA_XAC_THUC
   TU_CHOI
+}
+
+enum TrangThaiHoSoMoiGioi {
+  CHO_XU_LY
+  DA_DUYET
+  TU_CHOI
+  THU_HOI
+  HET_HAN
+}
+
+enum LoaiMinhChungMoiGioi {
+  CCCD_MAT_TRUOC
+  CCCD_MAT_SAU
+  CHUNG_CHI_HANH_NGHE
+}
+
+model HoSoMoiGioi {
+  maHoSo             Int                   @id @default(autoincrement())
+  maNguoiDung        Int
+  gioiThieu          String?               @db.VarChar(1000)
+  ngayCapChungChi    DateTime              @db.Date
+  thoiHanChungChi    Int                   @db.UnsignedSmallInt
+  /// Database tính từ ngày cấp và thời hạn theo năm.
+  ngayHetHanChungChi DateTime              @default(dbgenerated()) @db.Date
+  ngayDongY          DateTime              @db.DateTime(0)
+  ngayGui            DateTime              @default(now()) @db.DateTime(0)
+  trangThai          TrangThaiHoSoMoiGioi  @default(CHO_XU_LY)
+  maNguoiXuLy        Int?
+  ngayXuLy           DateTime?             @db.DateTime(0)
+  lyDoXuLy           String?               @db.Text
+  /// Chuyển hồ sơ đã hết hiệu lực sang HET_HAN trước khi đăng ký lại.
+  danhDauHienTai     Int?                  @default(dbgenerated()) @db.TinyInt
+  nguoiDung          NguoiDung             @relation("NguoiGuiMoiGioi", fields: [maNguoiDung], references: [maNguoiDung], onDelete: Restrict)
+  nguoiXuLy          NguoiDung?            @relation("NguoiXuLyMoiGioi", fields: [maNguoiXuLy], references: [maNguoiDung], onDelete: Restrict, onUpdate: Restrict)
+  minhChungs         MinhChungMoiGioi[]
+
+  @@unique([maNguoiDung, danhDauHienTai], map: "uq_moigioi_hientai")
+  @@index([trangThai, ngayGui])
+  @@index([maNguoiXuLy])
+  @@map("HOSOMOIGIOI")
+}
+
+model MinhChungMoiGioi {
+  maMinhChung     Int                  @id @default(autoincrement())
+  maHoSo          Int
+  loaiMinhChung   LoaiMinhChungMoiGioi
+  maTepCloudinary String               @db.VarChar(255)
+  dinhDangTep     String               @db.VarChar(30)
+  dungLuongByte   BigInt               @db.UnsignedBigInt
+  ngayTaiLen      DateTime             @default(now()) @db.DateTime(0)
+  hoSo            HoSoMoiGioi          @relation(fields: [maHoSo], references: [maHoSo], onDelete: Cascade)
+
+  @@unique([maHoSo, loaiMinhChung])
+  @@map("MINHCHUNGMOIGIOI")
 }
 
 enum TuCachXacThuc {

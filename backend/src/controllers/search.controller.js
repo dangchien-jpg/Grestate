@@ -1,3 +1,4 @@
+import { brokerFields, withBrokerStatus } from "../services/broker.service.js";
 import { publicPostWhere } from "../utils/post-visibility.js";
 import { latestVerification, isVerifiedPost } from "../utils/post-verification.js";
 import prisma from "../libs/prisma.js";
@@ -62,6 +63,7 @@ export const searchPost = async (req, res) => {
               hoTen: true,
               soDienThoai: true,
               anhDaiDienUrl: true,
+              ...brokerFields(),
               duongDanZalo: true,
             },
           },
@@ -97,6 +99,7 @@ export const searchPost = async (req, res) => {
     const posts = records.map(({ yeuCauXacThucs, ...post }) => ({
       daXacThuc: isVerifiedPost(post, yeuCauXacThucs[0]),
       ...post,
+      nguoiDang: withBrokerStatus(post.nguoiDang),
       giaNiemYet: Number(post.giaNiemYet),
       dienTich: Number(post.dienTich),
       matTien: post.matTien === null ? null : Number(post.matTien),

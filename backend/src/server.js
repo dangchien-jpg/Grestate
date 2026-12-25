@@ -16,6 +16,7 @@ import notificationRoute from "./routes/notification.route.js";
 import favoriteRoute from "./routes/favorite.route.js";
 import adminRoute from "./routes/admin.route.js";
 import verifyPostRoute from "./routes/verify-post.route.js";
+import brokerRoute from "./routes/broker.route.js";
 import paymentRoute from "./routes/payment.route.js";
 import contactRoute from "./routes/contact.route.js";
 import reportRoute from "./routes/report.route.js";
@@ -47,6 +48,7 @@ app.use("/api/chat", chatRoute);
 app.use("/api/payment", paymentRoute);
 // private route
 app.use(protectedRoute);
+app.use("/api/broker", brokerRoute);
 app.use("/api/generate-content", generateContentRoute);
 app.use("/api/valuation", valuationRoute);
 app.use("/api/users", userRoute);

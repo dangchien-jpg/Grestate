@@ -1,5 +1,6 @@
 import { publicPostWhere } from "../utils/post-visibility.js";
 import prisma from "../libs/prisma.js";
+import { vietnamDate } from "../services/broker.service.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -306,6 +307,7 @@ export const fetchDashboardQueue = async (req, res) => {
   try {
     const pending = { deletedAt: null, trangThai: "CHO_KIEM_DUYET" };
     const verification = { trangThai: "CHO_XU_LY" };
+    const broker = { trangThai: "CHO_XU_LY", ngayHetHanChungChi: { gte: vietnamDate(new Date()) } };
     const reports = { trangThai: { in: ["CHO_XU_LY", "DANG_XU_LY"] } };
     const listing = { tieuDe: true, dienTich: true, soPhongNgu: true, giaNiemYet: true };
     const details = (post) => ({
@@ -318,6 +320,8 @@ export const fetchDashboardQueue = async (req, res) => {
       posts,
       checks,
       flags,
+      brokers,
+      pendingBrokers,
       pendingPosts,
       pendingChecks,
       pendingReports,
@@ -352,6 +356,13 @@ export const fetchDashboardQueue = async (req, res) => {
           tinDang: { select: listing },
         },
       }),
+      prisma.hoSoMoiGioi.findMany({
+        where: broker,
+        orderBy: [{ ngayGui: "asc" }, { maHoSo: "asc" }],
+        take: 5,
+        select: { maHoSo: true, ngayGui: true, nguoiDung: { select: { hoTen: true } } },
+      }),
+      prisma.hoSoMoiGioi.count({ where: broker }),
       prisma.tinDang.count({ where: pending }),
       prisma.yeuCauXacThucTinDang.count({ where: verification }),
       prisma.phanAnhTinDang.count({ where: reports }),
@@ -359,6 +370,12 @@ export const fetchDashboardQueue = async (req, res) => {
       prisma.nguoiDung.count({ where: { trangThai: "HOAT_DONG", deletedAt: null } }),
     ]);
     const queue = [
+      ...brokers.map((b) => ({
+        kind: "broker",
+        id: b.maHoSo,
+        title: b.nguoiDung.hoTen,
+        at: b.ngayGui,
+      })),
       ...posts.map((p) => ({
         kind: "post",
         id: p.maTinDang,
@@ -389,8 +406,10 @@ export const fetchDashboardQueue = async (req, res) => {
       pendingReports,
       live,
       activeUsers,
+      pendingBrokers,
       queue,
       oldest: {
+        broker: brokers[0]?.ngayGui,
         post: posts[0]?.updatedAt,
         verification: checks[0]?.ngayGui,
         report: flags[0]?.ngayBaoCao,

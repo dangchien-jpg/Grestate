@@ -1,5 +1,9 @@
+import { brokerFields, withBrokerStatus } from "../services/broker.service.js";
 import { publicPostWhere } from "../utils/post-visibility.js";
-import { latestVerification, isVerifiedPost } from "../utils/post-verification.js";
+import {
+  latestVerification,
+  isVerifiedPost,
+} from "../utils/post-verification.js";
 import prisma from "../libs/prisma.js";
 
 const priceRanges = {
@@ -43,13 +47,14 @@ const fetchFilteredPosts = async (req, res, condition) => {
       take: pageSize,
       orderBy: [{ ngayDang: "desc" }, { maTinDang: "desc" }],
       include: {
-          yeuCauXacThucs: latestVerification,
+        yeuCauXacThucs: latestVerification,
         nguoiDang: {
           select: {
             maNguoiDung: true,
             hoTen: true,
             soDienThoai: true,
             anhDaiDienUrl: true,
+            ...brokerFields(),
             duongDanZalo: true,
           },
         },
@@ -83,8 +88,9 @@ const fetchFilteredPosts = async (req, res, condition) => {
   ]);
 
   const posts = records.map(({ yeuCauXacThucs, ...post }) => ({
-      daXacThuc: isVerifiedPost(post, yeuCauXacThucs[0]),
+    daXacThuc: isVerifiedPost(post, yeuCauXacThucs[0]),
     ...post,
+    nguoiDang: withBrokerStatus(post.nguoiDang),
     giaNiemYet: Number(post.giaNiemYet),
     dienTich: Number(post.dienTich),
     matTien: post.matTien === null ? null : Number(post.matTien),
@@ -109,21 +115,47 @@ export const filterPrice = async (req, res) => {
   try {
     const { range, minPrice, maxPrice } = req.query;
     if (range !== undefined) {
-      if (minPrice !== undefined || maxPrice !== undefined || typeof range !== "string" || !Object.hasOwn(priceRanges, range)) {
+      if (
+        minPrice !== undefined ||
+        maxPrice !== undefined ||
+        typeof range !== "string" ||
+        !Object.hasOwn(priceRanges, range)
+      ) {
         return res.status(400).json({ message: "Khoảng giá không hợp lệ" });
       }
-      return await fetchFilteredPosts(req, res, { giaNiemYet: priceRanges[range] });
+      return await fetchFilteredPosts(req, res, {
+        giaNiemYet: priceRanges[range],
+      });
     }
     if (minPrice === undefined && maxPrice === undefined) {
-      return res.status(400).json({ message: "Vui lòng nhập giá thấp nhất hoặc cao nhất" });
+      return res
+        .status(400)
+        .json({ message: "Vui lòng nhập giá thấp nhất hoặc cao nhất" });
     }
     for (const price of [minPrice, maxPrice]) {
-      if (price !== undefined && (typeof price !== "string" || !/^\d+$/.test(price) || !Number.isSafeInteger(Number(price)) || Number(price) > 1_000_000_000_000_000)) {
-        return res.status(400).json({ message: "Giá phải là số nguyên VNĐ không âm và không vượt quá 1 triệu tỷ" });
+      if (
+        price !== undefined &&
+        (typeof price !== "string" ||
+          !/^\d+$/.test(price) ||
+          !Number.isSafeInteger(Number(price)) ||
+          Number(price) > 1_000_000_000_000_000)
+      ) {
+        return res
+          .status(400)
+          .json({
+            message:
+              "Giá phải là số nguyên VNĐ không âm và không vượt quá 1 triệu tỷ",
+          });
       }
     }
-    if (minPrice !== undefined && maxPrice !== undefined && Number(minPrice) > Number(maxPrice)) {
-      return res.status(400).json({ message: "Giá thấp nhất không được lớn hơn giá cao nhất" });
+    if (
+      minPrice !== undefined &&
+      maxPrice !== undefined &&
+      Number(minPrice) > Number(maxPrice)
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Giá thấp nhất không được lớn hơn giá cao nhất" });
     }
     return await fetchFilteredPosts(req, res, {
       giaNiemYet: {
